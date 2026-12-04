@@ -1,0 +1,66 @@
+Boardwalk Eye Care brand colours
+Source: https://boardwalkeyecare.com/ (Boardwalk Eye Care · Optometrist in Cambridge, ON), captured 2026-12-04
+
+Key elements (computed styles)
+Header <header.sticky.top-0>: background transparent, text #111C21
+Nav <nav.hidden.h-full>: background transparent, text #111C21
+Nav link <a.flex.shrink-0>: background transparent, text #FFFFFF
+Footer <footer.relative.z-10>: background #3A6B8A, text #111C21
+Button "Book an Appointment" <a.inline-flex.rounded-full>: background #3A6B8A, text #FFFFFF
+Button "Book Appointment" <a.mt-6.inline-flex>: background #D9BE7A, text #111C21
+Heading h1 <h1.mb-6.text-3xl>: background transparent, text #FFFFFF
+Heading h2 <h2.max-w-2xl.text-3xl>: background transparent, text #3A6B8A
+Heading h3 <h3.mt-3.text-base>: background transparent, text #111C21
+
+CSS custom properties on :root that look like colours
+--ink: #111c21
+--primary: #5a7c98
+--secondary: #7fa8c2
+--mist: #dce8f0
+--base: #f8f5f0
+--white: #fff
+--gold: #c4923a
+--black: #000
+--background: oklch(100% 0 0)
+--foreground: oklch(14.5% 0 0)
+--card: oklch(100% 0 0)
+--card-foreground: oklch(14.5% 0 0)
+--popover: oklch(100% 0 0)
+--popover-foreground: oklch(14.5% 0 0)
+--primary: oklch(20.5% 0 0)
+--primary-foreground: oklch(98.5% 0 0)
+--secondary: oklch(97% 0 0)
+--secondary-foreground: oklch(20.5% 0 0)
+--muted: oklch(97% 0 0)
+--muted-foreground: oklch(55.6% 0 0)
+--accent: oklch(97% 0 0)
+--accent-foreground: oklch(20.5% 0 0)
+--destructive: oklch(57.7% .245 27.325)
+--border: oklch(92.2% 0 0)
+--input: oklch(92.2% 0 0)
+--ring: oklch(70.8% 0 0)
+--chart-1: oklch(87% 0 0)
+--chart-2: oklch(55.6% 0 0)
+--chart-3: oklch(43.9% 0 0)
+--chart-4: oklch(37.1% 0 0)
+--chart-5: oklch(26.9% 0 0)
+--sidebar: oklch(98.5% 0 0)
+--sidebar-foreground: oklch(14.5% 0 0)
+--sidebar-primary: oklch(20.5% 0 0)
+--sidebar-primary-foreground: oklch(98.5% 0 0)
+--sidebar-accent: oklch(97% 0 0)
+--sidebar-accent-foreground: oklch(20.5% 0 0)
+--sidebar-border: oklch(92.2% 0 0)
+--sidebar-ring: oklch(70.8% 0 0)
+
+8 most common non-white/non-black colours (opaque background-color and color across visible elements)
+#111C21  (179 uses)
+#3A6B8A  (35 uses)
+#D9BE7A  (33 uses)
+#F5F4F1  (3 uses)
+#C2D8E8  (2 uses)
+
+Notes
+- Only 5 distinct opaque non-white/non-black colours appear on the homepage, so the list above has 5 entries, not 8.
+- The colours actually rendered are #3A6B8A (blue: footer, main buttons, h2) and #D9BE7A (gold: secondary button), with #111C21 ink and #F5F4F1 off-white.
+- The first :root block (--ink, --primary #5a7c98, --secondary, --mist, --base, --gold #c4923a) is the site's own palette, but those values differ from what renders. The second block (oklch greys, --primary oklch(20.5% 0 0), etc.) is a UI library's default theme and is not the brand.
