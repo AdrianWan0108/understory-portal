@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-export const agentKeySchema = z.enum(["operations", "content", "research", "creative", "growth", "events", "pm"]);
+export const agentKeySchema = z.enum(["operations", "content", "research", "creative", "growth", "events", "pm", "video_editor"]);
 export const providerSchema = z.enum(["anthropic", "openai", "perplexity", "worker"]);
 export const taskStatusSchema = z.enum(["queued", "running", "waiting_for_input", "waiting_for_approval", "completed", "failed", "cancelled"]);
 export const runStatusSchema = z.enum(["queued", "running", "completed", "failed", "partial", "refused", "timed_out"]);
@@ -155,9 +155,18 @@ export const approvalRequestSchema = z.object({
   requested_action: z.string().min(1), downstream_action: z.string().min(1), output_preview: z.string().max(3000),
 });
 
+// Video Editor: a first-cut CapCut draft built on the team Mac by vedit. It is never exported, uploaded or
+// published; the draft waits in CapCut for a human to review and finish.
+export const videoDraftSchema = z.object({
+  schema_version: version, kind: z.literal("video_draft"),
+  draft_name: z.string().min(1).max(200), client: z.string().max(200), preset: z.enum(["talking-head", "skit", "testimonial"]),
+  stage: z.enum(["plan_ready", "draft_ready"]), length_seconds: z.number().min(0).max(3600), shots: z.number().int().min(0),
+  captions: z.number().int().min(0), brand_applied: z.boolean(), edit_plan: z.string().max(20000),
+  open_questions: z.array(z.string().min(1)).max(20), requires_human_review: z.literal(true),
+}).strict();
 export const structuredOutputSchema = z.discriminatedUnion("kind", [
   extractedProjectTaskSchema, contentSuggestionSchema, researchResultSchema, creativeBriefSchema,
-  analyticsInsightSchema, operationsResultSchema, contentResultSchema, videoEditBriefSchema, eventBriefSchema, pmPlanSchema, pmBriefSchema, slackAgentResponseSchema, approvalRequestSchema,
+  analyticsInsightSchema, operationsResultSchema, contentResultSchema, videoEditBriefSchema, eventBriefSchema, pmPlanSchema, pmBriefSchema, videoDraftSchema, slackAgentResponseSchema, approvalRequestSchema,
 ]);
 
 export const createAiTaskSchema = z.object({

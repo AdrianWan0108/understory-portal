@@ -190,6 +190,7 @@ const looks = {
   creative: { shirt: "#e0913f", pants: "#2f3a4a", hair: "#3b2a4a", skin: "#c98e66", prop: "beret" },
   growth: { shirt: "#2f6f4f", pants: "#2a2d36", hair: "#8a5a2b", skin: "#f0c29c", prop: "tie" },
   events: { shirt: "#b8476b", pants: "#2f3a4a", hair: "#2a1a14", skin: "#efc6a2", prop: "headset" },
+  video_editor: { shirt: "#1f1f24", pants: "#3a3f4a", hair: "#2b1e1a", skin: "#e2b08a", prop: "headset" },
 };
 const spareLooks = [{ shirt: "#5c7bd6", pants: "#2a2d36", hair: "#3a2a1e", skin: "#e9be98", prop: "" }, { shirt: "#8e5aa8", pants: "#2a2d36", hair: "#151018", skin: "#d6a07a", prop: "" }];
 
