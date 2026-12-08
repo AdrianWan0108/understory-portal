@@ -1,9 +1,9 @@
 import type { NextRequest } from "next/server";
 import { aiAdmin, aiError } from "@/lib/ai-workspace/server";
-import { taskEventSchema, type EventBrief } from "@/lib/ai-workspace/schemas";
+import { taskEventSchema, type EventBrief, type PmBrief, type PmPlan } from "@/lib/ai-workspace/schemas";
 import { verifyAiPayload } from "@/lib/ai-workspace/signatures";
 import { HIGH_RISK_ACTIONS, requiresHumanApproval } from "@/lib/ai-workspace/policy";
-import { eventBriefSlackMessage } from "@/lib/ai-workspace/slack-message";
+import { eventBriefSlackMessage, pmBriefSlackMessage, pmPlanSlackMessage } from "@/lib/ai-workspace/slack-message";
 import { sendSlackMessage, type SlackWebhookTarget } from "@/lib/slack";
 
 export const runtime = "nodejs";
@@ -47,6 +47,9 @@ export async function POST(request: NextRequest) {
   if (data?.accepted && event.status === "completed" && event.output?.kind === "event_brief") {
     await postEventBrief(event.output, request.nextUrl.origin);
   }
+  if (data?.accepted && event.status === "completed" && (event.output?.kind === "pm_brief" || event.output?.kind === "pm_plan")) {
+    await postPmOutput(event.output, event.task_id, request.nextUrl.origin);
+  }
   return Response.json(data);
 }
 
@@ -60,5 +63,22 @@ async function postEventBrief(brief: EventBrief, origin: string) {
     await sendSlackMessage(plan.slack_target as SlackWebhookTarget, eventBriefSlackMessage({ ...brief, url: `${base}/team-hub/ai-workspace/events` }));
   } catch {
     // Slack is a convenience copy; the brief is already stored on the task.
+  }
+}
+
+// Project Manager plans and daily briefs go to the admin channel once, when the
+// event is first accepted. A Slack failure never fails the event itself.
+async function postPmOutput(output: PmBrief | PmPlan, taskId: string, origin: string) {
+  try {
+    const base = process.env.FRONTEND_URL?.replace(/\/$/, "") || origin;
+    const url = `${base}/team-hub/ai-workspace/tasks/${taskId}`;
+    if (output.kind === "pm_brief") {
+      await sendSlackMessage("admin", pmBriefSlackMessage({ ...output, url }));
+      return;
+    }
+    const { data: task } = await aiAdmin().from("ai_tasks").select("title").eq("id", taskId).maybeSingle();
+    await sendSlackMessage("admin", pmPlanSlackMessage({ ...output, title: task?.title ?? "New request", url }));
+  } catch {
+    // Slack is a convenience copy; the output is already stored on the task.
   }
 }
