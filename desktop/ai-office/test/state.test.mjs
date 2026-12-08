@@ -56,3 +56,28 @@ test("event boards show the countdown, progress and only non-empty sections", ()
   assert.deepEqual(board.owners[0], { owner: "Karen", open: 18, next: "Call Giacomo" });
   assert.equal(deriveEventBoards({}).length, 0, "older portals without event boards show nothing");
 });
+
+test("tasks go to their brand's zone and roles map to stations", () => {
+  const { zoneFor, deriveOffice, zoneCounts } = createRequire(import.meta.url)("../renderer/state.js");
+  assert.equal(zoneFor({ client_slug: "boardwalk", title: "Reel" }), "boardwalk");
+  assert.equal(zoneFor({ client_slug: null, title: "MVP Anniversary poster" }), "mvp");
+  assert.equal(zoneFor({ client_slug: "red-house", title: "Eye exam promo" }), "hq", "other clients work from HQ");
+  assert.equal(zoneFor({ title: "Website copy" }), "hq");
+  const office = deriveOffice({
+    agents: [agent("creative"), agent("pm"), agent("growth"), agent("operations")],
+    tasks: [
+      task("c1", "creative", "running", { client_slug: "mvp" }),
+      task("p1", "pm", "waiting_for_approval", { title: "Boardwalk plan" }),
+      task("o1", "operations", "running", { client_slug: "mvp" }),
+    ],
+    events: [],
+  });
+  const by = Object.fromEntries(office.map((info) => [info.key, info]));
+  assert.deepEqual([by.creative.role, by.creative.zone], ["designer", "mvp"]);
+  assert.deepEqual([by.pm.role, by.pm.zone], ["pm", "boardwalk"]);
+  assert.deepEqual([by.growth.role, by.growth.zone, by.growth.state], ["media", "hq", "idle"]);
+  assert.deepEqual([by.operations.zone, by.operations.brand], ["hq", "mvp"], "ops stays in HQ but still shows the brand");
+  assert.deepEqual(office.filter((info) => info.planned).map((info) => info.role), ["video", "finance", "sales"]);
+  assert.deepEqual(zoneCounts(office).mvp, { busy: 1, waiting: 0, total: 1 });
+  assert.deepEqual(zoneCounts(office).boardwalk, { busy: 0, waiting: 1, total: 1 });
+});

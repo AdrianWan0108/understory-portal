@@ -11,21 +11,27 @@
     <section id="stage" class="floor" aria-label="AI office floor">
       <div id="tags" class="tags"></div>
       <div id="tooltip" class="tooltip" hidden></div>
-    </section>
-    <aside class="panel">
-      <header class="panel-head">
-        <div>
+      <header class="hud">
+        <div class="hud-title">
           <p class="eyebrow">UNDERSTORY &amp; CO.</p>
           <h1>AI Office</h1>
+          <p id="status" class="status"><span class="dot"></span><span id="status-text">連接緊…</span></p>
         </div>
-        <p id="status" class="status"><span class="dot"></span><span id="status-text">連接緊…</span></p>
+        <div id="summary" class="summary"></div>
+        <button id="approvals" class="approvals" type="button" hidden></button>
       </header>
-      <p id="summary" class="summary"></p>
-      <button id="approvals" class="approvals" type="button" hidden></button>
+      <button id="drawer-button" class="drawer-button" type="button" aria-expanded="false" aria-controls="drawer">📋 動態 log <small></small></button>
+    </section>
+    <aside id="drawer" class="drawer" hidden>
+      <header class="panel-head">
+        <h2>動態同詳情</h2>
+        <button id="drawer-close" class="close" type="button" aria-label="閂">×</button>
+      </header>
+      <h2>每個區邊個做緊咩</h2>
+      <ul id="agents" class="agents"></ul>
       <h2 id="events-title" hidden>活動 board</h2>
       <div id="events" class="events"></div>
-      <ul id="agents" class="agents"></ul>
-      <h2>實時動態</h2>
+      <h2 id="feed-title">實時動態</h2>
       <ol id="feed" class="feed"></ol>
       <button id="settings-button" class="link" type="button">連接設定</button>
     </aside>

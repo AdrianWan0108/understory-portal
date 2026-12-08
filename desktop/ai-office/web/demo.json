@@ -1,0 +1,54 @@
+{
+  "schema_version": 1,
+  "demo": true,
+  "agents": [
+    { "key": "pm", "name": "Project Manager", "visual_key": "pm" },
+    { "key": "creative", "name": "Creative Designer", "visual_key": "creative" },
+    { "key": "research", "name": "Research Agent", "visual_key": "research" },
+    { "key": "content", "name": "Content Agent", "visual_key": "content" },
+    { "key": "growth", "name": "Growth Analyst", "visual_key": "growth" },
+    { "key": "events", "name": "Event Planner", "visual_key": "events" },
+    { "key": "operations", "name": "Operations Agent", "visual_key": "operations" },
+    { "key": "video", "name": "Video Editor", "visual_key": "video" },
+    { "key": "finance", "name": "Finance", "visual_key": "finance" },
+    { "key": "sales", "name": "Sales", "visual_key": "sales" }
+  ],
+  "tasks": [
+    { "id": "d1", "assigned_agent": "creative", "client_slug": "mvp", "title": "MVP 周年海報（英文 + 中文）同 flyer", "status": "running", "current_stage": "drafting" },
+    { "id": "d2", "assigned_agent": "pm", "client_slug": "boardwalk", "title": "Boardwalk 十二月 content plan 分工", "status": "running", "current_stage": "planning" },
+    { "id": "d3", "assigned_agent": "research", "client_slug": "boardwalk", "title": "Boardwalk 新春 campaign 策略", "status": "running", "current_stage": "research" },
+    { "id": "d4", "assigned_agent": "growth", "client_slug": "mvp", "title": "MVP Meta ads 預算加到 $40/日", "status": "waiting_for_approval", "current_stage": "approval" },
+    { "id": "d5", "assigned_agent": "content", "client_slug": null, "title": "Understory 官網 case study 文案", "status": "running", "current_stage": "writing" },
+    { "id": "d6", "assigned_agent": "video", "client_slug": "boardwalk", "title": "Boardwalk 開幕 reel 剪接", "status": "running", "current_stage": "editing" },
+    { "id": "d7", "assigned_agent": "finance", "client_slug": null, "title": "十一月 invoices 對數", "status": "running", "current_stage": "reconciling" },
+    { "id": "d8", "assigned_agent": "sales", "client_slug": null, "title": "Follow up 三個新 lead", "status": "running", "current_stage": "calling" },
+    { "id": "d9", "assigned_agent": "operations", "client_slug": null, "title": "Q1 報價單整理", "status": "queued", "current_stage": null },
+    { "id": "d10", "assigned_agent": "events", "client_slug": "mvp", "title": "MVP Anniversary Week follow up", "status": "completed", "current_stage": null }
+  ],
+  "events": [
+    { "id": "e1", "task_id": "d1", "kind": "stage", "summary": "海報第二版排好字，等埋 Gary 嘅 class schedule" },
+    { "id": "e2", "task_id": "d4", "kind": "approval", "summary": "想將 MVP Meta ads 預算加到每日 $40，等你批" },
+    { "id": "e3", "task_id": "d2", "kind": "stage", "summary": "將十二月 plan 拆咗 9 個 task 俾 designer 同 video editor" },
+    { "id": "e4", "task_id": "d6", "kind": "stage", "summary": "Reel 第一版剪好 0:32，揀緊 music" },
+    { "id": "e5", "task_id": "d3", "kind": "stage", "summary": "整理咗 5 個新春 campaign 方向" },
+    { "id": "e6", "task_id": "d10", "kind": "completed", "summary": "Anniversary Week follow-up 清單已經出咗" }
+  ],
+  "pending_approvals": ["d4"],
+  "event_boards": [
+    {
+      "plan_id": "demo-plan", "title": "MVP Anniversary Week 2026", "client_slug": "mvp", "stage": "after", "days_to_start": -11,
+      "progress": { "done": 3, "total": 28, "percent": 11 },
+      "blocked": [
+        { "title": "Set up classes and the intro offer in Mindbody", "due_date": "2026-11-10", "owner": "Karen", "blocker": "Needs the class schedule from Gary" },
+        { "title": "Make the poster (English + Chinese) and the flyer", "due_date": "2026-11-10", "owner": "Karen", "blocker": "Needs the class sizes" },
+        { "title": "DM 10–15 local IG and Xiaohongshu creators", "due_date": "2026-11-12", "owner": "Karen", "blocker": "Comp classes not set" }
+      ],
+      "overdue": [
+        { "title": "Gary decides class schedule and sizes", "due_date": "2026-11-09", "owner": "Gary" },
+        { "title": "Confirm Monday and Wednesday talks", "due_date": "2026-11-09", "owner": "Karen" }
+      ],
+      "due_soon": [], "waiting": [],
+      "owners": [{ "owner": "Karen", "open": 18, "next": [{ "title": "Call the venue" }] }, { "owner": "Gary", "open": 6, "next": [{ "title": "Class schedule" }] }]
+    }
+  ]
+}

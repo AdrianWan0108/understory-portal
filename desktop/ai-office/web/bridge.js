@@ -2,10 +2,26 @@
 // portal itself, so the snapshot is read with the signed-in team member's
 // session cookie and there is no token or connection setting to manage.
 (function () {
+  // ?demo shows made-up sample data so the layout can be reviewed without a
+  // signed-in session. It never calls the portal API.
+  const DEMO = new URLSearchParams(location.search).has("demo");
+  async function demoSnapshot() {
+    const response = await fetch("demo.json", { cache: "no-store" });
+    const data = await response.json();
+    const now = Date.now();
+    data.generated_at = new Date(now).toISOString();
+    data.tasks.forEach((task, index) => {
+      const at = new Date(now - (index + 1) * 7 * 60000).toISOString();
+      Object.assign(task, { priority: "normal", requested_at: at, started_at: at, updated_at: new Date(now - 60000).toISOString(), completed_at: task.status === "completed" ? at : null, portal_deep_link: null });
+    });
+    data.events.forEach((event, index) => { event.created_at = new Date(now - (index * 9 + 2) * 60000).toISOString(); });
+    return { data };
+  }
   window.office = {
     async getConfig() { return { portalUrl: location.origin, hasToken: true }; },
     async saveConfig() { return { portalUrl: location.origin, hasToken: true }; },
     async snapshot() {
+      if (DEMO) return demoSnapshot();
       try {
         const response = await fetch("/api/ai/office", { credentials: "same-origin", cache: "no-store" });
         const body = await response.json().catch(() => ({}));
