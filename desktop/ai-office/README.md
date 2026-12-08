@@ -9,9 +9,9 @@ portal.
 The floor has three offices: **Boardwalk** on the left, **Understory HQ** (the
 biggest) in the middle and **MVP** on the right, joined by a stone road along
 the front and corridors between them. Each office is painted in its brand
-colour with its logo on the floor (Understory's own logo; Boardwalk and MVP get
-a brand-coloured wordmark until their logo files are added to
-`renderer/logos/` and listed in `LOGOS` in `office.js`). An
+colour with its logo on the floor (`renderer/logos/`: Understory's logo, and
+the Boardwalk and MVP logos from their brand folders set on a brand-coloured
+disc). An
 agent walks to the zone of the brand its current task belongs to: the task's
 client, or, when a task has no client, "MVP" or "Boardwalk" in its title.
 Everything else is Understory's own work in HQ. Every office has the five client

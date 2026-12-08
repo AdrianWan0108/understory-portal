@@ -156,33 +156,20 @@ for (const [x0, x1] of CORRIDORS) {
   lamp.castShadow = false; cylinder(0.18, 0.12, 0.2, mat("#fff2c4", { emissive: "#ffe6a0", emissiveIntensity: 0.6 }), (x0 + x1) / 2, 2.25, AISLE_Z + 1.0);
 }
 
-// The floor logo of each office: Understory's own logo; the clients get a
-// brand-coloured wordmark until their logo files are added under logos/
-// and listed here.
-const LOGOS = { hq: "logos/understory.png" };
-const WORDMARK = {
-  boardwalk: { text: "BOARDWALK", font: "600 54px Georgia, 'Times New Roman', serif", fill: "#3a6b8a", ring: "#d9be7a", ink: "#f5f4f1" },
-  mvp: { text: "MVP", font: "900 150px -apple-system, 'Helvetica Neue', sans-serif", fill: "#4f9a74", ring: "#d1ebdd", ink: "#ffffff" },
-};
+// The floor logo of each office, from each brand's own logo files (Boardwalk
+// and MVP are set on a disc in their brand colours).
+const LOGOS = { hq: "logos/understory.png", boardwalk: "logos/boardwalk.png", mvp: "logos/mvp.png" };
 function floorLogo(key, x, z, size) {
   const canvas = document.createElement("canvas"); canvas.width = canvas.height = 512;
   const ctx = canvas.getContext("2d");
   const texture = new THREE.CanvasTexture(canvas); texture.colorSpace = THREE.SRGBColorSpace; texture.anisotropy = 8;
-  const disc = (fill, ring) => { ctx.fillStyle = ring; ctx.beginPath(); ctx.arc(256, 256, 252, 0, 7); ctx.fill(); ctx.fillStyle = fill; ctx.beginPath(); ctx.arc(256, 256, 232, 0, 7); ctx.fill(); };
-  const wordmark = () => {
-    const mark = WORDMARK[key]; if (!mark) return;
-    ctx.clearRect(0, 0, 512, 512); disc(mark.fill, mark.ring);
-    ctx.fillStyle = mark.ink; ctx.font = mark.font; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText(mark.text, 256, 262);
-    texture.needsUpdate = true;
-  };
-  wordmark();
   const image = new Image();
   image.onload = () => {
     ctx.clearRect(0, 0, 512, 512);
     ctx.save(); ctx.beginPath(); ctx.arc(256, 256, 252, 0, 7); ctx.clip(); ctx.drawImage(image, 0, 0, 512, 512); ctx.restore();
     texture.needsUpdate = true;
   };
-  if (LOGOS[key]) image.src = LOGOS[key];
+  image.src = LOGOS[key];
   const decal = new THREE.Mesh(new THREE.PlaneGeometry(size, size), new THREE.MeshStandardMaterial({ map: texture, transparent: true, roughness: 0.7 }));
   decal.rotation.x = -Math.PI / 2; decal.position.set(x, 0.03, z); decal.receiveShadow = true; scene.add(decal);
 }
@@ -198,7 +185,7 @@ for (const zone of ZONES) {
   const [x0, x1] = ZONE_BOUNDS[zone.key];
   const cx = (x0 + x1) / 2;
   const brand = new THREE.Color(zone.color);
-  const tint = brand.clone().lerp(new THREE.Color("#ffffff"), 0.58);
+  const tint = brand.clone().lerp(new THREE.Color("#ffffff"), 0.5);
   const rug = box(x1 - x0 - 0.3, 0.02, OFFICE_FRONT - ROOM.minZ - 0.3, mat(tint, { roughness: 0.95 }), cx, 0.012, (ROOM.minZ + OFFICE_FRONT) / 2); rug.castShadow = false;
   const wallPaint = new THREE.Mesh(new THREE.PlaneGeometry(x1 - x0, 3.9), new THREE.MeshStandardMaterial({ color: brand.clone().lerp(new THREE.Color("#ffffff"), 0.4), roughness: 0.9 }));
   wallPaint.position.set(cx, 2.05, ROOM.minZ + 0.008); wallPaint.receiveShadow = true; scene.add(wallPaint);
@@ -211,7 +198,7 @@ for (const zone of ZONES) {
   if (x0 > ROOM.minX) officeWall(x0, ROOM.minZ, OFFICE_FRONT - 0.2, zone.color); else box(0.08, 3.9, OFFICE_FRONT - ROOM.minZ, mat(tint), x0 + 0.01, 2.05, (ROOM.minZ + OFFICE_FRONT) / 2);
   if (x1 < ROOM.maxX) officeWall(x1, ROOM.minZ, OFFICE_FRONT - 0.2, zone.color);
   const doorstep = box(x1 - x0 - 0.3, 0.03, 0.18, mat(zone.color), cx, 0.02, OFFICE_FRONT); doorstep.castShadow = false;
-  floorLogo(zone.key, cx, -0.05, zone.key === "hq" ? 2.4 : 2.0);
+  floorLogo(zone.key, cx, -0.05, 2.6);
 }
 
 // ---------- furniture ----------
