@@ -5,6 +5,7 @@ import { aiActor, aiAdmin, aiError, sameOrigin, validateTaskLinks } from "@/lib/
 import { signAiPayload } from "@/lib/ai-workspace/signatures";
 import { aiSlackNotification } from "@/lib/ai-workspace/slack-message";
 import { canReadAiTask } from "@/lib/ai-workspace/policy";
+import { MAC_WORKER_AGENTS } from "@/lib/ai-workspace/stale";
 
 export const runtime = "nodejs";
 
@@ -99,7 +100,11 @@ export async function POST(request: NextRequest) {
   const base = process.env.N8N_WEBHOOK_BASE_URL;
   const secret = process.env.N8N_PORTAL_SHARED_SECRET;
   let finalStatus = "queued";
-  if (base && secret && secret.length >= 32) {
+  if (MAC_WORKER_AGENTS.has(input.agent)) {
+    // The Mac worker (desktop/video-worker) polls queued tasks for this agent and reports through task-events.
+    await admin.from("ai_task_events").insert({ task_id: id, run_id: runId, event_key: `${input.idempotency_key}:queued_for_mac`, kind: "dispatched",
+      summary: "Queued for the Mac video worker.", actor_profile_id: actor.id, correlation_id: correlationId });
+  } else if (base && secret && secret.length >= 32) {
     try {
       const endpoint = new URL(`${base.replace(/\/$/, "")}/ai-task`);
       if (endpoint.protocol !== "https:" && endpoint.hostname !== "localhost") throw new Error("n8n URL must use HTTPS.");
