@@ -34,8 +34,21 @@ const scene = new THREE.Scene();
 scene.background = new THREE.Color("#101318");
 const camera = new THREE.PerspectiveCamera(30, 1, 0.5, 600);
 
-scene.add(new THREE.HemisphereLight("#ffffff", "#b9a58c", 1.6));
-const sun = new THREE.DirectionalLight("#fff4e0", 2.2);
+scene.add(new THREE.HemisphereLight("#ffffff", "#b9a58c", 0.7));
+// A soft studio around the scene for gentle reflections and fill light.
+if (renderer.isWebGLRenderer) {
+  const studio = new THREE.Scene();
+  studio.add(new THREE.Mesh(new THREE.BoxGeometry(30, 14, 30), new THREE.MeshBasicMaterial({ color: "#9a958e", side: THREE.BackSide })));
+  for (const [x, y, z, w, h, intensity] of [[0, 6.9, 0, 18, 18, 2.2], [-14.9, 4, 0, 8, 6, 1.2], [14.9, 4, 0, 8, 6, 0.9], [0, 4, -14.9, 12, 6, 1.0]]) {
+    const panel = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color: new THREE.Color("#fff6ea").multiplyScalar(intensity), side: THREE.DoubleSide }));
+    panel.position.set(x, y, z); panel.lookAt(0, 2, 0); studio.add(panel);
+  }
+  const pmrem = new THREE.PMREMGenerator(renderer);
+  scene.environment = pmrem.fromScene(studio, 0.04).texture;
+  scene.environmentIntensity = 0.45;
+  pmrem.dispose();
+}
+const sun = new THREE.DirectionalLight("#fff4e0", 2.0);
 sun.position.set(14, 26, 10);
 sun.castShadow = true;
 sun.shadow.mapSize.set(4096, 2048);
@@ -59,8 +72,37 @@ const M = {
   art: [mat("#3b6ea5"), mat("#e2a54b"), mat("#7a9d6b"), mat("#c0394b")],
 };
 
+// Every box has softly rounded edges, so furniture and walls look made, not
+// built from blocks. Shapes are cached by size.
+const roundedCache = new Map();
+function roundedBox(w, h, d, radius = Math.min(0.05, Math.min(w, h, d) * 0.3), m = 2) {
+  const key = `${w}|${h}|${d}|${radius}|${m}`;
+  if (roundedCache.has(key)) return roundedCache.get(key);
+  const seg = m * 2 + 1;
+  const geometry = new THREE.BoxGeometry(1, 1, 1, seg, seg, seg);
+  const position = geometry.attributes.position, normal = geometry.attributes.normal;
+  const half = [w / 2, h / 2, d / 2], r = Math.max(0, Math.min(radius, ...half.map((value) => value - 1e-4)));
+  const point = new THREE.Vector3(), dir = new THREE.Vector3();
+  for (let i = 0; i < position.count; i++) {
+    point.fromBufferAttribute(position, i);
+    const inner = [], v = [];
+    for (let axis = 0; axis < 3; axis++) {
+      const value = point.getComponent(axis), sign = Math.sign(value) || 1;
+      const t = Math.abs(value) * 2; // 1/seg … 1
+      const j = Math.round((t * seg - 1) / 2), frac = m ? j / m : 1;
+      inner.push(sign * (half[axis] - r));
+      v.push(sign * Math.tan(frac * Math.PI / 4));
+    }
+    dir.set(...v).normalize();
+    position.setXYZ(i, inner[0] + dir.x * r, inner[1] + dir.y * r, inner[2] + dir.z * r);
+    normal.setXYZ(i, dir.x, dir.y, dir.z);
+  }
+  geometry.computeBoundingSphere();
+  roundedCache.set(key, geometry);
+  return geometry;
+}
 function box(w, h, d, material, x = 0, y = 0, z = 0, parent = scene) {
-  const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), material);
+  const mesh = new THREE.Mesh(roundedBox(w, h, d), material);
   mesh.position.set(x, y, z); mesh.castShadow = true; mesh.receiveShadow = true;
   parent.add(mesh);
   return mesh;
@@ -214,7 +256,7 @@ function plant(x, z, scale = 1) {
   cylinder(0.32, 0.25, 0.6, M.pot, 0, 0.3, 0, node);
   cylinder(0.04, 0.05, 0.9, mat("#6b4f2a"), 0, 0.9, 0, node, 8);
   [[0, 1.55, 0, 0.45, M.leaf], [0.25, 1.3, 0.15, 0.32, M.leafLight], [-0.22, 1.35, -0.1, 0.34, M.leaf], [0.05, 1.85, 0.05, 0.3, M.leafLight]].forEach(([px, py, pz, r, material]) => {
-    const leaf = new THREE.Mesh(new THREE.IcosahedronGeometry(r, 1), material); leaf.position.set(px, py, pz); leaf.castShadow = true; node.add(leaf);
+    const leaf = new THREE.Mesh(new THREE.SphereGeometry(r, 18, 14), material); leaf.position.set(px, py, pz); leaf.castShadow = true; node.add(leaf);
   });
 }
 // A chair's rotation is the direction the sitter faces.
@@ -447,8 +489,8 @@ function wallClock(x, y, color) {
   const face = cylinder(0.36, 0.36, 0.06, M.paper, 0, y, 0, node, 28); face.rotation.x = Math.PI / 2;
   const rim = new THREE.Mesh(new THREE.TorusGeometry(0.37, 0.04, 8, 28), mat(color)); rim.position.set(0, y, 0.02); node.add(rim);
   for (let i = 0; i < 12; i++) { const tick = box(0.03, i % 3 ? 0.05 : 0.09, 0.01, M.dark, Math.sin(i / 6 * Math.PI) * 0.29, y + Math.cos(i / 6 * Math.PI) * 0.29, 0.04, node); tick.rotation.z = -i / 6 * Math.PI; }
-  const hour = box(0.035, 0.18, 0.01, M.dark, 0, y, 0.05, node); hour.geometry.translate(0, 0.09, 0); hour.rotation.z = -1.1;
-  const minute = box(0.025, 0.26, 0.01, M.dark, 0, y, 0.055, node); minute.geometry.translate(0, 0.13, 0); minute.rotation.z = 0.6;
+  const hour = box(0.035, 0.18, 0.01, M.dark, 0, y, 0.05, node); hour.geometry = hour.geometry.clone().translate(0, 0.09, 0); hour.rotation.z = -1.1;
+  const minute = box(0.025, 0.26, 0.01, M.dark, 0, y, 0.055, node); minute.geometry = minute.geometry.clone().translate(0, 0.13, 0); minute.rotation.z = 0.6;
 }
 // A mug, a notebook, a little plant and a bin, varied per desk.
 function deskClutter(node, seed) {
@@ -457,7 +499,7 @@ function deskClutter(node, seed) {
   const handle = new THREE.Mesh(new THREE.TorusGeometry(0.03, 0.01, 6, 10), mug.material); handle.position.set(-0.56, 0.86, 0.12); node.add(handle);
   box(0.06, 0.02, 0.1, M.dark, 0.42, 0.82, 0.2, node);
   if (n !== 1) { const book = box(0.24, 0.025, 0.32, mat(["#3b6ea5", "#7a9d6b", "#e9e4d8", "#8e5aa8"][n]), -0.5, 0.825, -0.18, node); book.rotation.y = 0.2; }
-  if (n !== 2) { cylinder(0.06, 0.05, 0.1, M.pot, 0.66, 0.86, -0.22, node, 10); const leaf = new THREE.Mesh(new THREE.IcosahedronGeometry(0.1, 1), M.leafLight); leaf.position.set(0.66, 0.98, -0.22); leaf.castShadow = true; node.add(leaf); }
+  if (n !== 2) { cylinder(0.06, 0.05, 0.1, M.pot, 0.66, 0.86, -0.22, node, 10); const leaf = new THREE.Mesh(new THREE.SphereGeometry(0.1, 18, 14), M.leafLight); leaf.position.set(0.66, 0.98, -0.22); leaf.castShadow = true; node.add(leaf); }
   cylinder(0.13, 0.11, 0.32, M.dark, 0.55, 0.16, 0.22, node, 12);
 }
 // HQ's glass meeting room in the back corner, with a TV and a long table.
@@ -492,7 +534,7 @@ function officeDetails() {
     const shelfX = zone.key === "hq" ? x0 + 3.4 : x0 + 3.4;
     box(1.6, 0.05, 0.28, M.darkWood, shelfX, 3.15, ROOM.minZ + 0.16);
     cylinder(0.08, 0.07, 0.14, M.pot, shelfX - 0.5, 3.25, ROOM.minZ + 0.16, scene, 10);
-    const leaf = new THREE.Mesh(new THREE.IcosahedronGeometry(0.13, 1), M.leaf); leaf.position.set(shelfX - 0.5, 3.42, ROOM.minZ + 0.16); scene.add(leaf);
+    const leaf = new THREE.Mesh(new THREE.SphereGeometry(0.13, 18, 14), M.leaf); leaf.position.set(shelfX - 0.5, 3.42, ROOM.minZ + 0.16); scene.add(leaf);
     for (let i = 0; i < 4; i++) box(0.09, 0.3, 0.22, mat(i % 2 ? zone.color : "#e9e4d8"), shelfX + 0.1 + i * 0.12, 3.33, ROOM.minZ + 0.16);
     // A tall plant in the front corner and a floor lamp by the bookshelf.
     plant(x1 - 0.6, OFFICE_FRONT - 0.7, 0.9);
@@ -520,7 +562,7 @@ function tree(x, z, scale = 1) {
   const node = group(x, z); node.position.y = -0.4; node.scale.setScalar(scale);
   cylinder(0.12, 0.16, 1.6, mat("#7a5a3a"), 0, 0.8, 0, node, 8);
   [[0, 2.1, 0, 0.8], [0.45, 1.8, 0.2, 0.55], [-0.4, 1.85, -0.15, 0.6], [0.05, 2.6, 0.05, 0.5]].forEach(([px, py, pz, radius], i) => {
-    const crown = new THREE.Mesh(new THREE.IcosahedronGeometry(radius, 1), i % 2 ? M.leafLight : M.leaf); crown.position.set(px, py, pz); crown.castShadow = true; node.add(crown);
+    const crown = new THREE.Mesh(new THREE.SphereGeometry(radius, 18, 14), i % 2 ? M.leafLight : M.leaf); crown.position.set(px, py, pz); crown.castShadow = true; node.add(crown);
   });
 }
 // The city around the building: a plaza, street trees and towers behind.
@@ -568,37 +610,48 @@ const spareLooks = [{ shirt: "#5c7bd6", pants: "#2a2d36", hair: "#3a2a1e", skin:
 // What each role holds in its hands.
 const HAND_PROPS = { designer: "pen", strategist: "marker", pm: "clipboard", sales: "phone" };
 
-function limb(w, h, d, material, parent, x, y, z) {
+// People are smooth: capsule arms and legs, a shaped torso, a neck, a head
+// with hair, and rounded shoes.
+function limb(radius, length, material, parent, x, y, z) {
   const pivot = new THREE.Group(); pivot.position.set(x, y, z); parent.add(pivot);
-  const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), material); mesh.position.y = -h / 2; pivot.add(mesh);
+  const mesh = new THREE.Mesh(new THREE.CapsuleGeometry(radius, length, 6, 14), material); mesh.position.y = -(length / 2 + radius * 0.6); pivot.add(mesh);
   return pivot;
 }
 function makePerson(look, role, planned) {
   const root = new THREE.Group();
   const body = new THREE.Group(); root.add(body);
   const extra = planned ? { transparent: true, opacity: 0.45 } : {};
-  const shirt = mat(look.shirt, extra), pants = mat(look.pants, extra), skin = mat(look.skin, { roughness: 0.6, ...extra }), hair = mat(look.hair, { roughness: 0.9, ...extra }), dark = planned ? mat("#2b2d33", extra) : M.dark;
-  const legL = limb(0.2, 0.78, 0.22, pants, body, -0.12, 0.8, 0), legR = limb(0.2, 0.78, 0.22, pants, body, 0.12, 0.8, 0);
-  for (const leg of [legL, legR]) box(0.21, 0.08, 0.32, dark, 0, -0.76, 0.05, leg);
-  const torso = new THREE.Mesh(new THREE.CapsuleGeometry(0.22, 0.3, 4, 12), shirt); torso.position.y = 1.14; torso.scale.set(1.15, 1, 0.75); body.add(torso);
-  const armL = limb(0.14, 0.62, 0.16, shirt, body, -0.33, 1.42, 0), armR = limb(0.14, 0.62, 0.16, shirt, body, 0.33, 1.42, 0);
-  const hands = [armL, armR].map((arm) => { const hand = new THREE.Mesh(new THREE.SphereGeometry(0.07, 10, 8), skin); hand.position.y = -0.66; arm.add(hand); return hand; });
+  const shirt = mat(look.shirt, { roughness: 0.85, ...extra }), pants = mat(look.pants, { roughness: 0.8, ...extra }), skin = mat(look.skin, { roughness: 0.55, ...extra }), hair = mat(look.hair, { roughness: 0.7, ...extra }), dark = planned ? mat("#2b2d33", extra) : M.dark;
+  const shoe = mat("#24262b", { roughness: 0.45, ...extra });
+  const legL = limb(0.085, 0.62, pants, body, -0.1, 0.86, 0), legR = limb(0.085, 0.62, pants, body, 0.1, 0.86, 0);
+  for (const leg of [legL, legR]) { const foot = new THREE.Mesh(roundedBox(0.15, 0.09, 0.27, 0.045), shoe); foot.position.set(0, -0.8, 0.05); leg.add(foot); }
+  // Hips, a torso that narrows to the waist, and shoulders.
+  const hips = new THREE.Mesh(new THREE.CapsuleGeometry(0.15, 0.12, 6, 16), pants); hips.rotation.z = Math.PI / 2; hips.scale.set(1, 1, 0.8); hips.position.y = 0.9; body.add(hips);
+  const torso = new THREE.Mesh(new THREE.CylinderGeometry(0.21, 0.165, 0.5, 20), shirt); torso.position.y = 1.18; torso.scale.z = 0.68; body.add(torso);
+  const shoulders = new THREE.Mesh(new THREE.CapsuleGeometry(0.1, 0.3, 6, 16), shirt); shoulders.rotation.z = Math.PI / 2; shoulders.scale.set(1, 1, 0.9); shoulders.position.y = 1.43; body.add(shoulders);
+  const armL = limb(0.058, 0.5, shirt, body, -0.27, 1.45, 0), armR = limb(0.058, 0.5, shirt, body, 0.27, 1.45, 0);
+  const hands = [armL, armR].map((arm) => { const hand = new THREE.Mesh(new THREE.SphereGeometry(0.06, 14, 10), skin); hand.scale.set(0.85, 1.15, 0.7); hand.position.y = -0.68; arm.add(hand); return hand; });
+  const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.065, 0.12, 12), skin); neck.position.y = 1.54; body.add(neck);
   const head = new THREE.Group(); head.position.y = 1.7; body.add(head);
-  head.add(new THREE.Mesh(new THREE.SphereGeometry(0.21, 20, 16), skin));
-  const hairCap = new THREE.Mesh(new THREE.SphereGeometry(0.225, 20, 16, 0, Math.PI * 2, 0, Math.PI * 0.55), hair); hairCap.rotation.x = -0.35; hairCap.position.set(0, 0.02, -0.02); head.add(hairCap);
-  for (const side of [-1, 1]) { const eye = new THREE.Mesh(new THREE.SphereGeometry(0.025, 8, 6), dark); eye.position.set(side * 0.075, 0.02, 0.195); head.add(eye); }
-  if (look.prop === "glasses") for (const side of [-1, 1]) { const lens = new THREE.Mesh(new THREE.TorusGeometry(0.05, 0.012, 6, 16), dark); lens.position.set(side * 0.075, 0.02, 0.21); head.add(lens); }
+  const skull = new THREE.Mesh(new THREE.SphereGeometry(0.15, 24, 18), skin); skull.scale.set(0.95, 1.1, 1); head.add(skull);
+  for (const side of [-1, 1]) { const ear = new THREE.Mesh(new THREE.SphereGeometry(0.03, 8, 6), skin); ear.scale.set(0.6, 1, 0.8); ear.position.set(side * 0.143, 0, 0); head.add(ear); }
+  const nose = new THREE.Mesh(new THREE.SphereGeometry(0.022, 8, 6), skin); nose.position.set(0, -0.01, 0.15); head.add(nose);
+  const hairCap = new THREE.Mesh(new THREE.SphereGeometry(0.158, 24, 16, 0, Math.PI * 2, 0, Math.PI * 0.52), hair); hairCap.rotation.x = -0.3; hairCap.position.set(0, 0.025, -0.012); hairCap.scale.set(1, 1.1, 1.05); head.add(hairCap);
+  for (const side of [-1, 1]) { const eye = new THREE.Mesh(new THREE.SphereGeometry(0.016, 8, 6), dark); eye.position.set(side * 0.052, 0.02, 0.138); head.add(eye); }
+  if (look.prop === "glasses") for (const side of [-1, 1]) { const lens = new THREE.Mesh(new THREE.TorusGeometry(0.034, 0.007, 6, 16), dark); lens.position.set(side * 0.052, 0.02, 0.152); head.add(lens); }
   if (look.prop === "headset" || look.prop === "headphones") {
-    const band = new THREE.Mesh(new THREE.TorusGeometry(0.23, 0.025, 6, 20, Math.PI), dark); band.rotation.y = Math.PI / 2; head.add(band);
-    for (const side of look.prop === "headphones" ? [-1, 1] : [1]) cylinder(0.08, 0.08, 0.07, look.prop === "headphones" ? mat("#c0394b", extra) : dark, side * 0.23, 0, 0, head, 12).rotation.z = Math.PI / 2;
+    const band = new THREE.Mesh(new THREE.TorusGeometry(0.165, 0.016, 6, 20, Math.PI), dark); band.rotation.y = Math.PI / 2; band.position.y = 0.02; head.add(band);
+    for (const side of look.prop === "headphones" ? [-1, 1] : [1]) cylinder(0.055, 0.055, 0.05, look.prop === "headphones" ? mat("#c0394b", extra) : dark, side * 0.16, 0.01, 0, head, 16).rotation.z = Math.PI / 2;
   }
-  if (look.prop === "beret") { const beret = cylinder(0.24, 0.22, 0.08, mat("#c0394b", extra), 0.03, 0.18, -0.02, head); beret.rotation.z = -0.2; }
-  if (look.prop === "longHair") box(0.42, 0.42, 0.12, hair, 0, -0.12, -0.15, head);
-  if (look.prop === "tie") box(0.07, 0.4, 0.02, mat("#1d2f4d", extra), 0, 1.2, 0.2, body);
+  if (look.prop === "beret") { const beret = cylinder(0.17, 0.15, 0.06, mat("#c0394b", extra), 0.02, 0.15, -0.02, head, 24); beret.rotation.z = -0.2; }
+  if (look.prop === "longHair") { const back = new THREE.Mesh(new THREE.CapsuleGeometry(0.13, 0.16, 6, 16), hair); back.scale.set(1.1, 1, 0.55); back.position.set(0, -0.1, -0.09); head.add(back); }
+  else { const back = new THREE.Mesh(new THREE.SphereGeometry(0.15, 16, 12), hair); back.scale.set(1, 0.75, 0.7); back.position.set(0, 0.01, -0.06); head.add(back); }
+  if (look.prop === "tie") { box(0.05, 0.3, 0.02, mat("#1d2f4d", extra), 0, 1.24, 0.145, body); }
+  const collar = new THREE.Mesh(new THREE.TorusGeometry(0.075, 0.02, 6, 16), shirt); collar.rotation.x = Math.PI / 2; collar.position.y = 1.5; body.add(collar);
   const prop = HAND_PROPS[role];
-  if (prop === "pen" || prop === "marker") { const pen = cylinder(0.018, 0.018, 0.22, mat(prop === "pen" ? "#e4572e" : "#29a3a3"), 0, -0.06, 0.06, hands[1], 6); pen.rotation.x = 1.1; }
-  if (prop === "phone") box(0.07, 0.17, 0.035, dark, 0.04, -0.02, 0.04, hands[0]);
-  if (prop === "clipboard") { const board = box(0.3, 0.4, 0.025, M.darkWood, 0, -0.05, 0.12, hands[0]); box(0.24, 0.3, 0.01, M.paper, 0, -0.05, 0.135, hands[0]); board.rotation.x = -0.4; }
+  if (prop === "pen" || prop === "marker") { const pen = cylinder(0.014, 0.014, 0.18, mat(prop === "pen" ? "#e4572e" : "#29a3a3"), 0, -0.05, 0.05, hands[1], 8); pen.rotation.x = 1.1; }
+  if (prop === "phone") box(0.06, 0.14, 0.02, dark, 0.03, -0.02, 0.03, hands[0]);
+  if (prop === "clipboard") { const board = box(0.24, 0.32, 0.02, M.darkWood, 0, -0.05, 0.1, hands[0]); box(0.2, 0.25, 0.01, M.paper, 0, -0.05, 0.112, hands[0]); board.rotation.x = -0.4; }
   root.traverse((node) => { if (node.isMesh) node.castShadow = !planned; });
   return { root, body, legL, legR, armL, armR, head };
 }
