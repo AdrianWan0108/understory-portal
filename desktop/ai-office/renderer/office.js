@@ -156,26 +156,23 @@ for (const [x0, x1] of CORRIDORS) {
   lamp.castShadow = false; cylinder(0.18, 0.12, 0.2, mat("#fff2c4", { emissive: "#ffe6a0", emissiveIntensity: 0.6 }), (x0 + x1) / 2, 2.25, AISLE_Z + 1.0);
 }
 
-// The floor logo of each office, from each brand's own logo files (Boardwalk
-// and MVP are set on a disc in their brand colours).
+// Each office has its brand's logo painted large in the middle of its floor.
 const LOGOS = { hq: "logos/understory.png", boardwalk: "logos/boardwalk.png", mvp: "logos/mvp.png" };
-function floorLogo(key, x, z, size) {
-  const canvas = document.createElement("canvas"); canvas.width = canvas.height = 512;
-  const ctx = canvas.getContext("2d");
-  const texture = new THREE.CanvasTexture(canvas); texture.colorSpace = THREE.SRGBColorSpace; texture.anisotropy = 8;
+function floorLogo(key, x, z, maxW, maxD) {
   const image = new Image();
   image.onload = () => {
-    ctx.clearRect(0, 0, 512, 512);
-    ctx.save(); ctx.beginPath(); ctx.arc(256, 256, 252, 0, 7); ctx.clip(); ctx.drawImage(image, 0, 0, 512, 512); ctx.restore();
-    texture.needsUpdate = true;
+    const texture = new THREE.Texture(image); texture.colorSpace = THREE.SRGBColorSpace; texture.anisotropy = 8; texture.needsUpdate = true;
+    const aspect = image.width / image.height;
+    const w = Math.min(maxW, maxD * aspect), d = w / aspect;
+    const decal = new THREE.Mesh(new THREE.PlaneGeometry(w, d), new THREE.MeshStandardMaterial({ map: texture, transparent: true, opacity: 0.95, roughness: 0.8, depthWrite: false }));
+    decal.rotation.x = -Math.PI / 2; decal.position.set(x, 0.03, z); decal.receiveShadow = true; scene.add(decal);
   };
   image.src = LOGOS[key];
-  const decal = new THREE.Mesh(new THREE.PlaneGeometry(size, size), new THREE.MeshStandardMaterial({ map: texture, transparent: true, roughness: 0.7 }));
-  decal.rotation.x = -Math.PI / 2; decal.position.set(x, 0.03, z); decal.receiveShadow = true; scene.add(decal);
 }
 
 // Each office is painted in its brand colour: the back wall, a floor rug and
 // low partitions with glass on top, open at the front door onto the road.
+const FLOORS = { hq: "#e3d3ef", boardwalk: "#c6dcec", mvp: "#cdebd9" };
 const officeWall = (x, z0, z1, color) => {
   box(0.14, 1.0, z1 - z0, mat(color, { roughness: 0.6 }), x, 0.5, (z0 + z1) / 2);
   box(0.06, 1.1, z1 - z0, M.glass, x, 1.55, (z0 + z1) / 2);
@@ -185,7 +182,7 @@ for (const zone of ZONES) {
   const [x0, x1] = ZONE_BOUNDS[zone.key];
   const cx = (x0 + x1) / 2;
   const brand = new THREE.Color(zone.color);
-  const tint = brand.clone().lerp(new THREE.Color("#ffffff"), 0.5);
+  const tint = new THREE.Color(FLOORS[zone.key]);
   const rug = box(x1 - x0 - 0.3, 0.02, OFFICE_FRONT - ROOM.minZ - 0.3, mat(tint, { roughness: 0.95 }), cx, 0.012, (ROOM.minZ + OFFICE_FRONT) / 2); rug.castShadow = false;
   const wallPaint = new THREE.Mesh(new THREE.PlaneGeometry(x1 - x0, 3.9), new THREE.MeshStandardMaterial({ color: brand.clone().lerp(new THREE.Color("#ffffff"), 0.4), roughness: 0.9 }));
   wallPaint.position.set(cx, 2.05, ROOM.minZ + 0.008); wallPaint.receiveShadow = true; scene.add(wallPaint);
@@ -198,7 +195,7 @@ for (const zone of ZONES) {
   if (x0 > ROOM.minX) officeWall(x0, ROOM.minZ, OFFICE_FRONT - 0.2, zone.color); else box(0.08, 3.9, OFFICE_FRONT - ROOM.minZ, mat(tint), x0 + 0.01, 2.05, (ROOM.minZ + OFFICE_FRONT) / 2);
   if (x1 < ROOM.maxX) officeWall(x1, ROOM.minZ, OFFICE_FRONT - 0.2, zone.color);
   const doorstep = box(x1 - x0 - 0.3, 0.03, 0.18, mat(zone.color), cx, 0.02, OFFICE_FRONT); doorstep.castShadow = false;
-  floorLogo(zone.key, cx, -0.05, 2.6);
+  floorLogo(zone.key, cx, -0.1, x1 - x0 - 2.5, 2.1);
 }
 
 // ---------- furniture ----------
