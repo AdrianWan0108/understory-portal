@@ -1,26 +1,56 @@
 # AI Office (desktop)
 
-A small Mac app that shows the six AI Workspace agents (including the Event Planner) as staff in an
-isometric 3D office (three.js), so you can see at a glance who is working, who
-is waiting for your approval, who is queued, who hit an error and who is free. It refreshes every
-10 seconds. Click a person, a card or a feed line to open that task in the
+A small Mac app that shows the AI Workspace agents as staff in an isometric 3D
+office (three.js), so you can see at a glance who is working on which brand,
+who is waiting for your approval, who is queued, who hit an error and who is
+free. It refreshes every 10 seconds. Click a person to open that task in the
 portal.
 
-| On the floor | Meaning |
+The floor has three offices: **Boardwalk** on the left, **Understory HQ** (the
+biggest) in the middle and **MVP** on the right, joined by a stone road along
+the front and corridors between them. Each office is painted in its brand
+colour with its logo on the floor (`renderer/logos/`: Understory's logo, and
+the Boardwalk and MVP logos from their brand folders set on a brand-coloured
+disc). An
+agent walks to the zone of the brand its current task belongs to: the task's
+client, or, when a task has no client, "MVP" or "Boardwalk" in its title.
+Everything else is Understory's own work in HQ. Every office has the five client
+stations and a library shelf (brand guides, past reports, briefs); HQ also has
+finance, sales, ops, a meeting table and the lounge.
+
+When an agent starts a new task it first walks to that brand's library to pick
+up the material, then on to its station. While a task's stage mentions reading
+or gathering material (for example `reading_brand_guide`, `gathering_assets`,
+`loading_context`) it stays at the library with 📚 攞緊資料.
+
+| Role | Station and what they do while working |
 | --- | --- |
-| At the desk typing, green screen, 做緊 | Working on a task |
-| At the desk, blue screen, 排隊 N | Tasks queued |
-| In the meeting room, 等你批 | Waiting for your approval or input |
-| At the desk, red screen, 出錯 | Latest task failed |
-| On the sofa or at the counter, 得閒 | Free |
+| Designer (Creative Designer) | Draws at a drafting table with a cup of colour pens |
+| PM (Project Manager, Event Planner) | Stands at the planning table and directs, clipboard in hand |
+| Strategist (Research, Content) | Writes a mind map on the whiteboard |
+| Video Editor | Cuts on two timeline screens, headphones on |
+| Media Buyer (Growth Analyst) | Watches ad charts on screen |
+| Ops (Operations) | Headset at the HQ desk |
+| Finance | Taps a calculator over a stack of receipts (HQ) |
+| Sales | On the phone at a standing desk (HQ) |
+
+| State | Meaning |
+| --- | --- |
+| At the station, 做緊 + the task title | Working on a task |
+| At the station, 排隊 N | Tasks queued |
+| At the station, hand up, 等你批 | Waiting for your approval or input |
+| At the station, 出錯 | Latest task failed |
+| In the HQ lounge, 得閒 | Free |
+| Faded, 未上線 | A planned role with no agent yet |
 | Not in the office | Agent paused in AI Workspace Settings |
 
-Agents walk between these places when their state changes.
+Each zone's sign shows how many agents are busy there, and active event plans
+from AI Workspace → Events show as a card on their brand's sign (countdown,
+progress, blocked and overdue counts). The log, the full agent list and the
+event details open from **動態 log** in the top-right corner.
 
-The side panel also shows each active event plan from AI Workspace → Events:
-the countdown, progress, what is blocked, overdue, due in the next 3 days or
-waiting on someone, and each person's open items. Click a card to open the
-event board. The next event's countdown is on the meeting room wall.
+Add `?demo` to the Team Hub page URL of the office (`/ai-office/index.html?demo`)
+to see it with made-up sample data.
 
 ## How it gets data
 

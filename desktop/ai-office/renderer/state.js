@@ -7,8 +7,58 @@
     queued: { label: "排緊隊", color: "#7fa7ff" },
     failed: { label: "出錯", color: "#ff6b6b" },
     paused: { label: "暫停", color: "#9a8aa8" },
+    planned: { label: "未上線", color: "#d8d2dc" },
     idle: { label: "得閒", color: "#c9b8d8" },
   };
+
+  // The office has one zone per brand. A task goes to the zone of its client;
+  // without a client it is matched on the brand name in its title, and
+  // anything else is Understory's own work in HQ.
+  const ZONES = [
+    { key: "hq", name: "Understory HQ", color: "#5b3a82" },
+    { key: "boardwalk", name: "Boardwalk", color: "#3a6b8a" },
+    { key: "mvp", name: "MVP", color: "#4f9a74" },
+  ];
+  function zoneFor(item) {
+    const slug = String(item?.client_slug ?? "").toLowerCase();
+    if (slug === "mvp" || slug === "boardwalk") return slug;
+    const title = String(item?.title ?? "");
+    if (/\bmvp\b/i.test(title)) return "mvp";
+    if (/boardwalk/i.test(title)) return "boardwalk";
+    return "hq";
+  }
+
+  // Roles decide the station and the pose. Every brand zone has the five
+  // client roles; finance, sales and ops only sit in HQ.
+  const ROLES = {
+    pm: { label: "PM", doing: "指揮緊", icon: "📋" },
+    designer: { label: "Designer", doing: "畫緊", icon: "🖍" },
+    strategist: { label: "Strategist", doing: "度緊策略", icon: "🧠" },
+    video: { label: "Video Editor", doing: "剪緊片", icon: "🎬" },
+    media: { label: "Media Buyer", doing: "睇緊廣告數", icon: "📈" },
+    ops: { label: "Ops", doing: "跟緊進度", icon: "🗂" },
+    finance: { label: "Finance", doing: "計緊數", icon: "🧮" },
+    sales: { label: "Sales", doing: "打緊電話", icon: "📞" },
+  };
+  const CLIENT_ROLES = ["strategist", "designer", "video", "media", "pm"];
+  const HQ_ONLY_ROLES = ["ops", "finance", "sales"];
+  const AGENT_ROLES = {
+    pm: "pm", events: "pm", creative: "designer", designer: "designer", research: "strategist", strategist: "strategist",
+    content: "strategist", growth: "media", media_buyer: "media", media: "media", video: "video", video_editor: "video",
+    operations: "ops", ops: "ops", finance: "finance", sales: "sales",
+  };
+  const roleFor = (agent) => AGENT_ROLES[agent?.key] ?? AGENT_ROLES[agent?.visual_key] ?? "ops";
+  // Roles in the plan that have no agent yet are shown at their HQ station as
+  // not set up, so the office already has the full team.
+  const PLANNED = [
+    { key: "video", role: "video", name: "Video Editor" },
+    { key: "finance", role: "finance", name: "Finance" },
+    { key: "sales", role: "sales", name: "Sales" },
+  ];
+
+  // Stages that mean the agent is reading or gathering material, so it stands
+  // at the brand's library (brand guide, past reports, briefs, assets).
+  const FETCH_STAGE = /context|brief|brand|guide|asset|reference|report|gather|load|fetch|read|library/i;
 
   function deriveAgents(snapshot, now = new Date()) {
     const tasks = snapshot?.tasks ?? [];
@@ -33,8 +83,30 @@
       const ids = new Set(mine.map((task) => task.id));
       const lastEvent = events.find((event) => ids.has(event.task_id)) ?? null;
       const doneToday = mine.filter((task) => task.status === "completed" && task.completed_at && new Date(task.completed_at).toDateString() === today).length;
-      return { ...agent, state, current, queued: queued.length, lastEvent, doneToday };
+      const role = roleFor(agent);
+      const zone = !current || HQ_ONLY_ROLES.includes(role) ? "hq" : zoneFor(current);
+      const fetching = Boolean(running && FETCH_STAGE.test(String(running.current_stage ?? "")));
+      return { ...agent, role, zone, brand: current ? zoneFor(current) : null, state, current, fetching, queued: queued.length, lastEvent, doneToday };
     });
+  }
+
+  // deriveAgents plus a placeholder for each planned role nobody fills yet.
+  function deriveOffice(snapshot, now = new Date()) {
+    const agents = deriveAgents(snapshot, now);
+    const filled = new Set(agents.map((agent) => agent.role));
+    const planned = PLANNED.filter((entry) => !filled.has(entry.role)).map((entry) => ({
+      key: `planned-${entry.key}`, name: entry.name, visual_key: entry.key, role: entry.role, zone: "hq", brand: null,
+      state: "planned", planned: true, current: null, queued: 0, lastEvent: null, doneToday: 0, enabled: false,
+    }));
+    return [...agents, ...planned];
+  }
+
+  // How many agents are busy in each zone, for the zone signs.
+  function zoneCounts(agents) {
+    return Object.fromEntries(ZONES.map((zone) => {
+      const here = agents.filter((agent) => !agent.planned && agent.zone === zone.key && agent.state !== "idle" && agent.state !== "paused");
+      return [zone.key, { busy: here.filter((agent) => agent.state === "working").length, waiting: here.filter((agent) => agent.state === "waiting").length, total: here.length }];
+    }));
   }
 
   function ago(value, now = Date.now()) {
@@ -65,6 +137,8 @@
     return (snapshot?.event_boards ?? []).map((board) => ({
       id: board.plan_id,
       title: board.title,
+      zone: zoneFor(board),
+      counts: { blocked: board.blocked?.length ?? 0, overdue: board.overdue?.length ?? 0, due_soon: board.due_soon?.length ?? 0, waiting: board.waiting?.length ?? 0 },
       countdown: countdownText(board),
       percent: board.progress?.percent ?? 0,
       progressText: `${board.progress?.done ?? 0}/${board.progress?.total ?? 0} 完成`,
@@ -78,7 +152,7 @@
     }));
   }
 
-  const api = { STATES, deriveAgents, deriveEventBoards, ago, label };
+  const api = { STATES, ZONES, ROLES, CLIENT_ROLES, HQ_ONLY_ROLES, zoneFor, roleFor, deriveAgents, deriveOffice, zoneCounts, deriveEventBoards, ago, label };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.OfficeState = api;
 })(typeof window !== "undefined" ? window : globalThis);

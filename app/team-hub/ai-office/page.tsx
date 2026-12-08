@@ -13,7 +13,7 @@ export default function AiOfficePage() {
     <div className="flex h-[calc(100dvh-6rem)] min-h-[560px] flex-col gap-3">
       <div>
         <h1 className="text-2xl font-semibold text-[#321D4B]">AI Office</h1>
-        <p className="text-sm text-[#776581]">AI 同事而家做緊乜，每 10 秒更新。撳個人或者卡就會打開嗰個 task。</p>
+        <p className="text-sm text-[#776581]">AI 同事而家喺邊個 brand 做緊乜，每 10 秒更新。撳個人打開嗰個 task，撳右上角「動態 log」睇記錄。</p>
       </div>
       <iframe
         src="/ai-office/index.html"

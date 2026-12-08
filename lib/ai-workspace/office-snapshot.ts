@@ -14,13 +14,18 @@ export async function loadOfficeSnapshot(origin: string) {
   const [agents, configs, tasks, events, approvals] = await Promise.all([
     admin.from("ai_agents").select("key, name, responsibility, visual_key").order("name"),
     admin.from("ai_agent_configs").select("agent_key, enabled"),
-    admin.from("ai_tasks").select("id, assigned_agent, title, status, priority, current_stage, requested_at, started_at, completed_at, updated_at, portal_deep_link").order("requested_at", { ascending: false }).limit(150),
+    admin.from("ai_tasks").select("id, assigned_agent, client_id, title, status, priority, current_stage, requested_at, started_at, completed_at, updated_at, portal_deep_link").order("requested_at", { ascending: false }).limit(150),
     admin.from("ai_task_events").select("id, task_id, kind, summary, created_at").order("created_at", { ascending: false }).limit(40),
     admin.from("ai_approvals").select("id, task_id").eq("status", "pending"),
   ]);
   if (agents.error || configs.error || tasks.error || events.error || approvals.error) return null;
   // The event board is optional: an office without event tables still loads.
   const eventBoards = await loadEventBoards().catch(() => []);
+  // Each task and event board carries its client's slug so the office can send
+  // the agent to that brand's zone. Only the slug leaves the server.
+  const clientIds = [...new Set([...(tasks.data ?? []).map((task) => task.client_id), ...eventBoards.map((board) => board.plan.client_id)].filter((id): id is string => Boolean(id)))];
+  const clients = clientIds.length ? await admin.from("clients").select("id, slug").in("id", clientIds) : { data: [] as Array<{ id: string; slug: string }> };
+  const slugs = new Map((clients.data ?? []).map((client) => [client.id as string, client.slug as string]));
   const enabled = new Map((configs.data ?? []).map((config) => [config.agent_key, config.enabled]));
   return {
     schema_version: 1,
@@ -29,9 +34,15 @@ export async function loadOfficeSnapshot(origin: string) {
     agents: (agents.data ?? []).map((agent) => ({ ...agent, enabled: enabled.get(agent.key) ?? true })),
     // A stuck task is reported as failed, so the office shows it as an error
     // instead of someone working forever. The installed app needs no update.
-    tasks: (tasks.data ?? []).map((task) => isStaleTask(task) ? { ...task, status: "failed", current_stage: "stuck_no_progress" } : task),
+    tasks: (tasks.data ?? []).map(({ client_id: clientId, ...task }) => {
+      const row = { ...task, client_slug: clientId ? slugs.get(clientId) ?? null : null };
+      return isStaleTask(row) ? { ...row, status: "failed", current_stage: "stuck_no_progress" } : row;
+    }),
     events: events.data ?? [],
     pending_approvals: (approvals.data ?? []).map((approval) => approval.task_id),
-    event_boards: eventBoards.map((board) => officeEventBoard(board.summary, board.items)),
+    event_boards: eventBoards.map((board) => ({
+      ...officeEventBoard(board.summary, board.items),
+      client_slug: (board.plan.client_id ? slugs.get(board.plan.client_id) : null) ?? (board.plan.slack_target !== "admin" ? board.plan.slack_target : null) ?? null,
+    })),
   };
 }
