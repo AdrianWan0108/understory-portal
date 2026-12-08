@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-export const agentKeySchema = z.enum(["operations", "content", "research", "creative", "growth", "events"]);
+export const agentKeySchema = z.enum(["operations", "content", "research", "creative", "growth", "events", "pm"]);
 export const providerSchema = z.enum(["anthropic", "openai", "perplexity", "worker"]);
 export const taskStatusSchema = z.enum(["queued", "running", "waiting_for_input", "waiting_for_approval", "completed", "failed", "cancelled"]);
 export const runStatusSchema = z.enum(["queued", "running", "completed", "failed", "partial", "refused", "timed_out"]);
@@ -100,6 +100,48 @@ export const eventBriefSchema = z.object({
   suggestions: z.array(z.string().min(1).max(500)).max(10),
   requires_human_review: z.literal(true),
 }).strict();
+// Project Manager. A plan splits one instruction into role steps; n8n fills in
+// each step's status and child task once it has created the step's AI task.
+export const PM_ROLES = ["video_editor", "designer", "copywriter", "media_buyer", "strategist", "ops_finance", "human"] as const;
+const pmStepIdSchema = z.string().regex(/^s[0-9]{1,2}$/);
+export const pmPlanStepSchema = z.object({
+  step_id: pmStepIdSchema, title: z.string().min(1).max(200), role: z.enum(PM_ROLES), agent: agentKeySchema.nullable(),
+  owner: z.string().max(80).nullable(), due_date: z.iso.date().nullable(), depends_on: z.array(pmStepIdSchema).max(10),
+  brief: z.string().min(1).max(2000), status: z.enum(["dispatched", "queued", "manual", "skipped"]), child_task_id: uuidSchema.nullable(),
+}).strict();
+export const pmPlanSchema = z.object({
+  schema_version: version, kind: z.literal("pm_plan"), summary: z.string().min(1).max(2000),
+  client_id: uuidSchema.nullable(), deadline: z.iso.date().nullable(),
+  steps: z.array(pmPlanStepSchema).min(1).max(20),
+  risks: z.array(z.string().min(1).max(500)).max(10), questions: z.array(z.string().min(1).max(500)).max(10),
+  requires_human_review: z.literal(true),
+}).strict().superRefine((plan, context) => {
+  const ids = new Set(plan.steps.map((step) => step.step_id));
+  if (ids.size !== plan.steps.length) context.addIssue({ code: "custom", message: "Step ids must be unique." });
+  plan.steps.forEach((step, index) => step.depends_on.forEach((dependency) => {
+    if (!ids.has(dependency) || dependency === step.step_id) context.addIssue({ code: "custom", path: ["steps", index, "depends_on"], message: "Unknown step dependency." });
+  }));
+});
+// Project Manager daily brief. Lists and counts come from the pm_board tool;
+// the model only writes the headline, summary, chase notes and suggestions.
+const pmBriefItemSchema = z.object({
+  ref_type: z.enum(["project", "post", "ai_task"]), id: z.string().min(1).max(100), title: z.string().min(1).max(300),
+  owners: z.array(z.string().max(80)).max(10), due_date: z.iso.date().nullable(), days_late: z.number().int().nullable(), reason: z.string().max(200),
+}).strict();
+export const pmBriefSchema = z.object({
+  schema_version: version, kind: z.literal("pm_brief"), as_of: z.iso.date(),
+  headline: z.string().min(1).max(300), summary: z.string().min(1).max(2000),
+  counts: z.object({
+    open_projects: z.number().int().nonnegative(), open_posts: z.number().int().nonnegative(), overdue: z.number().int().nonnegative(),
+    due_soon: z.number().int().nonnegative(), needs_action: z.number().int().nonnegative(), ai_stuck: z.number().int().nonnegative(),
+  }).strict(),
+  overdue: z.array(pmBriefItemSchema).max(30), due_soon: z.array(pmBriefItemSchema).max(30),
+  needs_action: z.array(pmBriefItemSchema).max(30), ai_stuck: z.array(pmBriefItemSchema).max(30),
+  chase: z.array(z.object({ owner: z.string().min(1).max(80), message: z.string().min(1).max(500) }).strict()).max(15),
+  suggestions: z.array(z.string().min(1).max(500)).max(10),
+  unchanged_since_last: z.boolean(),
+  requires_human_review: z.literal(true),
+}).strict();
 export const slackAgentResponseSchema = z.object({
   schema_version: version, kind: z.literal("slack_response"), task_id: uuidSchema, channel_id: z.string(), thread_ts: z.string().nullable(),
   summary: z.string().min(1).max(1200), portal_deep_link: z.string().startsWith("/team-hub/ai-workspace/tasks/"),
@@ -115,7 +157,7 @@ export const approvalRequestSchema = z.object({
 
 export const structuredOutputSchema = z.discriminatedUnion("kind", [
   extractedProjectTaskSchema, contentSuggestionSchema, researchResultSchema, creativeBriefSchema,
-  analyticsInsightSchema, operationsResultSchema, contentResultSchema, videoEditBriefSchema, eventBriefSchema, slackAgentResponseSchema, approvalRequestSchema,
+  analyticsInsightSchema, operationsResultSchema, contentResultSchema, videoEditBriefSchema, eventBriefSchema, pmPlanSchema, pmBriefSchema, slackAgentResponseSchema, approvalRequestSchema,
 ]);
 
 export const createAiTaskSchema = z.object({
@@ -199,6 +241,18 @@ export const eventsToolRequestSchema = z.object({
   }).strict().default({ include_done: false }),
 }).strict();
 
+// Project Manager read-only tool: open Projects, posts and AI tasks with the
+// deterministic overdue / due-soon / needs-action lists (see pm-board.ts).
+export const pmBoardToolRequestSchema = z.object({
+  schema_version: version,
+  task_id: uuidSchema,
+  run_id: uuidSchema,
+  filters: z.object({
+    client_id: uuidSchema.nullable().optional(),
+    include_ai_tasks: z.boolean().default(true),
+  }).strict().default({ include_ai_tasks: true }),
+}).strict();
+
 const eventItemStatusSchema = z.enum(["todo", "in_progress", "waiting", "blocked", "done", "skipped"]);
 const eventItemKindSchema = z.enum(["task", "decision", "reminder", "milestone"]);
 // Blank text clears the field; a missing key leaves it unchanged.
@@ -239,3 +293,6 @@ export type ProjectsToolRequest = z.infer<typeof projectsToolRequestSchema>;
 export type AssetsToolRequest = z.infer<typeof assetsToolRequestSchema>;
 export type EventsToolRequest = z.infer<typeof eventsToolRequestSchema>;
 export type EventBrief = z.infer<typeof eventBriefSchema>;
+export type PmPlan = z.infer<typeof pmPlanSchema>;
+export type PmBrief = z.infer<typeof pmBriefSchema>;
+export type PmBoardToolRequest = z.infer<typeof pmBoardToolRequestSchema>;
