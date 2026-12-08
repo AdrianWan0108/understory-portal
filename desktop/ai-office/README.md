@@ -24,7 +24,9 @@ event board. The next event's countdown is on the meeting room wall.
 
 ## How it gets data
 
-The app calls `GET /api/ai/office` on the portal with
+The same office is also a Team Hub page at `/team-hub/ai-office` for every signed-in team member (not guests). `scripts/sync-ai-office.mjs` copies `renderer/` and `web/` into `public/ai-office` before `next dev` and `next build`; the page reads the snapshot with the team session cookie.
+
+The desktop app calls `GET /api/ai/office` on the portal with
 `Authorization: Bearer <AI_OFFICE_TOKEN>`. That endpoint is read-only and
 returns only agent names and states, task titles, stages and links, recent
 event summaries and the IDs of tasks with a pending approval. It never returns

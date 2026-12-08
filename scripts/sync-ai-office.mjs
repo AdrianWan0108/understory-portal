@@ -1,0 +1,23 @@
+// Copies the AI Office renderer (shared with the desktop app) into
+// public/ai-office so the Team Hub can show the same 3D office.
+// Runs before `next dev` and `next build`; the output is not committed.
+import { cpSync, existsSync, mkdirSync, rmSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+
+const root = join(dirname(fileURLToPath(import.meta.url)), "..");
+const out = join(root, "public", "ai-office");
+const renderer = join(root, "desktop", "ai-office", "renderer");
+const web = join(root, "desktop", "ai-office", "web");
+const three = join(root, "node_modules", "three", "build");
+
+rmSync(out, { recursive: true, force: true });
+mkdirSync(join(out, "vendor", "three"), { recursive: true });
+for (const file of ["state.js", "office.js", "style.css"]) cpSync(join(renderer, file), join(out, file));
+for (const file of ["index.html", "bridge.js"]) cpSync(join(web, file), join(out, file));
+for (const file of ["three.module.js", "three.core.js"]) {
+  const source = join(three, file);
+  if (existsSync(source)) cpSync(source, join(out, "vendor", "three", file));
+}
+if (!existsSync(join(out, "vendor", "three", "three.module.js"))) throw new Error("three is not installed: run npm install.");
+console.log("AI Office copied to public/ai-office");
