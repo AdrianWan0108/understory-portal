@@ -16,7 +16,7 @@
   "tasks": [
     { "id": "d1", "assigned_agent": "creative", "client_slug": "mvp", "title": "MVP 周年海報（英文 + 中文）同 flyer", "status": "running", "current_stage": "drafting" },
     { "id": "d2", "assigned_agent": "pm", "client_slug": "boardwalk", "title": "Boardwalk 十二月 content plan 分工", "status": "running", "current_stage": "planning" },
-    { "id": "d3", "assigned_agent": "research", "client_slug": "boardwalk", "title": "Boardwalk 新春 campaign 策略", "status": "running", "current_stage": "research" },
+    { "id": "d3", "assigned_agent": "research", "client_slug": "boardwalk", "title": "Boardwalk 新春 campaign 策略", "status": "running", "current_stage": "reading_past_reports" },
     { "id": "d4", "assigned_agent": "growth", "client_slug": "mvp", "title": "MVP Meta ads 預算加到 $40/日", "status": "waiting_for_approval", "current_stage": "approval" },
     { "id": "d5", "assigned_agent": "content", "client_slug": null, "title": "Understory 官網 case study 文案", "status": "running", "current_stage": "writing" },
     { "id": "d6", "assigned_agent": "video", "client_slug": "boardwalk", "title": "Boardwalk 開幕 reel 剪接", "status": "running", "current_stage": "editing" },

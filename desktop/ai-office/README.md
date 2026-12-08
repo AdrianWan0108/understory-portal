@@ -6,11 +6,22 @@ who is waiting for your approval, who is queued, who hit an error and who is
 free. It refreshes every 10 seconds. Click a person to open that task in the
 portal.
 
-The floor has three zones: **Understory HQ**, **Boardwalk** and **MVP**. An
+The floor has three offices: **Boardwalk** on the left, **Understory HQ** (the
+biggest) in the middle and **MVP** on the right, joined by a stone road along
+the front and corridors between them. Each office is painted in its brand
+colour with its logo on the floor (Understory's own logo; Boardwalk and MVP get
+a brand-coloured wordmark until their logo files are added to
+`renderer/logos/` and listed in `LOGOS` in `office.js`). An
 agent walks to the zone of the brand its current task belongs to: the task's
 client, or, when a task has no client, "MVP" or "Boardwalk" in its title.
-Everything else is Understory's own work in HQ. Every zone has the five client
-stations; HQ also has finance, sales and ops and the lounge.
+Everything else is Understory's own work in HQ. Every office has the five client
+stations and a library shelf (brand guides, past reports, briefs); HQ also has
+finance, sales, ops, a meeting table and the lounge.
+
+When an agent starts a new task it first walks to that brand's library to pick
+up the material, then on to its station. While a task's stage mentions reading
+or gathering material (for example `reading_brand_guide`, `gathering_assets`,
+`loading_context`) it stays at the library with 📚 攞緊資料.
 
 | Role | Station and what they do while working |
 | --- | --- |

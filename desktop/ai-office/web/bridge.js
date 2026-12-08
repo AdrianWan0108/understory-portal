@@ -5,6 +5,7 @@
   // ?demo shows made-up sample data so the layout can be reviewed without a
   // signed-in session. It never calls the portal API.
   const DEMO = new URLSearchParams(location.search).has("demo");
+  let demoPolls = 0;
   async function demoSnapshot() {
     const response = await fetch("demo.json", { cache: "no-store" });
     const data = await response.json();
@@ -14,6 +15,10 @@
       const at = new Date(now - (index + 1) * 7 * 60000).toISOString();
       Object.assign(task, { priority: "normal", requested_at: at, started_at: at, updated_at: new Date(now - 60000).toISOString(), completed_at: task.status === "completed" ? at : null, portal_deep_link: null });
     });
+    // Every half minute the designer starts another MVP task, so the walk to
+    // the library and back to the drafting table can be seen.
+    demoPolls += 1;
+    if (Math.floor(demoPolls / 3) % 2) Object.assign(data.tasks[0], { id: "d1b", title: "MVP Anniversary 感謝 post 設計" });
     data.events.forEach((event, index) => { event.created_at = new Date(now - (index * 9 + 2) * 60000).toISOString(); });
     return { data };
   }

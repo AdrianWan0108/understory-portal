@@ -81,3 +81,14 @@ test("tasks go to their brand's zone and roles map to stations", () => {
   assert.deepEqual(zoneCounts(office).mvp, { busy: 1, waiting: 0, total: 1 });
   assert.deepEqual(zoneCounts(office).boardwalk, { busy: 0, waiting: 1, total: 1 });
 });
+
+test("a stage about reading material sends the agent to the library", () => {
+  const { deriveAgents } = createRequire(import.meta.url)("../renderer/state.js");
+  const [reading, drawing] = deriveAgents({
+    agents: [agent("research"), agent("creative")],
+    tasks: [task("r1", "research", "running", { current_stage: "reading_brand_guide" }), task("c1", "creative", "running", { current_stage: "drafting" })],
+    events: [],
+  });
+  assert.equal(reading.fetching, true);
+  assert.equal(drawing.fetching, false);
+});

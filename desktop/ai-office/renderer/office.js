@@ -96,11 +96,15 @@ function textPanel(textValue, w, h, color, background, weight = 700) {
 }
 
 // ---------- room ----------
-// Three zones side by side along x. HQ is wider: it also has finance, sales,
-// ops and the lounge. Everyone walks along the front aisle between zones.
-const ZONE_BOUNDS = { hq: [-17, -3], boardwalk: [-3, 7], mvp: [7, 17] };
-const ROOM = { minX: -17, maxX: 17, minZ: -8, maxZ: 4.8 };
-const AISLE_Z = 1.7;
+// Three offices side by side along x: Boardwalk, Understory HQ in the middle
+// (the biggest: it also has finance, sales, ops and the lounge) and MVP. A
+// stone road runs along the front and through the corridors between them;
+// everyone walks along it from office to office.
+const ZONE_BOUNDS = { boardwalk: [-21, -11], hq: [-9, 9], mvp: [11, 21] };
+const CORRIDORS = [[-11, -9], [9, 11]];
+const ROOM = { minX: -21, maxX: 21, minZ: -8, maxZ: 5.4 };
+const OFFICE_FRONT = 1.0; // offices are walled up to here; the road runs in front
+const AISLE_Z = 2.2;
 const zoneColor = Object.fromEntries(ZONES.map((zone) => [zone.key, zone.color]));
 
 function woodTexture() {
@@ -127,22 +131,87 @@ box(roomW, 4, 0.3, M.wall, roomCX, 2, ROOM.minZ - 0.15);
 box(0.3, 4, roomD + 0.3, M.wall, ROOM.minX - 0.15, 2, roomCZ - 0.15);
 box(roomW, 0.12, 0.34, M.wallEdge, roomCX, 0.06, ROOM.minZ - 0.12);
 
-// Each zone: a tinted rug under the work area, a brand sign, a window and a
-// low glass partition to the next zone, open along the aisle.
+// Road and corridors between the offices.
+const stone = canvasTexture(256, 256, (c, w, h) => {
+  c.fillStyle = "#b9b3a8"; c.fillRect(0, 0, w, h);
+  const shades = ["#d8d2c6", "#cfc8bb", "#e2ddd3", "#c8c1b3"];
+  for (let r = 0; r < 4; r++) for (let k = 0; k < 4; k++) {
+    c.fillStyle = shades[(r * 3 + k) % shades.length];
+    const off = r % 2 ? 32 : 0;
+    c.fillRect((k * 64 + off) % w + 3, r * 64 + 3, 58, 58);
+    if (off && k === 3) c.fillRect(3, r * 64 + 3, 26, 58);
+  }
+});
+stone.wrapS = stone.wrapT = THREE.RepeatWrapping;
+function stoneStrip(x0, x1, z0, z1) {
+  const texture = stone.clone(); texture.needsUpdate = true; texture.repeat.set((x1 - x0) / 1.6, (z1 - z0) / 1.6);
+  const strip = new THREE.Mesh(new THREE.PlaneGeometry(x1 - x0, z1 - z0), new THREE.MeshStandardMaterial({ map: texture, roughness: 0.9 }));
+  strip.rotation.x = -Math.PI / 2; strip.position.set((x0 + x1) / 2, 0.018, (z0 + z1) / 2); strip.receiveShadow = true; scene.add(strip);
+}
+stoneStrip(ROOM.minX + 0.2, ROOM.maxX - 0.2, AISLE_Z - 0.65, AISLE_Z + 0.65);
+for (const [x0, x1] of CORRIDORS) {
+  stoneStrip(x0 + 0.2, x1 - 0.2, ROOM.minZ + 0.2, AISLE_Z - 0.65);
+  plant((x0 + x1) / 2, -6.8, 0.9); plant((x0 + x1) / 2, -3.2, 0.75);
+  const lamp = cylinder(0.05, 0.05, 2.2, M.dark, (x0 + x1) / 2, 1.1, AISLE_Z + 1.0, scene, 8);
+  lamp.castShadow = false; cylinder(0.18, 0.12, 0.2, mat("#fff2c4", { emissive: "#ffe6a0", emissiveIntensity: 0.6 }), (x0 + x1) / 2, 2.25, AISLE_Z + 1.0);
+}
+
+// The floor logo of each office: Understory's own logo; the clients get a
+// brand-coloured wordmark until their logo files are added under logos/
+// and listed here.
+const LOGOS = { hq: "logos/understory.png" };
+const WORDMARK = {
+  boardwalk: { text: "BOARDWALK", font: "600 54px Georgia, 'Times New Roman', serif", fill: "#3a6b8a", ring: "#d9be7a", ink: "#f5f4f1" },
+  mvp: { text: "MVP", font: "900 150px -apple-system, 'Helvetica Neue', sans-serif", fill: "#4f9a74", ring: "#d1ebdd", ink: "#ffffff" },
+};
+function floorLogo(key, x, z, size) {
+  const canvas = document.createElement("canvas"); canvas.width = canvas.height = 512;
+  const ctx = canvas.getContext("2d");
+  const texture = new THREE.CanvasTexture(canvas); texture.colorSpace = THREE.SRGBColorSpace; texture.anisotropy = 8;
+  const disc = (fill, ring) => { ctx.fillStyle = ring; ctx.beginPath(); ctx.arc(256, 256, 252, 0, 7); ctx.fill(); ctx.fillStyle = fill; ctx.beginPath(); ctx.arc(256, 256, 232, 0, 7); ctx.fill(); };
+  const wordmark = () => {
+    const mark = WORDMARK[key]; if (!mark) return;
+    ctx.clearRect(0, 0, 512, 512); disc(mark.fill, mark.ring);
+    ctx.fillStyle = mark.ink; ctx.font = mark.font; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText(mark.text, 256, 262);
+    texture.needsUpdate = true;
+  };
+  wordmark();
+  const image = new Image();
+  image.onload = () => {
+    ctx.clearRect(0, 0, 512, 512);
+    ctx.save(); ctx.beginPath(); ctx.arc(256, 256, 252, 0, 7); ctx.clip(); ctx.drawImage(image, 0, 0, 512, 512); ctx.restore();
+    texture.needsUpdate = true;
+  };
+  if (LOGOS[key]) image.src = LOGOS[key];
+  const decal = new THREE.Mesh(new THREE.PlaneGeometry(size, size), new THREE.MeshStandardMaterial({ map: texture, transparent: true, roughness: 0.7 }));
+  decal.rotation.x = -Math.PI / 2; decal.position.set(x, 0.03, z); decal.receiveShadow = true; scene.add(decal);
+}
+
+// Each office is painted in its brand colour: the back wall, a floor rug and
+// low partitions with glass on top, open at the front door onto the road.
+const officeWall = (x, z0, z1, color) => {
+  box(0.14, 1.0, z1 - z0, mat(color, { roughness: 0.6 }), x, 0.5, (z0 + z1) / 2);
+  box(0.06, 1.1, z1 - z0, M.glass, x, 1.55, (z0 + z1) / 2);
+  box(0.1, 0.06, z1 - z0, M.metal, x, 2.1, (z0 + z1) / 2);
+};
 for (const zone of ZONES) {
   const [x0, x1] = ZONE_BOUNDS[zone.key];
-  const tint = new THREE.Color(zone.color).lerp(new THREE.Color("#ffffff"), 0.78);
-  const rug = box(x1 - x0 - 0.6, 0.02, 8.4, mat(tint, { roughness: 0.95 }), (x0 + x1) / 2, 0.012, -3.6); rug.castShadow = false;
-  const stripe = box(x1 - x0 - 0.6, 0.025, 0.16, mat(zone.color), (x0 + x1) / 2, 0.015, 0.6); stripe.castShadow = false;
+  const cx = (x0 + x1) / 2;
+  const brand = new THREE.Color(zone.color);
+  const tint = brand.clone().lerp(new THREE.Color("#ffffff"), 0.58);
+  const rug = box(x1 - x0 - 0.3, 0.02, OFFICE_FRONT - ROOM.minZ - 0.3, mat(tint, { roughness: 0.95 }), cx, 0.012, (ROOM.minZ + OFFICE_FRONT) / 2); rug.castShadow = false;
+  const wallPaint = new THREE.Mesh(new THREE.PlaneGeometry(x1 - x0, 3.9), new THREE.MeshStandardMaterial({ color: brand.clone().lerp(new THREE.Color("#ffffff"), 0.4), roughness: 0.9 }));
+  wallPaint.position.set(cx, 2.05, ROOM.minZ + 0.008); wallPaint.receiveShadow = true; scene.add(wallPaint);
+  box(x1 - x0, 0.14, 0.06, mat(zone.color), cx, 0.07, ROOM.minZ + 0.03);
   const sign = textPanel(zone.name.toUpperCase(), 4.6, 0.62, zone.color, "rgba(255,255,255,0)", 800);
   sign.position.set(x0 + 2.4, 3.45, ROOM.minZ + 0.02); scene.add(sign);
   const wx = x0 + 6.6;
   box(3.4, 1.3, 0.06, M.frame, wx, 2.75, ROOM.minZ + 0.02); box(3.2, 1.1, 0.04, M.sky, wx, 2.75, ROOM.minZ + 0.06); box(0.06, 1.1, 0.06, M.frame, wx, 2.75, ROOM.minZ + 0.08);
-  if (zone.key !== "hq") {
-    box(0.12, 1.0, 8.6, M.darkWood, x0, 0.5, -3.7);
-    box(0.06, 1.0, 8.6, M.glass, x0, 1.5, -3.7);
-    box(0.1, 0.06, 8.6, M.metal, x0, 2.0, -3.7);
-  }
+  // Side walls, with the door gap where the office meets the road.
+  if (x0 > ROOM.minX) officeWall(x0, ROOM.minZ, OFFICE_FRONT - 0.2, zone.color); else box(0.08, 3.9, OFFICE_FRONT - ROOM.minZ, mat(tint), x0 + 0.01, 2.05, (ROOM.minZ + OFFICE_FRONT) / 2);
+  if (x1 < ROOM.maxX) officeWall(x1, ROOM.minZ, OFFICE_FRONT - 0.2, zone.color);
+  const doorstep = box(x1 - x0 - 0.3, 0.03, 0.18, mat(zone.color), cx, 0.02, OFFICE_FRONT); doorstep.castShadow = false;
+  floorLogo(zone.key, cx, -0.05, zone.key === "hq" ? 2.4 : 2.0);
 }
 
 // ---------- furniture ----------
@@ -288,14 +357,44 @@ function planningTable(zone, x) {
   box(0.24, 0.24, 0.24, M.art[3], -0.7, 1.08, -0.3, node);
   station(zone, "pm", [spot(x, -1.25, BACK, "direct"), spot(x + 1.3, -2.3, -Math.PI / 2, "direct")]);
 }
+// The office library: brand guides, past reports and briefs. An agent walks
+// here to pick up what it needs when it starts a task, and stays while its
+// stage says it is reading or gathering material.
+const BOOK_COLORS = ["#3b6ea5", "#e2a54b", "#7a9d6b", "#c0394b", "#8e5aa8", "#2b2d33", "#e9e4d8"];
+function bookshelf(zone, x0, color) {
+  const node = group(x0 + 0.32, -0.55, Math.PI / 2);
+  const wood = M.darkWood;
+  box(2.1, 2.3, 0.06, wood, 0, 1.15, -0.22, node);
+  for (const side of [-1, 1]) box(0.06, 2.3, 0.5, wood, side * 1.02, 1.15, 0, node);
+  for (let shelf = 0; shelf < 5; shelf++) box(2.04, 0.05, 0.48, wood, 0, 0.05 + shelf * 0.55, 0, node);
+  box(2.1, 0.08, 0.52, mat(color), 0, 2.32, 0, node);
+  let seed = x0 * 7 + 13;
+  const rand = () => { seed = (seed * 9301 + 49297) % 233280; return seed / 233280; };
+  for (let shelf = 0; shelf < 4; shelf++) {
+    let x = -0.95;
+    while (x < 0.9) {
+      const w = 0.07 + rand() * 0.07, h = 0.3 + rand() * 0.15;
+      // Thick binders in the brand colour are the brand guides and reports.
+      const binder = rand() < 0.25;
+      box(binder ? 0.13 : w, binder ? 0.42 : h, 0.34, binder ? mat(color) : mat(BOOK_COLORS[Math.floor(rand() * BOOK_COLORS.length)]), x, 0.1 + shelf * 0.55 + (binder ? 0.21 : h / 2), 0.02, node);
+      x += (binder ? 0.13 : w) + 0.015;
+      if (rand() < 0.08) x += 0.15;
+    }
+  }
+  const label = textPanel("資料庫 · Brand guide · Reports", 1.9, 0.22, "#ffffff", color, 700);
+  label.position.set(0, 2.32, 0.265); node.add(label);
+  stations.set(`${zone}:library`, { spots: [spot(x0 + 1.05, -1.05, -Math.PI / 2, "fetch"), spot(x0 + 1.05, -0.05, -Math.PI / 2, "fetch"), spot(x0 + 1.2, 0.85, -Math.PI / 2 - 0.4, "fetch")], screens: [] });
+}
+
 function clientZone(zone) {
   const [x0] = ZONE_BOUNDS[zone];
+  bookshelf(zone, x0, zoneColor[zone]);
   whiteboard(zone, x0 + 1.7);
   monitorDesk(zone, "video", x0 + 5.0, TEX.timeline, (node) => { box(0.3, 0.06, 0.2, M.dark, 0.55, 0.84, 0.2, node); });
   monitorDesk(zone, "media", x0 + 8.3, TEX.chart);
   draftingTable(zone, x0 + 3.4);
   planningTable(zone, x0 + 6.6);
-  plant(x0 + 0.6, 4.2, 0.8); plant(x0 + 9.4, 4.2, 0.8);
+  if (zone !== "hq") { plant(x0 + 0.6, 4.6, 0.8); plant(x0 + 9.4, 4.6, 0.8); }
 }
 for (const zone of ZONES) clientZone(zone.key);
 
@@ -326,21 +425,25 @@ for (const zone of ZONES) clientZone(zone.key);
 const LOUNGE = [];
 {
   const [x0] = ZONE_BOUNDS.hq;
-  const sofaX = x0 + 3.6, sofaZ = 3.7;
+  const sofaX = x0 + 3.6, sofaZ = 4.0;
   const node = group(sofaX, sofaZ);
   box(3, 0.45, 1, M.sofa, 0, 0.3, 0, node); box(3, 0.7, 0.25, M.sofa, 0, 0.75, -0.4, node);
   box(0.25, 0.6, 1, M.sofa, -1.5, 0.45, 0, node); box(0.25, 0.6, 1, M.sofa, 1.5, 0.45, 0, node);
-  const rug = box(4.4, 0.02, 2.6, mat("#e7ddd0", { roughness: 0.95 }), sofaX, 0.01, 3.8); rug.castShadow = false;
+  const rug = box(4.4, 0.02, 2.6, mat("#e7ddd0", { roughness: 0.95 }), sofaX, 0.01, 4.2); rug.castShadow = false;
   const outside = sofaX + 2.1;
-  for (const dx of [-0.9, 0, 0.9]) LOUNGE.push(spot(sofaX + dx, sofaZ + 0.1, 0, "lounge", [[outside, AISLE_Z + 0.5], [outside, 4.45], [sofaX + dx, 4.45]]));
+  for (const dx of [-0.9, 0, 0.9]) LOUNGE.push(spot(sofaX + dx, sofaZ + 0.1, 0, "lounge", [[outside, AISLE_Z + 0.5], [outside, 5.0], [sofaX + dx, 5.0]]));
   const counterX = x0 + 8.6;
-  box(2.4, 0.95, 0.6, M.darkWood, counterX, 0.48, 4.3); box(2.5, 0.06, 0.7, M.deskTop, counterX, 0.98, 4.3);
-  box(0.36, 0.44, 0.32, M.dark, counterX - 0.6, 1.23, 4.35); box(0.1, 0.1, 0.1, M.paper, counterX + 0.2, 1.06, 4.2); box(0.1, 0.1, 0.1, M.paper, counterX + 0.4, 1.06, 4.25);
-  LOUNGE.push(spot(counterX - 0.7, 3.4, 0, "coffee"), spot(counterX + 0.5, 3.4, 0, "coffee"), spot(counterX + 1.6, 2.8, -0.6, "coffee"));
-  cylinder(0.25, 0.25, 0.9, M.paper, x0 + 0.5, 0.45, 3.4); cylinder(0.22, 0.22, 0.55, mat("#9fd3f0", { transparent: true, opacity: 0.8 }), x0 + 0.5, 1.2, 3.4);
-  plant(x0 + 0.6, -0.4); plant(x0 + 13.4, 4.2, 0.8);
+  box(2.4, 0.95, 0.6, M.darkWood, counterX, 0.48, 4.8); box(2.5, 0.06, 0.7, M.deskTop, counterX, 0.98, 4.8);
+  box(0.36, 0.44, 0.32, M.dark, counterX - 0.6, 1.23, 4.85); box(0.1, 0.1, 0.1, M.paper, counterX + 0.2, 1.06, 4.7); box(0.1, 0.1, 0.1, M.paper, counterX + 0.4, 1.06, 4.75);
+  LOUNGE.push(spot(counterX - 0.7, 3.95, 0, "coffee"), spot(counterX + 0.5, 3.95, 0, "coffee"), spot(counterX + 1.6, 3.7, -0.6, "coffee"));
+  cylinder(0.25, 0.25, 0.9, M.paper, x0 + 0.5, 0.45, 4.0); cylinder(0.22, 0.22, 0.55, mat("#9fd3f0", { transparent: true, opacity: 0.8 }), x0 + 0.5, 1.2, 4.0);
+  plant(x0 + 17.4, -0.2); plant(x0 + 13.4, 4.6, 0.8); plant(x0 + 17.4, 4.6, 0.8);
+  // A round meeting table in the free corner of HQ.
+  const meetX = x0 + 15.6, meetZ = -4.2;
+  cylinder(0.9, 0.9, 0.07, M.deskTop, meetX, 0.76, meetZ); cylinder(0.08, 0.3, 0.74, M.dark, meetX, 0.37, meetZ);
+  for (let i = 0; i < 5; i++) { const angle = i / 5 * Math.PI * 2; chair(meetX + Math.sin(angle) * 1.35, meetZ + Math.cos(angle) * 1.35, angle + Math.PI); }
 }
-const EXIT = new THREE.Vector3(ROOM.minX + 0.6, 0, AISLE_Z);
+const EXIT = new THREE.Vector3(roomCX, 0, ROOM.maxZ + 1.5);
 
 // ---------- people ----------
 const looks = {
@@ -426,6 +529,26 @@ function bubbleText(info) {
   if (info.state === "queued") return `${BUBBLE.queued} ${info.queued}`;
   return BUBBLE[info.state] ?? "";
 }
+const BUSY = new Set(["working", "queued"]);
+const FETCH_SECONDS = 4;
+function isFetching(person) { return BUSY.has(person.info?.state) && (Boolean(person.after) || person.target.pose === "fetch"); }
+function renderTag(person) {
+  const { info } = person;
+  const bubble = document.createElement("span"); bubble.className = `bubble ${info.state}`;
+  bubble.textContent = isFetching(person) ? "📚 攞緊資料" : bubbleText(info);
+  const name = document.createElement("span"); name.className = "name"; name.textContent = info.name.replace(/ Agent$/, "");
+  person.tag.replaceChildren(bubble);
+  // What the agent is working on, right under the bubble.
+  if (info.current && ["working", "waiting", "failed", "queued"].includes(info.state)) person.tag.append(Object.assign(document.createElement("span"), { className: "doing", textContent: shorten(info.current.title) }));
+  person.tag.append(name);
+  person.tag.classList.toggle("planned", Boolean(info.planned));
+}
+function librarySpot(zone, slots) {
+  const library = stations.get(`${zone}:library`) ?? stations.get("hq:library");
+  const key = `${zone}:library`;
+  const slot = slots.get(key) ?? 0; slots.set(key, slot + 1);
+  return { ...library.spots[slot % library.spots.length], key: `${key}:${slot % library.spots.length}` };
+}
 function syncPeople() {
   const seen = new Set();
   const slots = new Map();
@@ -434,32 +557,41 @@ function syncPeople() {
     seen.add(info.key);
     const stationKey = `${info.zone}:${info.role}`;
     const slot = slots.get(stationKey) ?? 0; slots.set(stationKey, slot + 1);
-    const target = targetFor(info, slot, info.state === "idle" ? loungeIndex++ : 0);
+    // While its stage says it is gathering material, the agent stays at the
+    // library of the brand it is working for.
+    const target = info.fetching && BUSY.has(info.state) ? librarySpot(info.zone, slots) : targetFor(info, slot, info.state === "idle" ? loungeIndex++ : 0);
     let person = people.get(info.key);
+    const taskId = info.current?.id ?? null;
     if (!person) {
       const look = looks[info.visual_key] ?? looks[info.key] ?? looks[info.role] ?? spareLooks[index % spareLooks.length];
-      person = { ...makePerson(look, info.role, info.planned), key: info.key, path: [], target };
+      person = { ...makePerson(look, info.role, info.planned), key: info.key, path: [], target, taskId };
       person.root.position.copy(target.position); person.root.rotation.y = target.facing;
       person.root.traverse((node) => { node.userData.key = info.key; });
       scene.add(person.root);
       person.tag = document.createElement("div"); person.tag.className = "tag"; tagLayer.append(person.tag);
       people.set(info.key, person);
-    } else if (person.target.key !== target.key) routeTo(person, target);
-    else person.target = target;
+    } else if (taskId && taskId !== person.taskId && BUSY.has(info.state) && target.pose !== "fetch") {
+      // A new task: first walk to the library for the brand guide and past
+      // reports, then on to the station.
+      routeTo(person, librarySpot(info.zone, slots));
+      person.after = target; person.dwellUntil = null;
+    } else if (person.after && BUSY.has(info.state) && target.pose !== "fetch") person.after = target;
+    else {
+      person.after = null;
+      if (person.target.key !== target.key) routeTo(person, target); else person.target = target;
+    }
+    person.taskId = taskId;
     Object.assign(person, { info, index });
-    const bubble = document.createElement("span"); bubble.className = `bubble ${info.state}`;
-    bubble.textContent = bubbleText(info);
-    const name = document.createElement("span"); name.className = "name"; name.textContent = info.name.replace(/ Agent$/, "");
-    person.tag.replaceChildren(bubble);
-    // What the agent is working on, right under the bubble.
-    if (info.current && ["working", "waiting", "failed", "queued"].includes(info.state)) person.tag.append(Object.assign(document.createElement("span"), { className: "doing", textContent: shorten(info.current.title) }));
-    person.tag.append(name);
-    person.tag.classList.toggle("planned", Boolean(info.planned));
+    renderTag(person);
   });
   for (const [key, person] of people) if (!seen.has(key)) { scene.remove(person.root); person.tag.remove(); people.delete(key); }
-  // Light the screens of stations whose agent is there.
+  lightScreens();
+}
+// Light the screens of stations whose agent is sitting there.
+function lightScreens() {
   for (const entry of stations.values()) for (const screen of entry.screens) screen.material.color.set(SCREEN_TINT.off);
   for (const person of people.values()) {
+    if (person.path.length) continue;
     const screens = person.target.station?.screens ?? [];
     for (const screen of screens) screen.material.color.set(SCREEN_TINT[person.info.state] ?? SCREEN_TINT.off);
   }
@@ -477,6 +609,10 @@ function pose(person, t) {
   const seated = kind === "sit" || kind === "draw" || kind === "calc" || kind === "lounge";
   body.position.y = seated ? (kind === "draw" ? -0.18 : -0.3) : Math.sin(t * 2) * 0.01 * move;
   legL.rotation.x = legR.rotation.x = seated ? -Math.PI / 2 : 0;
+  if (kind === "fetch" && BUSY.has(state)) { // takes a binder off the shelf and leafs through it
+    const reach = Math.sin(t * 1.3) > 0;
+    armR.rotation.set(reach ? -2.0 + Math.sin(t * 3) * 0.1 * move : -1.1, 0, -0.1); armL.rotation.set(-1.0, 0, 0.2); head.rotation.set(reach ? -0.25 : 0.3, 0, 0); return;
+  }
   if (state === "waiting") { armR.rotation.set(-2.9 + Math.sin(t * 3) * 0.12 * move, 0, -0.15); head.rotation.set(-0.15, 0, 0); return; }
   if (state === "failed") { armL.rotation.x = armR.rotation.x = -0.4; head.rotation.set(0.25, Math.sin(t * 2) * 0.4 * move, 0); return; }
   if (state === "planned") { armL.rotation.x = armR.rotation.x = seated ? -0.3 : 0; head.rotation.set(0.3, 0, 0.15); return; }
@@ -506,6 +642,7 @@ function animate() {
     const { root, body, legL, legR, armL, armR, head } = person;
     body.rotation.y = 0;
     if (next) {
+      person.arrived = null;
       const delta = next.clone().sub(root.position); delta.y = 0;
       const step = reducedMotion ? Infinity : 3.6 * dt;
       if (delta.length() <= step) { root.position.copy(next); person.path.shift(); }
@@ -515,6 +652,11 @@ function animate() {
       legL.rotation.x = swing; legR.rotation.x = -swing; armL.rotation.set(-swing * 0.8, 0, 0); armR.rotation.set(swing * 0.8, 0, 0); head.rotation.set(0, 0, 0);
       root.visible = true;
       continue;
+    }
+    if (person.arrived !== person.target.key) { person.arrived = person.target.key; lightScreens(); }
+    if (person.after) {
+      person.dwellUntil ??= t + FETCH_SECONDS;
+      if (t >= person.dwellUntil) { const next = person.after; person.after = null; routeTo(person, next); renderTag(person); continue; }
     }
     root.rotation.y = person.target.facing;
     root.visible = person.target.pose !== "away";

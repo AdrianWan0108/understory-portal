@@ -15,6 +15,7 @@ rmSync(out, { recursive: true, force: true });
 mkdirSync(join(out, "vendor", "three"), { recursive: true });
 for (const file of ["state.js", "office.js", "style.css"]) cpSync(join(renderer, file), join(out, file));
 for (const file of ["index.html", "bridge.js", "demo.json"]) cpSync(join(web, file), join(out, file));
+cpSync(join(renderer, "logos"), join(out, "logos"), { recursive: true });
 for (const file of ["three.module.js", "three.core.js"]) {
   const source = join(three, file);
   if (existsSync(source)) cpSync(source, join(out, "vendor", "three", file));

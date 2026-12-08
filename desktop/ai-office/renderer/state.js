@@ -56,6 +56,10 @@
     { key: "sales", role: "sales", name: "Sales" },
   ];
 
+  // Stages that mean the agent is reading or gathering material, so it stands
+  // at the brand's library (brand guide, past reports, briefs, assets).
+  const FETCH_STAGE = /context|brief|brand|guide|asset|reference|report|gather|load|fetch|read|library/i;
+
   function deriveAgents(snapshot, now = new Date()) {
     const tasks = snapshot?.tasks ?? [];
     const events = snapshot?.events ?? [];
@@ -81,7 +85,8 @@
       const doneToday = mine.filter((task) => task.status === "completed" && task.completed_at && new Date(task.completed_at).toDateString() === today).length;
       const role = roleFor(agent);
       const zone = !current || HQ_ONLY_ROLES.includes(role) ? "hq" : zoneFor(current);
-      return { ...agent, role, zone, brand: current ? zoneFor(current) : null, state, current, queued: queued.length, lastEvent, doneToday };
+      const fetching = Boolean(running && FETCH_STAGE.test(String(running.current_stage ?? "")));
+      return { ...agent, role, zone, brand: current ? zoneFor(current) : null, state, current, fetching, queued: queued.length, lastEvent, doneToday };
     });
   }
 
