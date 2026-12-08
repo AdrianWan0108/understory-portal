@@ -1,4 +1,4 @@
-// Isometric 3D office split into three brand zones: Understory HQ, Boardwalk
+// 3D office (perspective camera you can zoom, pan and turn) split into three brand zones: Understory HQ, Boardwalk
 // and MVP. Each agent walks to the zone of the brand its current task belongs
 // to and works at its role's station: the designer draws at a drafting table,
 // the PM directs at a planning table, the strategist maps ideas on a
@@ -32,7 +32,7 @@ host.prepend(renderer.domElement);
 
 const scene = new THREE.Scene();
 scene.background = new THREE.Color("#101318");
-const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.1, 300);
+const camera = new THREE.PerspectiveCamera(30, 1, 0.5, 600);
 
 scene.add(new THREE.HemisphereLight("#ffffff", "#b9a58c", 1.6));
 const sun = new THREE.DirectionalLight("#fff4e0", 2.2);
@@ -51,7 +51,11 @@ const M = {
   darkWood: mat("#8a6342", { roughness: 0.6 }), dark: mat("#2b2d33", { roughness: 0.5 }), chair: mat("#3a3d45", { roughness: 0.6 }),
   metal: mat("#9aa0a8", { metalness: 0.6, roughness: 0.35 }), leaf: mat("#4f8f4a"), leafLight: mat("#6aab5c"), pot: mat("#f1efe9"),
   glass: new THREE.MeshPhysicalMaterial({ color: "#cfe8f3", transparent: true, opacity: 0.25, roughness: 0.05, metalness: 0, depthWrite: false }),
-  sofa: mat("#7b6a92"), sky: new THREE.MeshBasicMaterial({ color: "#bfe3f6" }), frame: mat("#e9e6e0"), paper: mat("#ffffff"),
+  sofa: mat("#7b6a92"), sky: new THREE.MeshBasicMaterial({ map: canvasTexture(256, 96, (c, w, h) => {
+    const sky = c.createLinearGradient(0, 0, 0, h); sky.addColorStop(0, "#9fcdee"); sky.addColorStop(1, "#e4f1f8"); c.fillStyle = sky; c.fillRect(0, 0, w, h);
+    let x = 0, seed = 7;
+    while (x < w) { seed = (seed * 9301 + 49297) % 233280; const bw = 14 + seed % 22, bh = 24 + seed % 52; c.fillStyle = ["#8fa3b8", "#a9b8c8", "#7d92a8"][seed % 3]; c.fillRect(x, h - bh, bw, bh); c.fillStyle = "rgba(255,255,255,0.45)"; for (let wy = h - bh + 5; wy < h - 4; wy += 7) for (let wx = x + 3; wx < x + bw - 3; wx += 5) c.fillRect(wx, wy, 2, 3); x += bw + 2; }
+  }) }), frame: mat("#e9e6e0"), paper: mat("#ffffff"),
   art: [mat("#3b6ea5"), mat("#e2a54b"), mat("#7a9d6b"), mat("#c0394b")],
 };
 
@@ -102,7 +106,9 @@ function textPanel(textValue, w, h, color, background, weight = 700) {
 // everyone walks along it from office to office.
 const ZONE_BOUNDS = { boardwalk: [-21, -11], hq: [-9, 9], mvp: [11, 21] };
 const CORRIDORS = [[-11, -9], [9, 11]];
-const ROOM = { minX: -21, maxX: 21, minZ: -8, maxZ: 5.4 };
+const ROOM = { minX: -21, maxX: 21, minZ: -10, maxZ: 5.4 };
+// Rows of furniture: desks along the back wall, tables in the middle.
+const DESK_Z = ROOM.minZ + 1.0, SEAT_Z = DESK_Z + 1.05, MID_Z = -3.2;
 const OFFICE_FRONT = 1.0; // offices are walled up to here; the road runs in front
 const AISLE_Z = 2.2;
 const zoneColor = Object.fromEntries(ZONES.map((zone) => [zone.key, zone.color]));
@@ -151,7 +157,7 @@ function stoneStrip(x0, x1, z0, z1) {
 stoneStrip(ROOM.minX + 0.2, ROOM.maxX - 0.2, AISLE_Z - 0.65, AISLE_Z + 0.65);
 for (const [x0, x1] of CORRIDORS) {
   stoneStrip(x0 + 0.2, x1 - 0.2, ROOM.minZ + 0.2, AISLE_Z - 0.65);
-  plant((x0 + x1) / 2, -6.8, 0.9); plant((x0 + x1) / 2, -3.2, 0.75);
+  plant((x0 + x1) / 2, -8.8, 0.9); plant((x0 + x1) / 2, -5.6, 0.75); plant((x0 + x1) / 2, -2.4, 0.75);
   const lamp = cylinder(0.05, 0.05, 2.2, M.dark, (x0 + x1) / 2, 1.1, AISLE_Z + 1.0, scene, 8);
   lamp.castShadow = false; cylinder(0.18, 0.12, 0.2, mat("#fff2c4", { emissive: "#ffe6a0", emissiveIntensity: 0.6 }), (x0 + x1) / 2, 2.25, AISLE_Z + 1.0);
 }
@@ -190,12 +196,16 @@ for (const zone of ZONES) {
   const sign = textPanel(zone.name.toUpperCase(), 4.6, 0.62, zone.color, "rgba(255,255,255,0)", 800);
   sign.position.set(x0 + 2.4, 3.45, ROOM.minZ + 0.02); scene.add(sign);
   const wx = x0 + 6.6;
-  box(3.4, 1.3, 0.06, M.frame, wx, 2.75, ROOM.minZ + 0.02); box(3.2, 1.1, 0.04, M.sky, wx, 2.75, ROOM.minZ + 0.06); box(0.06, 1.1, 0.06, M.frame, wx, 2.75, ROOM.minZ + 0.08);
+  for (const windowX of zone.key === "hq" ? [wx, x0 + 11.0] : [wx]) {
+    box(3.4, 1.3, 0.06, M.frame, windowX, 2.75, ROOM.minZ + 0.02); box(3.2, 1.1, 0.04, M.sky, windowX, 2.75, ROOM.minZ + 0.06); box(0.06, 1.1, 0.06, M.frame, windowX, 2.75, ROOM.minZ + 0.08);
+    box(3.4, 0.08, 0.22, M.frame, windowX, 2.06, ROOM.minZ + 0.12);
+  }
+  wallClock(zone.key === "hq" ? x0 + 13.4 : x0 + 9.2, 3.0, zone.color);
   // Side walls, with the door gap where the office meets the road.
   if (x0 > ROOM.minX) officeWall(x0, ROOM.minZ, OFFICE_FRONT - 0.2, zone.color); else box(0.08, 3.9, OFFICE_FRONT - ROOM.minZ, mat(tint), x0 + 0.01, 2.05, (ROOM.minZ + OFFICE_FRONT) / 2);
   if (x1 < ROOM.maxX) officeWall(x1, ROOM.minZ, OFFICE_FRONT - 0.2, zone.color);
   const doorstep = box(x1 - x0 - 0.3, 0.03, 0.18, mat(zone.color), cx, 0.02, OFFICE_FRONT); doorstep.castShadow = false;
-  floorLogo(zone.key, cx, -0.1, x1 - x0 - 2.5, 2.1);
+  floorLogo(zone.key, cx, -0.45, x1 - x0 - 2.5, 2.4);
 }
 
 // ---------- furniture ----------
@@ -305,19 +315,20 @@ function whiteboard(zone, x) {
   plane(2.36, 1.38, TEX.mindmap, node, 0, 1.75, 0.035);
   box(2.4, 0.05, 0.12, M.metal, 0, 0.98, 0.07, node);
   ["#e4572e", "#29a3a3", "#2b2d33"].forEach((color, i) => box(0.12, 0.03, 0.03, mat(color), -0.6 + i * 0.2, 1.02, 0.09, node));
-  station(zone, "strategist", [spot(x - 0.4, -6.6, BACK, "board"), spot(x + 0.8, -6.7, BACK, "board")]);
+  station(zone, "strategist", [spot(x - 0.4, ROOM.minZ + 1.4, BACK, "board"), spot(x + 0.8, ROOM.minZ + 1.3, BACK, "board")]);
 }
 function monitorDesk(zone, role, x, texture, extras) {
-  const node = group(x, -7.0);
+  const node = group(x, DESK_Z);
   deskFrame(node);
   const screens = role === "video" ? [monitor(node, -0.42, texture, 0.7), monitor(node, 0.42, texture, 0.7)] : [monitor(node, 0, texture)];
   box(0.6, 0.02, 0.2, M.dark, 0, 0.82, 0.18, node);
   extras?.(node);
-  chair(x, -5.95, BACK);
-  station(zone, role, [spot(x, -5.95, BACK, "sit")], screens);
+  deskClutter(node, x);
+  chair(x, SEAT_Z, BACK);
+  station(zone, role, [spot(x, SEAT_Z, BACK, "sit")], screens);
 }
 function draftingTable(zone, x) {
-  const node = group(x, -2.3);
+  const node = group(x, MID_Z);
   for (const [lx, lz] of [[-0.55, -0.35], [0.55, -0.35], [-0.55, 0.35], [0.55, 0.35]]) box(0.06, 0.9, 0.06, M.darkWood, lx, 0.45, lz, node);
   const board = new THREE.Group(); board.position.set(0, 1.05, 0); board.rotation.x = 0.6; node.add(board);
   box(1.4, 0.04, 1.05, M.wood, 0, 0, 0, board);
@@ -329,17 +340,17 @@ function draftingTable(zone, x) {
   ["#e4572e", "#29a3a3", "#f2c14e", "#8e5aa8", "#4f9a74"].forEach((color, i) => { const pen = cylinder(0.014, 0.014, 0.3, mat(color), 0.85 + Math.cos(i * 1.3) * 0.04, 1.12, 0.1 + Math.sin(i * 1.3) * 0.04, node, 6); pen.rotation.z = (i - 2) * 0.12; });
   cup.castShadow = true;
   cylinder(0.04, 0.04, 0.9, M.darkWood, 0.85, 0.44, 0.1, node, 8);
-  chair(x, -1.2, BACK, true);
-  station(zone, "designer", [spot(x, -1.2, BACK, "draw")]);
+  chair(x, MID_Z + 1.1, BACK, true);
+  station(zone, "designer", [spot(x, MID_Z + 1.1, BACK, "draw")]);
 }
 function planningTable(zone, x) {
-  const node = group(x, -2.3);
+  const node = group(x, MID_Z);
   box(1.9, 0.07, 1.1, M.darkWood, 0, 0.92, 0, node);
   for (const [lx, lz] of [[-0.85, -0.45], [0.85, -0.45], [-0.85, 0.45], [0.85, 0.45]]) box(0.07, 0.9, 0.07, M.dark, lx, 0.45, lz, node);
   const sheet = plane(1.1, 0.68, TEX.plan, node, -0.1, 0.96, 0, false); sheet.rotation.x = -Math.PI / 2;
   ["#ffe36e", "#ffb3c7", "#9fd3f0", "#b6e3a8"].forEach((color, i) => box(0.16, 0.01, 0.16, mat(color), 0.62, 0.965, -0.36 + i * 0.22, node));
   box(0.24, 0.24, 0.24, M.art[3], -0.7, 1.08, -0.3, node);
-  station(zone, "pm", [spot(x, -1.25, BACK, "direct"), spot(x + 1.3, -2.3, -Math.PI / 2, "direct")]);
+  station(zone, "pm", [spot(x, MID_Z + 1.05, BACK, "direct"), spot(x + 1.3, MID_Z, -Math.PI / 2, "direct")]);
 }
 // The office library: brand guides, past reports and briefs. An agent walks
 // here to pick up what it needs when it starts a task, and stays while its
@@ -387,22 +398,23 @@ for (const zone of ZONES) clientZone(zone.key);
   const [x0] = ZONE_BOUNDS.hq;
   const financeX = x0 + 11.1, opsX = x0 + 12.9, salesX = x0 + 9.6;
   // Finance desk: no screen, a calculator and stacks of receipts.
-  const fin = group(financeX, -7.0);
+  const fin = group(financeX, DESK_Z);
   deskFrame(fin, 1.4);
   const calc = plane(0.22, 0.32, TEX.calculator, fin, 0.05, 0.815, 0.1, false); calc.rotation.x = -Math.PI / 2;
   box(0.24, 0.03, 0.34, M.dark, 0.05, 0.8, 0.1, fin);
   for (let i = 0; i < 4; i++) box(0.3, 0.02, 0.4, M.paper, -0.42, 0.82 + i * 0.022, -0.05 + (i % 2) * 0.02, fin);
   box(0.4, 0.02, 0.3, mat("#fff6d6"), 0.45, 0.82, 0.05, fin);
   cylinder(0.05, 0.05, 0.12, M.art[0], 0.55, 0.87, -0.2, fin, 10);
-  chair(financeX, -5.95, BACK);
-  station("hq", "finance", [spot(financeX, -5.95, BACK, "calc")]);
+  box(0.35, 0.5, 0.45, M.metal, -0.45, 0.25, 0.05, fin); box(0.3, 0.02, 0.02, M.dark, -0.45, 0.4, 0.28, fin); box(0.3, 0.02, 0.02, M.dark, -0.45, 0.2, 0.28, fin);
+  chair(financeX, SEAT_Z, BACK);
+  station("hq", "finance", [spot(financeX, SEAT_Z, BACK, "calc")]);
   monitorDesk("hq", "ops", opsX, TEX.ops, (node) => { box(0.3, 0.3, 0.02, M.paper, -0.6, 0.9, 0.05, node); });
   // Sales: a standing desk with a desk phone and a call list.
-  const sales = group(salesX, -2.3);
+  const sales = group(salesX, MID_Z);
   box(1.0, 0.06, 0.7, M.deskTop, 0, 1.05, 0, sales); box(0.08, 1.02, 0.08, M.dark, 0, 0.52, 0, sales); box(0.6, 0.04, 0.5, M.dark, 0, 0.02, 0, sales);
   box(0.26, 0.08, 0.2, M.dark, -0.25, 1.12, 0, sales); box(0.06, 0.04, 0.2, M.art[3], -0.25, 1.18, 0, sales);
   box(0.3, 0.01, 0.4, M.paper, 0.22, 1.085, 0, sales);
-  station("hq", "sales", [spot(salesX, -1.3, BACK, "phone")]);
+  station("hq", "sales", [spot(salesX, MID_Z + 1.0, BACK, "phone")]);
 }
 
 // HQ lounge: a sofa facing the room, a coffee counter and a water cooler.
@@ -422,12 +434,121 @@ const LOUNGE = [];
   LOUNGE.push(spot(counterX - 0.7, 3.95, 0, "coffee"), spot(counterX + 0.5, 3.95, 0, "coffee"), spot(counterX + 1.6, 3.7, -0.6, "coffee"));
   cylinder(0.25, 0.25, 0.9, M.paper, x0 + 0.5, 0.45, 4.0); cylinder(0.22, 0.22, 0.55, mat("#9fd3f0", { transparent: true, opacity: 0.8 }), x0 + 0.5, 1.2, 4.0);
   plant(x0 + 17.4, -0.2); plant(x0 + 13.4, 4.6, 0.8); plant(x0 + 17.4, 4.6, 0.8);
-  // A round meeting table in the free corner of HQ.
-  const meetX = x0 + 15.6, meetZ = -4.2;
-  cylinder(0.9, 0.9, 0.07, M.deskTop, meetX, 0.76, meetZ); cylinder(0.08, 0.3, 0.74, M.dark, meetX, 0.37, meetZ);
-  for (let i = 0; i < 5; i++) { const angle = i / 5 * Math.PI * 2; chair(meetX + Math.sin(angle) * 1.35, meetZ + Math.cos(angle) * 1.35, angle + Math.PI); }
+  meetingRoom(ZONE_BOUNDS.hq[1] - 3.6, ZONE_BOUNDS.hq[1] - 0.05);
 }
 const EXIT = new THREE.Vector3(roomCX, 0, ROOM.maxZ + 1.5);
+officeDetails();
+cityOutside();
+
+
+// ---------- details ----------
+function wallClock(x, y, color) {
+  const node = group(x, ROOM.minZ + 0.05);
+  const face = cylinder(0.36, 0.36, 0.06, M.paper, 0, y, 0, node, 28); face.rotation.x = Math.PI / 2;
+  const rim = new THREE.Mesh(new THREE.TorusGeometry(0.37, 0.04, 8, 28), mat(color)); rim.position.set(0, y, 0.02); node.add(rim);
+  for (let i = 0; i < 12; i++) { const tick = box(0.03, i % 3 ? 0.05 : 0.09, 0.01, M.dark, Math.sin(i / 6 * Math.PI) * 0.29, y + Math.cos(i / 6 * Math.PI) * 0.29, 0.04, node); tick.rotation.z = -i / 6 * Math.PI; }
+  const hour = box(0.035, 0.18, 0.01, M.dark, 0, y, 0.05, node); hour.geometry.translate(0, 0.09, 0); hour.rotation.z = -1.1;
+  const minute = box(0.025, 0.26, 0.01, M.dark, 0, y, 0.055, node); minute.geometry.translate(0, 0.13, 0); minute.rotation.z = 0.6;
+}
+// A mug, a notebook, a little plant and a bin, varied per desk.
+function deskClutter(node, seed) {
+  const n = Math.abs(Math.round(seed * 10)) % 4;
+  const mug = cylinder(0.05, 0.045, 0.1, mat(["#ffffff", "#e2a54b", "#3b6ea5", "#c0394b"][n]), -0.62, 0.86, 0.12, node, 12);
+  const handle = new THREE.Mesh(new THREE.TorusGeometry(0.03, 0.01, 6, 10), mug.material); handle.position.set(-0.56, 0.86, 0.12); node.add(handle);
+  box(0.06, 0.02, 0.1, M.dark, 0.42, 0.82, 0.2, node);
+  if (n !== 1) { const book = box(0.24, 0.025, 0.32, mat(["#3b6ea5", "#7a9d6b", "#e9e4d8", "#8e5aa8"][n]), -0.5, 0.825, -0.18, node); book.rotation.y = 0.2; }
+  if (n !== 2) { cylinder(0.06, 0.05, 0.1, M.pot, 0.66, 0.86, -0.22, node, 10); const leaf = new THREE.Mesh(new THREE.IcosahedronGeometry(0.1, 1), M.leafLight); leaf.position.set(0.66, 0.98, -0.22); leaf.castShadow = true; node.add(leaf); }
+  cylinder(0.13, 0.11, 0.32, M.dark, 0.55, 0.16, 0.22, node, 12);
+}
+// HQ's glass meeting room in the back corner, with a TV and a long table.
+function meetingRoom(x0, x1) {
+  const z0 = ROOM.minZ, z1 = ROOM.minZ + 4.2, cx = (x0 + x1) / 2, cz = (z0 + z1) / 2, door = 1.1;
+  const glass = (w, d, x, z) => { box(w, 2.5, d, M.glass, x, 1.25, z); box(Math.max(w, 0.06), 0.06, Math.max(d, 0.06), M.metal, x, 2.5, z); box(Math.max(w, 0.06), 0.05, Math.max(d, 0.06), M.metal, x, 0.03, z); };
+  glass(0.05, z1 - z0, x0, cz);
+  glass(x1 - x0 - door, 0.05, (x0 + door + x1) / 2, z1);
+  box(0.06, 2.5, 0.06, M.metal, x0, 1.25, z1); box(0.06, 2.5, 0.06, M.metal, x0 + door, 1.25, z1);
+  const rug = box(x1 - x0 - 0.3, 0.01, z1 - z0 - 0.3, mat("#5f5670", { roughness: 1 }), cx, 0.03, cz); rug.castShadow = false;
+  box(1.2, 0.07, 2.4, M.darkWood, cx, 0.76, cz + 0.2); box(0.12, 0.72, 1.8, M.dark, cx, 0.37, cz + 0.2);
+  for (const side of [-1, 1]) for (const dz of [-0.6, 0.2, 1.0]) chair(cx + side * 0.95, cz + dz, side > 0 ? -Math.PI / 2 : Math.PI / 2);
+  box(2.0, 1.15, 0.08, M.dark, cx, 2.0, z0 + 0.06); plane(1.9, 1.05, TEX.chart, scene, cx, 2.0, z0 + 0.105);
+  for (let i = 0; i < 3; i++) box(0.22, 0.02, 0.3, M.paper, cx - 0.2 + i * 0.2, 0.805, cz - 0.4 + i * 0.6);
+  const sign = textPanel("Meeting Room", 1.6, 0.22, "#5b3a82", "rgba(255,255,255,0.9)", 700); sign.position.set((x0 + door + x1) / 2, 2.25, z1 + 0.04); scene.add(sign);
+  plant(x1 - 0.45, z1 - 0.45, 0.7);
+}
+function officeDetails() {
+  for (const zone of ZONES) {
+    const [x0, x1] = ZONE_BOUNDS[zone.key];
+    const brand = new THREE.Color(zone.color);
+    // Rugs under the desk row and the table row.
+    const rugMat = mat(brand.clone().lerp(new THREE.Color("#5a5f6b"), 0.45), { roughness: 1 });
+    const backEnd = zone.key === "hq" ? x0 + 13.9 : x1 - 0.5;
+    const back = box(backEnd - (x0 + 3.5), 0.01, SEAT_Z + 0.75 - (DESK_Z - 0.55), rugMat, (x0 + 3.5 + backEnd) / 2, 0.03, (DESK_Z - 0.55 + SEAT_Z + 0.75) / 2); back.castShadow = false;
+    const mid = box(5.8, 0.01, 2.5, mat(brand.clone().lerp(new THREE.Color("#ffffff"), 0.35), { roughness: 1 }), x0 + 5.1, 0.03, MID_Z + 0.25); mid.castShadow = false;
+    // Framed posters between the window and the clock.
+    const posterX = zone.key === "hq" ? x0 + 8.8 : x0 + 9.2;
+    if (zone.key === "hq") for (const [dx, color] of [[-0.45, M.art[1]], [0.45, M.art[0]]]) { box(0.7, 0.9, 0.04, M.frame, posterX + dx, 2.5, ROOM.minZ + 0.03); box(0.56, 0.76, 0.02, color, posterX + dx, 2.5, ROOM.minZ + 0.06); }
+    else { box(0.8, 1.0, 0.04, M.frame, posterX, 1.75, ROOM.minZ + 0.03); box(0.64, 0.84, 0.02, mat(zone.color), posterX, 1.75, ROOM.minZ + 0.06); }
+    // A wall shelf with small plants and files above the desks.
+    const shelfX = zone.key === "hq" ? x0 + 3.4 : x0 + 3.4;
+    box(1.6, 0.05, 0.28, M.darkWood, shelfX, 3.15, ROOM.minZ + 0.16);
+    cylinder(0.08, 0.07, 0.14, M.pot, shelfX - 0.5, 3.25, ROOM.minZ + 0.16, scene, 10);
+    const leaf = new THREE.Mesh(new THREE.IcosahedronGeometry(0.13, 1), M.leaf); leaf.position.set(shelfX - 0.5, 3.42, ROOM.minZ + 0.16); scene.add(leaf);
+    for (let i = 0; i < 4; i++) box(0.09, 0.3, 0.22, mat(i % 2 ? zone.color : "#e9e4d8"), shelfX + 0.1 + i * 0.12, 3.33, ROOM.minZ + 0.16);
+    // A tall plant in the front corner and a floor lamp by the bookshelf.
+    plant(x1 - 0.6, OFFICE_FRONT - 0.7, 0.9);
+    const lampX = x0 + 0.5, lampZ = -2.1;
+    cylinder(0.18, 0.2, 0.04, M.dark, lampX, 0.02, lampZ, scene, 14); cylinder(0.025, 0.025, 1.7, M.dark, lampX, 0.87, lampZ, scene, 8);
+    cylinder(0.14, 0.26, 0.3, mat("#fff3d6", { emissive: "#ffe2a0", emissiveIntensity: 0.5 }), lampX, 1.8, lampZ, scene, 16);
+  }
+  // HQ: printer, filing cabinets, a bench and a coat stand by the entrance.
+  const [h0] = ZONE_BOUNDS.hq;
+  box(0.8, 0.7, 0.6, M.frame, h0 + 14.3, 0.35, -4.6); box(0.7, 0.25, 0.5, mat("#d3d0cb"), h0 + 14.3, 0.82, -4.6); box(0.5, 0.02, 0.35, M.paper, h0 + 14.3, 0.96, -4.6); box(0.2, 0.04, 0.1, mat("#5fd38a", { emissive: "#5fd38a", emissiveIntensity: 0.6 }), h0 + 14.5, 0.86, -4.29);
+  for (let i = 0; i < 2; i++) { box(0.55, 1.3, 0.6, M.metal, h0 + 15.2 + i * 0.6, 0.65, -4.6); for (let d = 0; d < 3; d++) box(0.3, 0.04, 0.02, M.dark, h0 + 15.2 + i * 0.6, 0.3 + d * 0.4, -4.29); }
+  for (const [bx, color] of [[h0 + 1.6, "#e2a54b"], [h0 + 5.6, "#7a9d6b"]]) { const bag = new THREE.Mesh(new THREE.SphereGeometry(0.45, 16, 12), mat(color, { roughness: 0.95 })); bag.scale.set(1, 0.6, 1); bag.position.set(bx, 0.27, 3.6); bag.castShadow = true; scene.add(bag); }
+  // Benches and planters along the road.
+  for (const x of [-15.5, 15.5]) {
+    const bench = group(x, ROOM.maxZ - 0.55);
+    box(1.6, 0.06, 0.45, M.wood, 0, 0.45, 0, bench); box(1.6, 0.35, 0.05, M.wood, 0, 0.7, -0.2, bench);
+    for (const side of [-0.7, 0.7]) box(0.06, 0.44, 0.4, M.dark, side, 0.22, 0, bench);
+  }
+  for (const x of [-19, -12.5, 12.5, 19]) {
+    box(1.4, 0.45, 0.5, M.wallEdge, x, 0.23, ROOM.maxZ - 0.4);
+    for (let i = 0; i < 5; i++) { const blade = new THREE.Mesh(new THREE.ConeGeometry(0.09, 0.55 + (i % 2) * 0.2, 5), M.leafLight); blade.position.set(x - 0.5 + i * 0.25, 0.7, ROOM.maxZ - 0.4); blade.castShadow = true; scene.add(blade); }
+  }
+}
+function tree(x, z, scale = 1) {
+  const node = group(x, z); node.position.y = -0.4; node.scale.setScalar(scale);
+  cylinder(0.12, 0.16, 1.6, mat("#7a5a3a"), 0, 0.8, 0, node, 8);
+  [[0, 2.1, 0, 0.8], [0.45, 1.8, 0.2, 0.55], [-0.4, 1.85, -0.15, 0.6], [0.05, 2.6, 0.05, 0.5]].forEach(([px, py, pz, radius], i) => {
+    const crown = new THREE.Mesh(new THREE.IcosahedronGeometry(radius, 1), i % 2 ? M.leafLight : M.leaf); crown.position.set(px, py, pz); crown.castShadow = true; node.add(crown);
+  });
+}
+// The city around the building: a plaza, street trees and towers behind.
+function cityOutside() {
+  scene.background = canvasTexture(4, 256, (c, w, h) => { const g = c.createLinearGradient(0, 0, 0, h); g.addColorStop(0, "#7fb3dd"); g.addColorStop(0.6, "#bcd9ee"); g.addColorStop(1, "#e8eef2"); c.fillStyle = g; c.fillRect(0, 0, w, h); });
+  scene.fog = new THREE.Fog("#d6e5ef", 70, 200);
+  const ground = new THREE.Mesh(new THREE.PlaneGeometry(600, 600), mat("#8c939b", { roughness: 1 }));
+  ground.rotation.x = -Math.PI / 2; ground.position.y = -0.42; ground.receiveShadow = true; scene.add(ground);
+  const lawn = box(roomW + 10, 0.04, 9, mat("#7fae6a", { roughness: 1 }), roomCX, -0.4, ROOM.maxZ + 5.2); lawn.castShadow = false;
+  const road = box(600, 0.03, 8, mat("#4a4f57", { roughness: 1 }), 0, -0.4, ROOM.maxZ + 14); road.castShadow = false;
+  for (let x = -120; x < 120; x += 6) box(2.5, 0.01, 0.2, M.paper, x, -0.37, ROOM.maxZ + 14);
+  for (let x = -24; x <= 24; x += 6) tree(x, ROOM.maxZ + 4.2, 0.75 + (Math.abs(x) % 4) * 0.05);
+  for (let x = -60; x <= 60; x += 9) if (Math.abs(x) > 26) tree(x, ROOM.maxZ + 4.2, 0.9);
+  const windows = canvasTexture(64, 64, (c, w, h) => {
+    c.fillStyle = "#8193a6"; c.fillRect(0, 0, w, h);
+    for (let y = 0; y < h; y += 16) { c.fillStyle = "#b9cada"; c.fillRect(0, y + 3, w, 9); c.fillStyle = "#8193a6"; for (let x = 0; x < w; x += 16) c.fillRect(x, y, 2, 16); }
+  });
+  windows.wrapS = windows.wrapT = THREE.RepeatWrapping;
+  let seed = 11;
+  const rand = () => { seed = (seed * 9301 + 49297) % 233280; return seed / 233280; };
+  for (let row = 0; row < 3; row++) for (let x = -110; x < 110; x += 9 + rand() * 7) {
+    const w = 6 + rand() * 7, d = 6 + rand() * 6, h = 10 + rand() * (12 + row * 18);
+    const texture = windows.clone(); texture.needsUpdate = true; texture.repeat.set(w / 4, h / 3);
+    const tower = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), new THREE.MeshStandardMaterial({ map: texture, color: ["#ffffff", "#dfe6ee", "#c9d3de"][row], roughness: 0.7 }));
+    tower.position.set(x, h / 2 - 0.42, ROOM.minZ - 40 - row * 20 - rand() * 8); scene.add(tower);
+    box(w + 0.3, 0.4, d + 0.3, mat("#3f4a57"), x, h - 0.22, tower.position.z);
+  }
+}
 
 // ---------- people ----------
 const looks = {
@@ -647,6 +768,7 @@ function animate() {
     root.visible = person.target.pose !== "away";
     pose(person, t);
   }
+  stepCamera(dt);
   renderer.render(scene, camera);
   placeOverlays();
   requestAnimationFrame(animate);
@@ -656,6 +778,12 @@ const projected = new THREE.Vector3();
 function toScreen(vector, width, height) {
   projected.copy(vector).project(camera);
   return [(projected.x + 1) / 2 * width, (1 - projected.y) / 2 * height];
+}
+let hudCache = null, hudAt = 0;
+function hudBox() {
+  const now = performance.now();
+  if (!hudCache || now - hudAt > 1000) { const hostRect = host.getBoundingClientRect(), rect = document.querySelector(".hud").getBoundingClientRect(); hudCache = { left: rect.left - hostRect.left, right: rect.right - hostRect.left, bottom: rect.bottom - hostRect.top }; hudAt = now; }
+  return hudCache;
 }
 function placeOverlays() {
   const { width, height } = host.getBoundingClientRect();
@@ -670,7 +798,8 @@ function placeOverlays() {
   }).sort((a, b) => b.y - a.y);
   for (const entry of spots) {
     const { person } = entry;
-    person.tag.hidden = false;
+    person.tag.hidden = entry.x < -80 || entry.x > width + 80 || entry.y < -20 || entry.y > height + 160;
+    if (person.tag.hidden) continue;
     const w = person.tag.offsetWidth, h = person.tag.offsetHeight;
     let y = entry.y;
     for (let tries = 0; tries < 6; tries++) {
@@ -685,37 +814,172 @@ function placeOverlays() {
   // Zone signs sit above each zone's back wall.
   for (const [key, node] of zoneTags) {
     const [x0, x1] = ZONE_BOUNDS[key];
-    const [x, y] = toScreen(new THREE.Vector3((x0 + x1) / 2 + 1, 6.4, ROOM.minZ - 0.3), width, height);
+    let [x, y] = toScreen(new THREE.Vector3((x0 + x1) / 2 + 1, 6.4, ROOM.minZ - 0.3), width, height);
+    const hud = hudBox();
+    if (x + node.offsetWidth / 2 > hud.left && x - node.offsetWidth / 2 < hud.right && y - node.offsetHeight < hud.bottom + 8) y = hud.bottom + 8 + node.offsetHeight;
     node.style.transform = `translate(${x}px, ${y}px) translate(-50%, -100%)`;
   }
 }
 
-// Fit the whole floor in view at any window shape.
-const VIEW_DIR = new THREE.Vector3(0.42, 0.95, 1).normalize();
-const CENTER = new THREE.Vector3(roomCX, 0, roomCZ - 0.5);
-camera.position.copy(CENTER).addScaledVector(VIEW_DIR, 60);
-camera.lookAt(CENTER);
-camera.updateMatrixWorld();
+// ---------- camera: a perspective view you can zoom, pan and turn ----------
+// Scroll or pinch to zoom (towards the pointer), drag to move around, and
+// right-drag or shift-drag to turn and tilt. Double-click or ⟲ goes back to
+// the whole floor.
+const HOME = { azimuth: 0.32, elevation: 0.56 };
+const view = { target: new THREE.Vector3(roomCX, 0, roomCZ), distance: 60, azimuth: HOME.azimuth, elevation: HOME.elevation };
+const goal = { target: view.target.clone(), distance: 60, azimuth: HOME.azimuth, elevation: HOME.elevation };
+let fitDistance = 60;
+const homeTarget = new THREE.Vector3(roomCX, 0, roomCZ);
+function placeCamera(state, target = camera) {
+  const flat = Math.cos(state.elevation) * state.distance;
+  target.position.set(state.target.x + Math.sin(state.azimuth) * flat, state.target.y + Math.sin(state.elevation) * state.distance, state.target.z + Math.cos(state.azimuth) * flat);
+  target.lookAt(state.target);
+  target.updateMatrixWorld();
+}
+// The farthest the camera needs to be for the whole floor to fit under the
+// status bar, at the home angle.
+function fitHome(width, height) {
+  const top = 1 - 2 * Math.min(140, height * 0.2) / height;
+  const corners = [];
+  for (const x of [ROOM.minX, ROOM.maxX]) for (const z of [ROOM.minZ, ROOM.maxZ + 0.6]) for (const y of [0, 4.2]) corners.push(new THREE.Vector3(x, y, z));
+  const probe = { target: homeTarget, distance: 0, ...HOME };
+  const forward = new THREE.Vector3(-Math.sin(HOME.azimuth), 0, -Math.cos(HOME.azimuth));
+  const fits = (distance) => {
+    probe.distance = distance; placeCamera(probe);
+    let minY = Infinity, maxY = -Infinity;
+    for (const corner of corners) {
+      const p = corner.clone().project(camera);
+      if (Math.abs(p.x) > 0.98) return [false, 0];
+      minY = Math.min(minY, p.y); maxY = Math.max(maxY, p.y);
+    }
+    return [maxY - minY < top + 0.98, (maxY + minY) / 2 - (top - 0.98) / 2];
+  };
+  let hi = 300;
+  // Find the distance, then centre the floor vertically under the status bar.
+  for (let round = 0; round < 4; round++) {
+    let lo = 8; hi = 300;
+    for (let i = 0; i < 40; i++) { const mid = (lo + hi) / 2; if (fits(mid)[0]) hi = mid; else lo = mid; }
+    homeTarget.addScaledVector(forward, fits(hi)[1] * hi * 0.4);
+  }
+  return hi;
+}
+function resetView() {
+  goal.target.copy(homeTarget); goal.distance = fitDistance; goal.azimuth = HOME.azimuth; goal.elevation = HOME.elevation;
+}
+let firstFit = true;
 function resize() {
   const { width, height } = host.getBoundingClientRect();
   if (!width || !height) return;
   renderer.setSize(width, height);
-  const view = camera.matrixWorldInverse;
-  let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
-  for (const x of [ROOM.minX, ROOM.maxX]) for (const z of [ROOM.minZ, ROOM.maxZ]) for (const y of [0, 5.2]) {
-    const point = new THREE.Vector3(x, y, z).applyMatrix4(view);
-    minX = Math.min(minX, point.x); maxX = Math.max(maxX, point.x); minY = Math.min(minY, point.y); maxY = Math.max(maxY, point.y);
-  }
-  // Leave room above the floor for the status bar and the zone signs.
-  const top = Math.min(150, height * 0.2), bottom = 8;
-  const usable = (height - top - bottom) / height;
-  const aspect = width / height, pad = 1.03;
-  let halfW = (maxX - minX) / 2 * pad, halfH = (maxY - minY) / 2 * pad / usable;
-  if (halfW / halfH > aspect) halfH = halfW / aspect; else halfW = halfH * aspect;
-  const cx = (minX + maxX) / 2, cy = (minY + maxY) / 2 - (bottom - top) / height * halfH;
-  Object.assign(camera, { left: cx - halfW, right: cx + halfW, top: cy + halfH, bottom: cy - halfH });
-  camera.updateProjectionMatrix();
+  camera.aspect = width / height; camera.updateProjectionMatrix();
+  const wasHome = firstFit || (Math.abs(goal.distance - fitDistance) < 0.01 && goal.target.distanceTo(homeTarget) < 0.01);
+  homeTarget.set(roomCX, 0, roomCZ);
+  fitDistance = fitHome(width, height);
+  if (wasHome) { resetView(); if (firstFit) { view.target.copy(goal.target); view.distance = goal.distance * 1.25; } firstFit = false; }
+  placeCamera(view);
 }
+const clampGoal = () => {
+  goal.distance = THREE.MathUtils.clamp(goal.distance, 9, fitDistance * 1.5);
+  goal.elevation = THREE.MathUtils.clamp(goal.elevation, 0.28, 1.4);
+  goal.azimuth = THREE.MathUtils.clamp(goal.azimuth, -1.25, 1.25);
+  goal.target.x = THREE.MathUtils.clamp(goal.target.x, ROOM.minX, ROOM.maxX);
+  goal.target.z = THREE.MathUtils.clamp(goal.target.z, ROOM.minZ, ROOM.maxZ + 2);
+};
+function stepCamera(dt) {
+  const k = reducedMotion ? 1 : 1 - Math.exp(-dt * 9);
+  view.target.lerp(goal.target, k);
+  view.distance += (goal.distance - view.distance) * k;
+  view.azimuth += (goal.azimuth - view.azimuth) * k;
+  view.elevation += (goal.elevation - view.elevation) * k;
+  placeCamera(view);
+}
+const groundPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
+function groundAt(clientX, clientY) {
+  const rect = renderer.domElement.getBoundingClientRect();
+  const ray = new THREE.Raycaster();
+  ray.setFromCamera(new THREE.Vector2((clientX - rect.left) / rect.width * 2 - 1, -((clientY - rect.top) / rect.height) * 2 + 1), camera);
+  return ray.ray.intersectPlane(groundPlane, new THREE.Vector3());
+}
+function zoomBy(factor, clientX, clientY) {
+  const before = goal.distance;
+  goal.distance = THREE.MathUtils.clamp(before * factor, 9, fitDistance * 1.5);
+  // Zoom towards the point under the pointer.
+  const point = clientX === undefined ? null : groundAt(clientX, clientY);
+  if (point) goal.target.lerp(point, 1 - goal.distance / before);
+  clampGoal();
+}
+function panBy(dx, dy) {
+  const { height } = host.getBoundingClientRect();
+  const perPixel = 2 * view.distance * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) / height;
+  const right = new THREE.Vector3(Math.cos(view.azimuth), 0, -Math.sin(view.azimuth));
+  const forward = new THREE.Vector3(-Math.sin(view.azimuth), 0, -Math.cos(view.azimuth));
+  goal.target.addScaledVector(right, -dx * perPixel).addScaledVector(forward, dy * perPixel / Math.max(Math.sin(view.elevation), 0.35));
+  clampGoal();
+}
+function turnBy(dx, dy) { goal.azimuth -= dx * 0.006; goal.elevation += dy * 0.004; clampGoal(); }
+
+const canvas = renderer.domElement;
+canvas.style.touchAction = "none";
+const pointers = new Map();
+let dragMode = null, dragged = 0, pinch = null;
+canvas.addEventListener("pointerdown", (event) => {
+  canvas.setPointerCapture?.(event.pointerId);
+  pointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
+  dragged = 0;
+  dragMode = event.button === 2 || event.shiftKey || event.altKey ? "turn" : "pan";
+  if (pointers.size === 2) { const [a, b] = [...pointers.values()]; pinch = { gap: Math.hypot(a.x - b.x, a.y - b.y), x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 }; }
+});
+canvas.addEventListener("pointermove", (event) => {
+  const last = pointers.get(event.pointerId);
+  if (!last) return;
+  const dx = event.clientX - last.x, dy = event.clientY - last.y;
+  last.x = event.clientX; last.y = event.clientY;
+  dragged += Math.abs(dx) + Math.abs(dy);
+  if (pointers.size === 2 && pinch) {
+    const [a, b] = [...pointers.values()];
+    const gap = Math.hypot(a.x - b.x, a.y - b.y), x = (a.x + b.x) / 2, y = (a.y + b.y) / 2;
+    if (gap > 0 && pinch.gap > 0) zoomBy(pinch.gap / gap, x, y);
+    panBy(x - pinch.x, y - pinch.y);
+    pinch = { gap, x, y };
+    return;
+  }
+  if (dragged < 4) return;
+  canvas.classList.add("dragging"); tooltip.hidden = true;
+  if (dragMode === "turn") turnBy(dx, dy); else panBy(dx, dy);
+});
+const endPointer = (event) => {
+  pointers.delete(event.pointerId);
+  if (pointers.size < 2) pinch = null;
+  if (!pointers.size) canvas.classList.remove("dragging");
+};
+canvas.addEventListener("pointerup", endPointer);
+canvas.addEventListener("pointercancel", endPointer);
+canvas.addEventListener("contextmenu", (event) => event.preventDefault());
+canvas.addEventListener("wheel", (event) => {
+  event.preventDefault();
+  // Trackpad pinch arrives as a wheel event with ctrlKey.
+  const scale = event.ctrlKey ? 0.01 : 0.0015;
+  zoomBy(Math.exp(event.deltaY * scale), event.clientX, event.clientY);
+}, { passive: false });
+canvas.addEventListener("dblclick", resetView);
+{
+  const controls = document.createElement("div"); controls.className = "view-controls";
+  const button = (text, title, action) => { const node = document.createElement("button"); node.type = "button"; node.textContent = text; node.title = title; node.setAttribute("aria-label", title); node.addEventListener("click", action); controls.append(node); };
+  button("＋", "放大", () => zoomBy(0.7));
+  button("－", "縮細", () => zoomBy(1.4));
+  button("⟲", "睇返成層", resetView);
+  button("↺", "向左轉", () => { goal.azimuth += 0.35; clampGoal(); });
+  button("↻", "向右轉", () => { goal.azimuth -= 0.35; clampGoal(); });
+  if (document.fullscreenEnabled) button("⛶", "全螢幕", () => (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen()));
+  host.append(controls);
+}
+document.addEventListener("keydown", (event) => {
+  if (event.target instanceof HTMLInputElement) return;
+  if (event.key === "+" || event.key === "=") zoomBy(0.8);
+  else if (event.key === "-") zoomBy(1.25);
+  else if (event.key === "0") resetView();
+  else if (event.key.startsWith("Arrow")) panBy({ ArrowLeft: 40, ArrowRight: -40 }[event.key] ?? 0, { ArrowUp: 40, ArrowDown: -40 }[event.key] ?? 0);
+});
 
 // ---------- zone signs with the event board ----------
 const zoneTags = new Map();
@@ -777,13 +1041,14 @@ function showTooltip(info, x, y) {
   tooltip.hidden = false;
 }
 renderer.domElement.addEventListener("mousemove", (event) => {
+  if (pointers.size) return;
   const person = personAt(event);
   hoveredKey = person?.key ?? null;
   renderer.domElement.style.cursor = person && !person.info?.planned ? "pointer" : "default";
   if (person?.info) showTooltip(person.info, event.clientX, event.clientY); else tooltip.hidden = true;
 });
 renderer.domElement.addEventListener("mouseleave", () => { hoveredKey = null; tooltip.hidden = true; });
-renderer.domElement.addEventListener("click", (event) => { const person = personAt(event); if (person) openAgent(person.key); });
+renderer.domElement.addEventListener("click", (event) => { if (dragged >= 4) return; const person = personAt(event); if (person) openAgent(person.key); });
 
 // ---------- HUD and drawer ----------
 const drawer = document.getElementById("drawer");
