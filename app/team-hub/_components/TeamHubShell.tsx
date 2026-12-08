@@ -71,6 +71,11 @@ const navigation: Array<{
     icon: "projects",
   },
   {
+    label: "AI Office",
+    href: "/team-hub/ai-office",
+    icon: "ai",
+  },
+  {
     label: "AI Workspace",
     href: "/team-hub/ai-workspace",
     icon: "ai",
