@@ -16,7 +16,7 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
   const admin = aiAdmin();
   const { data: run } = await admin.from("ai_task_runs").select("id, task_id").eq("id", runId).eq("task_id", taskId).maybeSingle();
   if (!run) return aiError("Run not found.", 404);
-  const { data: task } = await admin.from("ai_tasks").select("id, assigned_agent, client_id, project_id, content_item_id, title, objective, input_payload, context_references, priority, status, correlation_id").eq("id", taskId).maybeSingle();
+  const { data: task } = await admin.from("ai_tasks").select("id, assigned_agent, client_id, project_id, content_item_id, requested_by, title, objective, input_payload, context_references, priority, status, correlation_id").eq("id", taskId).maybeSingle();
   if (!task) return aiError("Task not found.", 404);
   // Latest completed Content Agent result for the same content item and client/project scope.
   let handoffQuery = shouldLookupContentHandoff(task) ? admin.from("ai_tasks").select(CONTENT_HANDOFF_SELECT)
