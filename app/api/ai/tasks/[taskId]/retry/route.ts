@@ -3,7 +3,7 @@ import { randomUUID } from "node:crypto";
 import { z } from "zod";
 import { aiActor, aiAdmin, aiError, sameOrigin } from "@/lib/ai-workspace/server";
 import { signAiPayload } from "@/lib/ai-workspace/signatures";
-import { isStaleTask } from "@/lib/ai-workspace/stale";
+import { MAC_WORKER_AGENTS, isStaleTask } from "@/lib/ai-workspace/stale";
 
 export const runtime = "nodejs";
 const retrySchema = z.object({ idempotency_key: z.string().min(16).max(200) });
@@ -21,7 +21,8 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
   if (task.status !== "failed" && !isStaleTask(task)) return aiError("Only failed or stuck tasks can be retried.", 409);
   const base = process.env.N8N_WEBHOOK_BASE_URL;
   const secret = process.env.N8N_PORTAL_SHARED_SECRET;
-  if (!base || !secret || secret.length < 32) return aiError("n8n is not configured.", 409);
+  const macWorker = MAC_WORKER_AGENTS.has(task.assigned_agent);
+  if (!macWorker && (!base || !secret || secret.length < 32)) return aiError("n8n is not configured.", 409);
   const { data: prior } = await admin.from("ai_task_runs").select("id, tool_actions").eq("task_id", taskId).order("created_at", { ascending: false }).limit(1).maybeSingle();
   if ((prior?.tool_actions ?? []).some((action: { result?: string }) => action.result === "success")) return aiError("A completed tool action needs manual review before retry.", 409);
   const { data: existing } = await admin.from("ai_task_runs").select("id, task_id").eq("idempotency_key", parsed.data.idempotency_key).maybeSingle();
@@ -36,6 +37,8 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
   await admin.from("ai_tasks").update({ status: "queued", error_details: null, updated_at: new Date().toISOString() }).eq("id", taskId).eq("status", task.status);
   if (!existing) await admin.from("ai_task_events").insert({ task_id: taskId, run_id: runId, event_key: `${parsed.data.idempotency_key}:retry`, kind: "retry",
     summary: `Retry requested from ${task.current_stage ?? "dispatch"}.`, actor_profile_id: actor.id, correlation_id: task.correlation_id });
+  if (macWorker) return Response.json({ run_id: runId, duplicate: Boolean(existing) }, { status: 202 });
+  if (!base || !secret) return aiError("n8n is not configured.", 409);
   try {
     const endpoint = new URL(`${base.replace(/\/$/, "")}/ai-task`);
     if (endpoint.protocol !== "https:" && endpoint.hostname !== "localhost") throw new Error("HTTPS required.");
