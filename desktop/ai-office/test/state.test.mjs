@@ -77,7 +77,7 @@ test("tasks go to their brand's zone and roles map to stations", () => {
   assert.deepEqual([by.pm.role, by.pm.zone], ["pm", "boardwalk"]);
   assert.deepEqual([by.growth.role, by.growth.zone, by.growth.state], ["media", "hq", "idle"]);
   assert.deepEqual([by.operations.zone, by.operations.brand], ["hq", "mvp"], "ops stays in HQ but still shows the brand");
-  assert.deepEqual(office.filter((info) => info.planned).map((info) => info.role), ["video", "sales"]);
+  assert.deepEqual(office.filter((info) => info.planned).map((info) => info.role), []);
   assert.deepEqual(zoneCounts(office).mvp, { busy: 1, waiting: 0, total: 1 });
   assert.deepEqual(zoneCounts(office).boardwalk, { busy: 0, waiting: 1, total: 1 });
 });

@@ -750,15 +750,23 @@ function makePerson(look, role, planned) {
 const people = new Map();
 let office = [], snapshot = null, boards = [], hoveredKey = null, selectedKey = null;
 
-// An agent works at its role's station in the zone of its current task, rests
+// An agent works seated at its role's station in the zone of its current task (standing beside it while
+// its task waits), rests
 // in the HQ lounge when free and leaves the floor when paused. Each agent keeps
 // its own spot, so one agent moving never makes another get up.
+const WAIT_STATES = new Set(["queued", "waiting", "failed"]);
 function targetFor(info, slot, loungeIndex) {
   if (info.state === "paused") return { ...spot(EXIT.x, EXIT.z, -Math.PI / 2, "away"), key: "away" };
   if (info.state === "idle") { const place = LOUNGE[loungeIndex % LOUNGE.length]; return { ...place, key: `lounge:${loungeIndex % LOUNGE.length}` }; }
   const zone = info.zone ?? "hq";
   const found = stations.get(`${zone}:${info.role}`) ?? stations.get(`hq:${info.role}`) ?? stations.get("hq:ops");
   const place = found.spots[slot % found.spots.length];
+  // Only an agent that is actually working sits down. One with a task that is
+  // queued, waiting for a person or failed stands beside its desk until it can go on.
+  if (WAIT_STATES.has(info.state)) {
+    const stand = spot(place.position.x + 0.55, place.position.z + 0.75, place.facing, "wait", place.via.map((point) => [point.x, point.z]));
+    return { ...stand, key: `${zone}:${info.role}:${slot}:wait`, station: found };
+  }
   return { ...place, key: `${zone}:${info.role}:${slot}`, station: found };
 }
 function aislePoint(place) { return new THREE.Vector3((place.via[0] ?? place.position).x, 0, AISLE_Z); }

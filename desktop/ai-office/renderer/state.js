@@ -50,10 +50,7 @@
   const roleFor = (agent) => AGENT_ROLES[agent?.key] ?? AGENT_ROLES[agent?.visual_key] ?? "ops";
   // Roles in the plan that have no agent yet are shown at their HQ station as
   // not set up, so the office already has the full team.
-  const PLANNED = [
-    { key: "video", role: "video", name: "Video Editor" },
-    { key: "sales", role: "sales", name: "Sales" },
-  ];
+  const PLANNED = [];
 
   // Stages that mean the agent is reading or gathering material, so it stands
   // at the brand's library (brand guide, past reports, briefs, assets).
