@@ -562,29 +562,37 @@ const LOUNGE = [];
   box(0.36, 0.44, 0.32, M.dark, counterX - 0.6, 1.23, 4.85); box(0.1, 0.1, 0.1, M.paper, counterX + 0.2, 1.06, 4.7); box(0.1, 0.1, 0.1, M.paper, counterX + 0.4, 1.06, 4.75);
   LOUNGE.push(spot(counterX - 0.7, 3.95, 0, "coffee"), spot(counterX + 0.5, 3.95, 0, "coffee"), spot(counterX + 1.6, 3.7, -0.6, "coffee"));
   cylinder(0.25, 0.25, 0.9, M.paper, x0 + 0.5, 0.45, 4.0); cylinder(0.22, 0.22, 0.55, mat("#9fd3f0", { transparent: true, opacity: 0.8 }), x0 + 0.5, 1.2, 4.0);
-  plant(x0 + 17.4, -0.2); plant(x0 + 13.4, 4.6, 0.8); plant(x0 + 17.4, 4.6, 0.8);
+  plant(x0 + 13.4, 4.6, 0.8); plant(x0 + 17.4, 4.6, 0.8);
   meetingRoom(ZONE_BOUNDS.hq[1] - 3.6, ZONE_BOUNDS.hq[1] - 0.05);
 }
-// The real people: Karen and Adrian in HQ, Gary at MVP and Sarah at Boardwalk.
-// Each sits at a desk facing the room. An agent that needs one of them (an
-// approval, or a comment it is waiting for) walks over and stands in front of
-// their desk with its hand up until it is answered.
+// The real people: Karen (CEO) in her own glass office in HQ, Adrian and
+// Xiyangcen at HQ desks, Gary at MVP and Sarah at Boardwalk. Each sits at a desk
+// facing the room. An agent that needs one of them (an approval, or a comment
+// it is waiting for) walks over and stands in front of their desk with its hand
+// up until it is answered.
+const CEO_ROOM = { x0: 4.9, x1: ZONE_BOUNDS.hq[1] - 0.05, z0: -3.8, z1: OFFICE_FRONT, door: [5.15, 6.35] };
+const CEO_DOOR_X = (CEO_ROOM.door[0] + CEO_ROOM.door[1]) / 2;
 const HUMANS = [
-  { key: "karen", name: "Karen", zone: "hq", x: 1.2, look: { shirt: "#c9a6d8", pants: "#2a2d36", hair: "#1c1414", skin: "#f1c9a5", prop: "longHair" } },
-  { key: "adrian", name: "Adrian", zone: "hq", x: 3.6, look: { shirt: "#263248", pants: "#3f4a5c", hair: "#151018", skin: "#e8b894", prop: "" } },
-  { key: "gary", name: "Gary", zone: "mvp", x: ZONE_BOUNDS.mvp[0] + 5.6, look: { shirt: "#4f9a74", pants: "#2a2d36", hair: "#151018", skin: "#e2b08a", prop: "" } },
-  { key: "sarah", name: "Sarah", zone: "boardwalk", x: ZONE_BOUNDS.boardwalk[0] + 5.6, look: { shirt: "#ffffff", pants: "#2f3a4a", hair: "#151018", skin: "#e6b48e", prop: "longHair" } },
+  { key: "karen", name: "Karen", title: "CEO", zone: "hq", x: 7.4, z: -2.0, offsets: [0, -0.75, 0.75, -1.5], via: [[CEO_DOOR_X, AISLE_Z - 0.4], [CEO_DOOR_X, 0.2]], look: { shirt: "#c9a6d8", pants: "#2a2d36", hair: "#1c1414", skin: "#f1c9a5", prop: "longHair" } },
+  { key: "adrian", name: "Adrian", zone: "hq", x: 2.3, z: -0.35, look: { shirt: "#263248", pants: "#3f4a5c", hair: "#151018", skin: "#e8b894", prop: "" } },
+  { key: "xiyangcen", name: "Xiyangcen", zone: "hq", x: -0.4, z: -0.35, look: { shirt: "#e2a54b", pants: "#2f3a4a", hair: "#1c1414", skin: "#efc6a0", prop: "" } },
+  { key: "gary", name: "Gary", zone: "mvp", x: ZONE_BOUNDS.mvp[0] + 5.6, z: -0.35, look: { shirt: "#4f9a74", pants: "#2a2d36", hair: "#151018", skin: "#e2b08a", prop: "" } },
+  { key: "sarah", name: "Sarah", zone: "boardwalk", x: ZONE_BOUNDS.boardwalk[0] + 5.6, z: -0.35, look: { shirt: "#ffffff", pants: "#2f3a4a", hair: "#151018", skin: "#e6b48e", prop: "longHair" } },
 ];
-const HUMAN_DESK_Z = -0.35, HUMAN_SEAT_Z = HUMAN_DESK_Z - 1.0, VISIT_Z = HUMAN_DESK_Z + 1.0;
+const seatZ = (human) => human.z - 1.0, visitZ = (human) => human.z + 1.0;
 for (const human of HUMANS) {
-  const node = group(human.x, HUMAN_DESK_Z, Math.PI);
-  deskFrame(node, 1.5);
+  const node = group(human.x, human.z, Math.PI);
+  deskFrame(node, human.title ? 1.8 : 1.5);
+  if (human.title) node.children[0].material = M.darkWood;
   box(0.5, 0.32, 0.03, M.dark, 0, 1.0, 0.18, node); box(0.08, 0.14, 0.08, M.dark, 0, 0.86, 0.18, node);
   box(0.3, 0.02, 0.22, M.paper, 0.45, 0.82, -0.05, node);
-  chair(human.x, HUMAN_SEAT_Z, 0);
-  const name = textPanel(human.name, 0.9, 0.2, "#ffffff", zoneColor[human.zone], 800);
-  name.position.set(human.x, 0.68, HUMAN_DESK_Z + 0.43); scene.add(name);
+  chair(human.x, seatZ(human), 0);
+  const name = textPanel(human.title ? `${human.name} · ${human.title}` : human.name, human.title ? 1.4 : 0.9, 0.2, "#ffffff", zoneColor[human.zone], 800);
+  name.position.set(human.x, 0.68, human.z + 0.43); scene.add(name);
 }
+ceoOffice();
+boardwalkExamCorner();
+mvpPilatesCorner();
 const EXIT = new THREE.Vector3(roomCX, 0, ROOM.maxZ + 1.5);
 officeDetails();
 cityOutside();
@@ -624,6 +632,84 @@ function meetingRoom(x0, x1) {
   const sign = textPanel("Meeting Room", 1.6, 0.22, "#5b3a82", "rgba(255,255,255,0.9)", 700); sign.position.set((x0 + door + x1) / 2, 2.25, z1 + 0.04); scene.add(sign);
   plant(x1 - 0.45, z1 - 0.45, 0.7);
 }
+// Karen's glass office in HQ's front corner: a wood desk, a bookshelf, a rug
+// and a door onto the aisle.
+function ceoOffice() {
+  const { x0, x1, z0, z1, door } = CEO_ROOM;
+  const glass = (w, d, x, z) => { box(w, 2.5, d, M.glass, x, 1.25, z); box(Math.max(w, 0.06), 0.06, Math.max(d, 0.06), M.metal, x, 2.5, z); box(Math.max(w, 0.06), 0.05, Math.max(d, 0.06), M.metal, x, 0.03, z); };
+  glass(0.05, z1 - z0, x0, (z0 + z1) / 2);
+  glass(x1 - x0, 0.05, (x0 + x1) / 2, z0);
+  glass(door[0] - x0, 0.05, (x0 + door[0]) / 2, z1);
+  glass(x1 - door[1], 0.05, (door[1] + x1) / 2, z1);
+  for (const x of door) box(0.06, 2.5, 0.06, M.metal, x, 1.25, z1);
+  const rug = box(x1 - x0 - 0.4, 0.01, z1 - z0 - 0.4, textured("#d8c6e4", "carpet", 3, 3, { roughness: 1 }), (x0 + x1) / 2, 0.03, (z0 + z1) / 2); rug.castShadow = false;
+  // A low bookshelf along the side wall and two guest chairs.
+  const shelf = group(x1 - 0.25, -1.6, -Math.PI / 2);
+  box(1.6, 0.9, 0.35, M.darkWood, 0, 0.45, 0, shelf);
+  for (let i = 0; i < 7; i++) box(0.09, 0.26, 0.24, mat(BOOK_COLORS[i % BOOK_COLORS.length]), -0.6 + i * 0.13, 0.78, 0, shelf);
+  plant(x1 - 0.45, z0 + 0.45, 0.8);
+  const sign = textPanel("CEO", 0.7, 0.22, "#5b3a82", "rgba(255,255,255,0.9)", 800); sign.position.set((door[1] + x1) / 2, 2.25, z1 + 0.04); scene.add(sign);
+}
+// Boardwalk: an eye chart on the back wall and an exam chair with a phoropter.
+function boardwalkExamCorner() {
+  const [x0] = ZONE_BOUNDS.boardwalk;
+  const chartX = x0 + 9.2;
+  const chart = canvasTexture(256, 400, (c, w, h) => {
+    c.fillStyle = "#ffffff"; c.fillRect(0, 0, w, h); c.fillStyle = "#111"; c.textAlign = "center"; c.textBaseline = "middle";
+    const rows = [["E", 96], ["F P", 58], ["T O Z", 42], ["L P E D", 30], ["P E C F D", 22], ["E D F C Z P", 16], ["F E L O P Z D", 12], ["D E F P O T E C", 9]];
+    let y = 52; for (const [letters, size] of rows) { c.font = `700 ${size}px Helvetica, Arial, sans-serif`; c.fillText(letters, w / 2, y); y += size * 0.75 + 20; }
+    c.fillStyle = "#c0394b"; c.fillRect(30, y - 8, w - 60, 2);
+  });
+  box(0.72, 1.12, 0.04, M.frame, chartX, 1.75, ROOM.minZ + 0.03);
+  plane(0.62, 1.0, chart, scene, chartX, 1.75, ROOM.minZ + 0.06);
+  // Exam chair facing the back wall, phoropter on an arm in front of it.
+  const ex = group(x0 + 7.9, -1.1, BACK + 0.8);
+  cylinder(0.3, 0.36, 0.08, M.dark, 0, 0.04, 0, ex); cylinder(0.08, 0.08, 0.4, M.metal, 0, 0.26, 0, ex);
+  box(0.62, 0.14, 0.62, mat("#2f5f8a", { roughness: 0.6 }), 0, 0.52, 0, ex); box(0.62, 0.7, 0.14, mat("#2f5f8a", { roughness: 0.6 }), 0, 0.92, -0.26, ex);
+  for (const side of [-0.34, 0.34]) box(0.08, 0.08, 0.5, M.dark, side, 0.7, 0, ex);
+  const arm = group(0.5, 0, 0, ex);
+  cylinder(0.05, 0.05, 1.5, M.metal, 0, 0.75, -0.1, arm, 10); box(0.5, 0.05, 0.05, M.metal, -0.25, 1.45, 0.15, arm);
+  const phoropter = group(-0.5, 0.2, 0, arm);
+  box(0.6, 0.3, 0.14, mat("#3a3d45", { roughness: 0.4 }), 0, 1.32, 0.12, phoropter);
+  for (const dx of [-0.17, 0.17]) { const dial = cylinder(0.12, 0.12, 0.05, mat("#e9e6e0"), dx, 1.32, 0.21, phoropter, 20); dial.rotation.x = Math.PI / 2; const lens = cylinder(0.04, 0.04, 0.06, M.dark, dx, 1.32, 0.23, phoropter, 14); lens.rotation.x = Math.PI / 2; }
+  // A small instrument stand beside it.
+  box(0.45, 0.8, 0.45, M.frame, x0 + 8.9, 0.4, -0.3); box(0.36, 0.22, 0.3, M.dark, x0 + 8.9, 0.92, -0.3); box(0.1, 0.12, 0.1, M.metal, x0 + 8.9, 1.08, -0.15);
+}
+// MVP: a framed portrait in tribute to Joseph Pilates and a reformer.
+function mvpPilatesCorner() {
+  const [x0] = ZONE_BOUNDS.mvp;
+  const photoX = x0 + 9.2;
+  const portrait = canvasTexture(256, 340, (c, w, h) => {
+    const bg = c.createLinearGradient(0, 0, 0, h); bg.addColorStop(0, "#d9cbb0"); bg.addColorStop(1, "#b9a583"); c.fillStyle = bg; c.fillRect(0, 0, w, 280);
+    c.fillStyle = "#3d3325";
+    // A figure in the classic "teaser" pose, drawn as a sepia silhouette.
+    c.beginPath(); c.arc(92, 118, 18, 0, 7); c.fill();
+    c.lineCap = "round"; c.lineWidth = 22; c.strokeStyle = "#3d3325";
+    c.beginPath(); c.moveTo(100, 140); c.lineTo(128, 214); c.stroke();
+    c.lineWidth = 16; c.beginPath(); c.moveTo(128, 214); c.lineTo(196, 128); c.stroke();
+    c.lineWidth = 10; c.beginPath(); c.moveTo(106, 150); c.lineTo(178, 116); c.stroke();
+    c.fillStyle = "#8a7656"; c.fillRect(20, 226, w - 40, 6);
+    c.fillStyle = "#f6f1e6"; c.fillRect(0, 280, w, h - 280);
+    c.fillStyle = "#2b2418"; c.textAlign = "center"; c.font = "700 24px Georgia, serif"; c.fillText("Joseph Pilates", w / 2, 306); c.font = "italic 15px Georgia, serif"; c.fillText("1883 – 1967", w / 2, 328);
+  });
+  box(0.86, 1.12, 0.05, M.darkWood, photoX, 1.8, ROOM.minZ + 0.03);
+  plane(0.72, 0.96, portrait, scene, photoX, 1.8, ROOM.minZ + 0.07);
+  // Reformer: wood frame on legs, a sliding carriage, springs, foot bar and straps.
+  const rf = group(x0 + 8.2, -2.0, Math.PI / 2);
+  const frameWood = textured("#d8b48a", "grain", 1, 1, { roughness: 0.5 });
+  for (const side of [-0.32, 0.32]) box(2.4, 0.12, 0.08, frameWood, 0, 0.32, side, rf);
+  for (const end of [-1.16, 1.16]) box(0.08, 0.12, 0.72, frameWood, end, 0.32, 0, rf);
+  for (const [lx, lz] of [[-1.1, -0.3], [-1.1, 0.3], [1.1, -0.3], [1.1, 0.3]]) box(0.08, 0.26, 0.08, M.dark, lx, 0.13, lz, rf);
+  for (const side of [-0.29, 0.29]) box(2.3, 0.02, 0.03, M.metal, 0, 0.39, side, rf);
+  box(0.9, 0.09, 0.56, mat("#3f8f6e", { roughness: 0.7 }), -0.15, 0.44, 0, rf);
+  box(0.12, 0.16, 0.5, mat("#3f8f6e", { roughness: 0.7 }), -0.55, 0.55, 0, rf);
+  for (const side of [-0.18, 0.18]) box(0.14, 0.2, 0.14, mat("#3f8f6e", { roughness: 0.7 }), -0.44, 0.56, side, rf);
+  for (let i = 0; i < 4; i++) { const spring = cylinder(0.02, 0.02, 0.5, mat("#e2a54b", { metalness: 0.5, roughness: 0.4 }), 0.55, 0.36, -0.18 + i * 0.12, rf, 8); spring.rotation.z = Math.PI / 2; }
+  const footbar = cylinder(0.025, 0.025, 0.66, M.metal, 0.98, 0.72, 0, rf, 10); footbar.rotation.x = Math.PI / 2;
+  for (const side of [-0.32, 0.32]) box(0.04, 0.4, 0.04, M.metal, 0.98, 0.52, side, rf);
+  for (const side of [-0.3, 0.3]) box(0.06, 0.6, 0.06, M.dark, -1.16, 0.62, side, rf);
+  for (const side of [-0.22, 0.22]) box(0.5, 0.015, 0.03, M.dark, -0.9, 0.86, side, rf);
+}
 function officeDetails() {
   for (const zone of ZONES) {
     const [x0, x1] = ZONE_BOUNDS[zone.key];
@@ -636,7 +722,7 @@ function officeDetails() {
     // Framed posters between the window and the clock.
     const posterX = zone.key === "hq" ? x0 + 8.8 : x0 + 9.2;
     if (zone.key === "hq") for (const [dx, color] of [[-0.45, M.art[1]], [0.45, M.art[0]]]) { box(0.7, 0.9, 0.04, M.frame, posterX + dx, 2.5, ROOM.minZ + 0.03); box(0.56, 0.76, 0.02, color, posterX + dx, 2.5, ROOM.minZ + 0.06); }
-    else { box(0.8, 1.0, 0.04, M.frame, posterX, 1.75, ROOM.minZ + 0.03); box(0.64, 0.84, 0.02, mat(zone.color), posterX, 1.75, ROOM.minZ + 0.06); }
+
     // A wall shelf with small plants and files above the desks.
     const shelfX = zone.key === "hq" ? x0 + 3.4 : x0 + 3.4;
     box(1.6, 0.05, 0.28, M.darkWood, shelfX, 3.15, ROOM.minZ + 0.16);
@@ -773,7 +859,7 @@ function syncHumans(visits) {
   for (const human of HUMANS) {
     let person = humans.get(human.key);
     if (!person) {
-      person = { ...makePerson(human.look, "human", false), key: human.key, path: [], target: { ...spot(human.x, HUMAN_SEAT_Z, 0, "sit"), key: `human:${human.key}` } };
+      person = { ...makePerson(human.look, "human", false), key: human.key, path: [], target: { ...spot(human.x, seatZ(human), 0, "sit"), key: `human:${human.key}` } };
       person.root.position.copy(person.target.position); person.root.rotation.y = 0;
       person.root.traverse((node) => { node.userData.human = human.key; });
       scene.add(person.root);
@@ -803,12 +889,13 @@ function humanFor(info) {
   const task = info.current ?? {};
   const clientPerson = { mvp: "gary", boardwalk: "sarah" }[info.brand ?? ""];
   if (task.status === "waiting_for_input" && clientPerson) return clientPerson;
-  return /adrian/i.test(String(task.requested_by_name ?? "")) ? "adrian" : "karen";
+  const asker = String(task.requested_by_name ?? "").toLowerCase();
+  return HUMANS.find((human) => human.zone === "hq" && asker && human.name.toLowerCase() === asker)?.key ?? "karen";
 }
 function visitSpot(humanKey, slot) {
   const human = HUMANS.find((entry) => entry.key === humanKey);
-  const offsets = [0, -0.75, 0.75, -1.5, 1.5];
-  return { ...spot(human.x + offsets[slot % offsets.length], VISIT_Z + Math.floor(slot / offsets.length) * 0.7, Math.PI, "visit"), key: `visit:${humanKey}:${slot}` };
+  const offsets = human.offsets ?? [0, -0.75, 0.75, -1.5, 1.5];
+  return { ...spot(human.x + offsets[slot % offsets.length], visitZ(human) + Math.floor(slot / offsets.length) * 0.7, Math.PI, "visit", human.via ?? []), key: `visit:${humanKey}:${slot}` };
 }
 function targetFor(info, slot, loungeIndex) {
   if (info.visiting) return visitSpot(info.visiting, info.visitSlot);

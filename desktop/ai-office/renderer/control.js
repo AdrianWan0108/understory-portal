@@ -9,7 +9,7 @@
     queued: "排緊隊", running: "做緊", waiting_for_approval: "等批", waiting_for_input: "等 comment", completed: "完成咗",
     failed: "出錯", cancelled: "取消咗",
   };
-  const HUMAN_NAMES = { karen: "Karen", adrian: "Adrian", gary: "Gary", sarah: "Sarah" };
+  const HUMAN_NAMES = { karen: "Karen", adrian: "Adrian", xiyangcen: "Xiyangcen", gary: "Gary", sarah: "Sarah" };
   let root, body, title, clientsCache = null, current = null;
 
   const el = (tag, className, text) => { const node = document.createElement(tag); if (className) node.className = className; if (text != null) node.textContent = text; return node; };

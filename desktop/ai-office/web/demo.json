@@ -115,9 +115,10 @@
    "id": "d8",
    "assigned_agent": "sales",
    "client_slug": null,
-   "title": "Follow up 三個新 lead",
-   "status": "running",
-   "current_stage": "calling"
+   "title": "三個新 lead 跟進 email 等批",
+   "status": "waiting_for_approval",
+   "current_stage": "calling",
+   "requested_by_name": "Karen"
   },
   {
    "id": "d9",
