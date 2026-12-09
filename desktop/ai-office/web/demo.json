@@ -83,7 +83,7 @@
    "assigned_agent": "growth",
    "client_slug": "mvp",
    "title": "MVP Meta ads 預算加到 $40/日",
-   "status": "waiting_for_approval",
+   "status": "completed",
    "current_stage": "approval",
    "requested_by_name": "Adrian"
   },
@@ -253,6 +253,44 @@
      ]
     }
    ]
+  }
+ ],
+ "ads_board": [
+  {
+   "account_id": "1",
+   "name": "Boardwalk Eye Care",
+   "client_slug": "boardwalk",
+   "currency": "CAD",
+   "status": "healthy",
+   "spend_today": 8.15,
+   "spend_7d": 101.44,
+   "results_7d": "198 landing page views",
+   "cost_per_result": 0.51,
+   "active_ads": 1,
+   "headline": "Running fine",
+   "alerts": [],
+   "checked_at": "2026-12-09T22:27:41Z"
+  },
+  {
+   "account_id": "2",
+   "name": "Motion Vitality Pilates (MVP)",
+   "client_slug": "mvp",
+   "currency": "HKD",
+   "status": "problem",
+   "spend_today": 0,
+   "spend_7d": 39.65,
+   "results_7d": "0 leads",
+   "cost_per_result": null,
+   "active_ads": 0,
+   "headline": "Stopped",
+   "alerts": [
+    {
+     "severity": "problem",
+     "title": "Lead campaign stopped delivering",
+     "detail": "No active ad set."
+    }
+   ],
+   "checked_at": "2026-12-09T22:27:41Z"
   }
  ]
 }

@@ -21,6 +21,8 @@ export async function loadOfficeSnapshot(origin: string) {
   if (agents.error || configs.error || tasks.error || events.error || approvals.error) return null;
   // The event board is optional: an office without event tables still loads.
   const eventBoards = await loadEventBoards().catch(() => []);
+  // The Media Buyer's live ads board (spend, results, alerts per account), kept current by the Mac ads worker.
+  const adsBoard = await admin.from("ai_ads_board").select("account_id, name, client_slug, currency, status, spend_today, spend_7d, results_7d, cost_per_result, active_ads, headline, alerts, checked_at").order("name");
   // Each task and event board carries its client's slug so the office can send
   // the agent to that brand's zone. Only the slug leaves the server.
   const clientIds = [...new Set([...(tasks.data ?? []).map((task) => task.client_id), ...eventBoards.map((board) => board.plan.client_id)].filter((id): id is string => Boolean(id)))];
@@ -45,6 +47,7 @@ export async function loadOfficeSnapshot(origin: string) {
     }),
     events: events.data ?? [],
     pending_approvals: (approvals.data ?? []).map((approval) => approval.task_id),
+    ads_board: adsBoard.error ? [] : adsBoard.data ?? [],
     event_boards: eventBoards.map((board) => ({
       ...officeEventBoard(board.summary, board.items),
       client_slug: (board.plan.client_id ? slugs.get(board.plan.client_id) : null) ?? (board.plan.slack_target !== "admin" ? board.plan.slack_target : null) ?? null,

@@ -144,3 +144,15 @@ h2 { margin: 8px 0 0; font-size: 14px; }
 .pill.failed { background: #fde2e1; color: #b42318; }
 .tag.human .name { padding: 1px 7px; border-radius: 6px; background: #321d4b; color: #fff; text-shadow: none; }
 .tag.human { pointer-events: none; }
+
+/* Media Buyer's live ads board */
+.ads-board { min-width: 200px; max-width: 250px; margin-bottom: 3px; padding: 6px 8px; border-radius: 8px; background: rgb(255 255 255 / .95); color: #1c1526; font-size: 10.5px; line-height: 1.35; box-shadow: 0 4px 14px rgb(0 0 0 / .25); border-top: 3px solid #2f9e6b; }
+.ads-board.alarm { border-top-color: #d64545; animation: ads-pulse 1.6s ease-in-out infinite; }
+@keyframes ads-pulse { 50% { box-shadow: 0 0 0 4px rgb(214 69 69 / .35), 0 4px 14px rgb(0 0 0 / .25); } }
+.ads-head { font-weight: 700; margin-bottom: 3px; color: #5e3373; }
+.ads-row { display: flex; gap: 5px; align-items: baseline; white-space: nowrap; }
+.ads-row::before { content: ""; flex: none; width: 7px; height: 7px; border-radius: 50%; background: #2f9e6b; transform: translateY(-1px); }
+.ads-row.watch::before { background: #f2c14e; } .ads-row.problem::before { background: #d64545; } .ads-row.no_spend::before { background: #a09da4; }
+.ads-row b { font-weight: 700; } .ads-row span { color: #5b4e66; overflow: hidden; text-overflow: ellipsis; }
+.ads-alert { margin: 1px 0 3px 12px; font-weight: 600; color: #a87a00; white-space: normal; } .ads-alert.problem { color: #c03030; }
+@media (prefers-reduced-motion: reduce) { .ads-board.alarm { animation: none; } }

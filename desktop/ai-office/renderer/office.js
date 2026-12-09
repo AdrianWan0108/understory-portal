@@ -1084,6 +1084,7 @@ const BUBBLE = {
 const shorten = (text, size = 22) => (text.length > size ? `${text.slice(0, size - 1)}…` : text);
 function bubbleText(info) {
   const role = ROLES[info.role] ?? ROLES.ops;
+  if (info.watchingAds) return adsProblem() ? "🚨 廣告有問題" : "📈 睇住廣告";
   if (info.state === "working") return `${role.icon} ${role.doing}`;
   if (info.state === "queued") return `${BUBBLE.queued} ${info.queued}`;
   if (info.visiting) {
@@ -1106,6 +1107,45 @@ function renderTag(person) {
   if (info.current && ["working", "waiting", "failed", "queued"].includes(info.state)) person.tag.append(Object.assign(document.createElement("span"), { className: "doing", textContent: shorten(info.current.title) }));
   person.tag.append(name);
   person.tag.classList.toggle("planned", Boolean(info.planned));
+  if (isMediaBuyer(info) && snapshot?.ads_board?.length) person.tag.prepend(adsBoardNode());
+  person.adsSig = isMediaBuyer(info) ? adsSignature() : null;
+}
+
+// ---------- Media Buyer's live ads board ----------
+// The Mac ads worker checks every account around the clock and keeps
+// ads_board current; the board floats over the Media Buyer.
+const isMediaBuyer = (info) => info.role === "media" && !info.extra && !info.planned;
+const adsProblem = () => (snapshot?.ads_board ?? []).some((row) => row.status === "problem");
+const adsSignature = () => JSON.stringify((snapshot?.ads_board ?? []).map((row) => [row.account_id, row.status, row.spend_today, row.checked_at, row.alerts?.length]));
+function money(value, currency) {
+  if (value === null || value === undefined) return "–";
+  const n = Number(value);
+  return `${currency === "HKD" ? "HK$" : "$"}${n >= 100 ? Math.round(n) : n.toFixed(n >= 10 ? 0 : 2)}`;
+}
+function adsBoardNode() {
+  const rows = [...(snapshot?.ads_board ?? [])].filter((row) => row.status !== "no_spend" || row.alerts?.some((alert) => alert.severity === "problem"));
+  const order = { problem: 0, watch: 1, healthy: 2, no_spend: 3 };
+  rows.sort((a, b) => order[a.status] - order[b.status]);
+  const board = document.createElement("div"); board.className = `ads-board${adsProblem() ? " alarm" : ""}`;
+  const checked = (snapshot.ads_board ?? []).map((row) => row.checked_at).sort().pop();
+  const head = document.createElement("div"); head.className = "ads-head";
+  head.textContent = `📊 廣告 · ${checked ? ago(checked) : ""}`;
+  board.append(head);
+  for (const row of rows.slice(0, 4)) {
+    const line = document.createElement("div"); line.className = `ads-row ${row.status}`;
+    const label = { boardwalk: "Boardwalk", mvp: "MVP" }[row.client_slug] ?? row.name.split(" (")[0];
+    line.append(Object.assign(document.createElement("b"), { textContent: label }),
+      Object.assign(document.createElement("span"), { textContent: `今日 ${money(row.spend_today, row.currency)} · 7日 ${money(row.spend_7d, row.currency)}${row.cost_per_result ? ` · ${money(row.cost_per_result, row.currency)}/個` : ""}` }));
+    board.append(line);
+    const alert = (row.alerts ?? []).find((item) => item.severity === "problem") ?? (row.status !== "healthy" ? row.alerts?.[0] : null);
+    if (alert) board.append(Object.assign(document.createElement("div"), { className: `ads-alert ${alert.severity}`, textContent: `⚠️ ${alert.title}`, title: alert.detail }));
+  }
+  return board;
+}
+function syncAdsBoard() {
+  for (const person of people.values()) {
+    if (person.info && isMediaBuyer(person.info) && person.adsSig !== adsSignature()) renderTag(person);
+  }
 }
 function librarySpot(zone, slots) {
   const library = stations.get(`${zone}:library`) ?? stations.get("hq:library");
@@ -1644,12 +1684,15 @@ async function refresh() {
   if (result.error) { setStatus("bad", `連唔到 portal（${result.error}）`); return; }
   snapshot = result.data;
   office = deriveOffice(snapshot);
+  // With the ads watch running the Media Buyer is on duty around the clock.
+  if (snapshot.ads_board?.length) for (const info of office) if (isMediaBuyer(info) && info.state === "idle") { info.state = "working"; info.watchingAds = true; }
   boards = deriveEventBoards(snapshot);
   syncPeople();
   renderHud();
   renderZoneTags();
   renderDrawer();
   renderEventBoards();
+  syncAdsBoard();
   setStatus("ok", snapshot.demo ? "示範數據，唔係真嘅 task" : `每 10 秒更新 · ${new Date().toLocaleTimeString("en-GB")}`);
 }
 
