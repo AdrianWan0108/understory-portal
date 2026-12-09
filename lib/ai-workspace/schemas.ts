@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-export const agentKeySchema = z.enum(["operations", "content", "research", "creative", "growth", "events", "pm", "video_editor"]);
+export const agentKeySchema = z.enum(["operations", "content", "research", "creative", "growth", "events", "pm", "video_editor", "designer"]);
 export const providerSchema = z.enum(["anthropic", "openai", "perplexity", "worker"]);
 export const taskStatusSchema = z.enum(["queued", "running", "waiting_for_input", "waiting_for_approval", "completed", "failed", "cancelled"]);
 export const runStatusSchema = z.enum(["queued", "running", "completed", "failed", "partial", "refused", "timed_out"]);
@@ -164,9 +164,18 @@ export const videoDraftSchema = z.object({
   captions: z.number().int().min(0), brand_applied: z.boolean(), edit_plan: z.string().max(20000),
   open_questions: z.array(z.string().min(1)).max(20), requires_human_review: z.literal(true),
 }).strict();
+// Designer: posts, carousels, stories and deck pages made in Figma by Claude on the team Mac, from the
+// client's brand file. Nothing is exported, published or sent to the client; a person reviews the Figma file.
+export const designDraftSchema = z.object({
+  schema_version: version, kind: z.literal("design_draft"),
+  title: z.string().min(1).max(200), client: z.string().max(200), format: z.enum(["post", "carousel", "story", "deck", "other"]),
+  figma_url: z.string().url().max(2000).refine((value) => /^https:\/\/(www\.)?figma\.com\//.test(value), "Must be a figma.com link"),
+  frames: z.number().int().min(0).max(200), caption: z.string().max(3000).nullable(), brand_applied: z.boolean(),
+  notes: z.string().max(5000), open_questions: z.array(z.string().min(1).max(500)).max(20), requires_human_review: z.literal(true),
+}).strict();
 export const structuredOutputSchema = z.discriminatedUnion("kind", [
   extractedProjectTaskSchema, contentSuggestionSchema, researchResultSchema, creativeBriefSchema,
-  analyticsInsightSchema, operationsResultSchema, contentResultSchema, videoEditBriefSchema, eventBriefSchema, pmPlanSchema, pmBriefSchema, videoDraftSchema, slackAgentResponseSchema, approvalRequestSchema,
+  analyticsInsightSchema, operationsResultSchema, contentResultSchema, videoEditBriefSchema, eventBriefSchema, pmPlanSchema, pmBriefSchema, videoDraftSchema, designDraftSchema, slackAgentResponseSchema, approvalRequestSchema,
 ]);
 
 export const createAiTaskSchema = z.object({

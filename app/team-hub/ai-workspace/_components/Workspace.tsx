@@ -36,7 +36,7 @@ const links: Array<{ label: string; section: Section; href: string }> = [
 ];
 const actionAgents = [
   ["Ask Project Manager", "pm"], ["Ask Operations", "operations"], ["Plan Content", "content"], ["Start Research", "research"],
-  ["Create Design Draft", "creative"], ["Analyze Performance", "growth"], ["Check Events", "events"], ["Edit a Video", "video_editor"],
+  ["Create Design Draft", "designer"], ["Analyze Performance", "growth"], ["Check Events", "events"], ["Edit a Video", "video_editor"],
 ] as const;
 const label = (value: string) => value.replaceAll("_", " ").replace(/\b\w/g, (letter) => letter.toUpperCase());
 const date = (value: string | null | undefined) => value ? new Intl.DateTimeFormat("en-CA", { dateStyle: "medium", timeStyle: "short" }).format(new Date(value)) : "—";

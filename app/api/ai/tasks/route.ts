@@ -101,9 +101,9 @@ export async function POST(request: NextRequest) {
   const secret = process.env.N8N_PORTAL_SHARED_SECRET;
   let finalStatus = "queued";
   if (MAC_WORKER_AGENTS.has(input.agent)) {
-    // The Mac worker (desktop/video-worker) polls queued tasks for this agent and reports through task-events.
+    // A worker on the team Mac (video or design) polls queued tasks for this agent and reports through task-events.
     await admin.from("ai_task_events").insert({ task_id: id, run_id: runId, event_key: `${input.idempotency_key}:queued_for_mac`, kind: "dispatched",
-      summary: "Queued for the Mac video worker.", actor_profile_id: actor.id, correlation_id: correlationId });
+      summary: input.agent === "designer" ? "Queued for the Mac design worker." : "Queued for the Mac video worker.", actor_profile_id: actor.id, correlation_id: correlationId });
   } else if (base && secret && secret.length >= 32) {
     try {
       const endpoint = new URL(`${base.replace(/\/$/, "")}/ai-task`);

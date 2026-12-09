@@ -689,6 +689,7 @@ const looks = {
   events: { shirt: "#b8476b", pants: "#2f3a4a", hair: "#2a1a14", skin: "#efc6a2", prop: "longHair" },
   pm: { shirt: "#5b3a82", pants: "#2a2d36", hair: "#151018", skin: "#e2b08a", prop: "glasses" },
   video: { shirt: "#2b2d33", pants: "#3f5b73", hair: "#3a2a1e", skin: "#d6a07a", prop: "headphones" },
+  designer: { shirt: "#e0913f", pants: "#2f3a4a", hair: "#3b2a4a", skin: "#c98e66", prop: "beret" },
   video_editor: { shirt: "#1f1f24", pants: "#3a3f4a", hair: "#2b1e1a", skin: "#e2b08a", prop: "headphones" },
   finance: { shirt: "#e9e4d8", pants: "#2a2d36", hair: "#6b6b6b", skin: "#f1c9a5", prop: "glasses" },
   sales: { shirt: "#3a6b8a", pants: "#2a2d36", hair: "#2a1a14", skin: "#c98e66", prop: "tie" },

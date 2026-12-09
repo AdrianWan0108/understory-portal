@@ -4732,7 +4732,7 @@ export function SocialApprovalCalendar({
                     ["Generate/Revise Caption", "content", "revise_caption"],
                     ["Generate Bilingual Variations", "content", "bilingual_variations"],
                     ["Create Creative Brief", "content", "creative_brief"],
-                    ["Send to Creative Designer", "creative", "design_draft"],
+                    ["Send to Designer", "designer", "design_draft"],
                     ["Brand QA", "content", "brand_qa"],
                     ["Analyze Performance", "growth", "performance_analysis"],
                   ] as const).map(([title, agent, action]) => (
