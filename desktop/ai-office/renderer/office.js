@@ -12,6 +12,8 @@ import { RenderPass } from "three/addons/postprocessing/RenderPass.js";
 import { GTAOPass } from "three/addons/postprocessing/GTAOPass.js";
 import { OutputPass } from "three/addons/postprocessing/OutputPass.js";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
+import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+import { clone as cloneSkinned } from "three/addons/utils/SkeletonUtils.js";
 
 const { STATES, ZONES, ROLES, CLIENT_ROLES, deriveOffice, zoneCounts, deriveEventBoards, ago, label } = window.OfficeState;
 const POLL_MS = 10000;
@@ -897,13 +899,124 @@ function makePerson(look, role, planned) {
   return { root, body, legL, legR, armL, armR, head };
 }
 
+
+// ---------- rigged people ----------
+// Everyone is the same smooth, rigged body built in Blender
+// (desktop/ai-office/blender/person.py) with real skeletal animations:
+// walking, typing, drawing, writing on the board, directing, on the phone,
+// waving, reading at the library, relaxing. Each person gets their own
+// colours, hair style and props, and blends smoothly from one clip to the
+// next. If the model can't load, the simple built-in people are used instead.
+let personModel = null;
+try {
+  const gltf = await new GLTFLoader().loadAsync("models/person.glb");
+  personModel = { scene: gltf.scene, clips: new Map(gltf.animations.map((clip) => [clip.name, clip])) };
+} catch (error) { console.warn("AI Office: person model not loaded, using simple people", error); }
+
+const lookMaterials = new Map();
+function lookMaterial(kind, color, planned, source) {
+  const key = `${kind}|${color}|${planned}`;
+  if (!lookMaterials.has(key)) {
+    const material = source.clone();
+    if (color) material.color.set(color);
+    material.envMapIntensity = 0.8;
+    if (planned) { material.transparent = true; material.opacity = 0.45; }
+    lookMaterials.set(key, material);
+  }
+  return lookMaterials.get(key);
+}
+// A frame on a bone that lines up with the person (Y up, Z forward) in the
+// rest pose, so props can be placed in plain terms.
+function boneAnchor(root, bone, point) {
+  root.updateMatrixWorld(true);
+  const anchor = new THREE.Group();
+  const quaternion = bone.getWorldQuaternion(new THREE.Quaternion()).invert();
+  anchor.position.copy(bone.worldToLocal(point.clone()));
+  anchor.quaternion.copy(quaternion);
+  bone.add(anchor);
+  return anchor;
+}
+function makeRigged(look, role, planned) {
+  const root = new THREE.Group();
+  const body = new THREE.Group(); root.add(body);
+  const model = cloneSkinned(personModel.scene);
+  body.add(model);
+  const hairStyle = look.prop === "longHair" ? "Hair_long" : look.hairStyle ?? "Hair_short";
+  const colors = { Skin: look.skin, Shirt: look.shirt, Pants: look.pants, Shoes: "#24262b", Hair: look.hair, Eyes: null };
+  model.traverse((node) => {
+    if (node.name.startsWith("Hair_") && !node.name.startsWith(hairStyle)) node.visible = false;
+    if (!node.isMesh) return;
+    node.castShadow = !planned; node.receiveShadow = true; node.frustumCulled = false;
+    const kind = node.material.name;
+    node.material = lookMaterial(kind, colors[kind] ?? null, planned, node.material);
+  });
+  const bones = {};
+  model.traverse((node) => { if (node.isBone) { bones[node.name] = node; bones[node.name.replace(/[^a-zA-Z_]/g, "")] = node; } });
+  for (const name of ["hand.L", "hand.R"]) bones[name] ??= bones[name.replace(".", "")];
+  const extra = planned ? { transparent: true, opacity: 0.45 } : {};
+  const dark = planned ? mat("#2b2d33", extra) : M.dark;
+  // Head props, placed around the centre of the head.
+  const head = boneAnchor(root, bones.head, new THREE.Vector3(0, 1.6, 0.06));
+  if (look.prop === "glasses") {
+    for (const side of [-1, 1]) { const lens = new THREE.Mesh(new THREE.TorusGeometry(0.021, 0.004, 8, 20), dark); lens.position.set(side * 0.032, -0.009, 0.105); head.add(lens); }
+    box(0.022, 0.005, 0.005, dark, 0, -0.007, 0.107, head);
+  }
+  if (look.prop === "headset" || look.prop === "headphones") {
+    const band = new THREE.Mesh(new THREE.TorusGeometry(0.105, 0.011, 8, 24, Math.PI), dark); band.rotation.y = Math.PI / 2; band.position.y = 0.01; head.add(band);
+    for (const side of look.prop === "headphones" ? [-1, 1] : [1]) cylinder(0.036, 0.036, 0.03, look.prop === "headphones" ? mat("#c0394b", extra) : dark, side * 0.1, -0.005, 0, head, 18).rotation.z = Math.PI / 2;
+    if (look.prop === "headset") { const mic = cylinder(0.006, 0.006, 0.1, dark, -0.09, -0.06, 0.06, head, 6); mic.rotation.set(0.9, 0, 0.4); }
+  }
+  if (look.prop === "beret") { const beret = cylinder(0.1, 0.092, 0.035, mat("#c0394b", extra), 0.012, 0.112, -0.015, head, 28); beret.rotation.z = -0.25; }
+  if (look.prop === "tie") { const chest = boneAnchor(root, bones.chest, new THREE.Vector3(0, 1.3, 0.148)); box(0.045, 0.26, 0.015, mat("#1d2f4d", extra), 0, 0, 0, chest); }
+  // Hand props.
+  const prop = HAND_PROPS[role];
+  if (prop === "pen" || prop === "marker") { const hand = boneAnchor(root, bones["hand.R"], new THREE.Vector3(-0.215, 0.83, 0.05)); cylinder(0.009, 0.009, 0.15, mat(prop === "pen" ? "#e4572e" : "#29a3a3"), 0, 0, 0.03, hand, 8).rotation.x = 1.2; }
+  if (prop === "phone") { const hand = boneAnchor(root, bones["hand.L"], new THREE.Vector3(0.215, 0.83, 0.045)); box(0.05, 0.11, 0.012, dark, 0.012, 0, 0.02, hand); }
+  if (prop === "clipboard") { const hand = boneAnchor(root, bones["hand.L"], new THREE.Vector3(0.215, 0.83, 0.05)); const board = box(0.2, 0.27, 0.015, M.darkWood, 0, -0.02, 0.06, hand); box(0.17, 0.21, 0.006, M.paper, 0, -0.025, 0.07, hand); board.rotation.x = -0.3; }
+  root.traverse((node) => { if (node.isMesh && !node.isSkinnedMesh) node.castShadow = !planned; });
+  const mixer = new THREE.AnimationMixer(model);
+  const actions = new Map();
+  for (const [name, clipData] of personModel.clips) actions.set(name, mixer.clipAction(clipData));
+  // Start each person at a different point so no two move in step.
+  mixer.setTime(Math.random() * 4);
+  return { root, body, rigged: true, mixer, actions, current: null };
+}
+// Which clip a person plays for where they are and what their task is doing.
+const SEATED = new Set(["sit", "draw", "calc", "lounge"]);
+function clipFor(person) {
+  if (person.path.length) return "Walk";
+  const state = person.info?.state, kind = person.target.pose;
+  if (kind === "fetch" && BUSY.has(state)) return "Fetch";
+  if (state === "waiting") return kind === "visit" ? "Wave" : "Wave";
+  if (state === "waiting-human") return "SitIdle";
+  if (state === "failed") return "Upset";
+  if (kind === "lounge") return "Lounge";
+  if (kind === "coffee") return "Coffee";
+  if (state === "idle" && person.human) return "SitType";
+  if (state !== "working") return SEATED.has(kind) ? "SitIdle" : "Idle";
+  return { draw: "Draw", board: "Board", direct: "Direct", phone: "Phone", calc: "Calc", sit: "SitType" }[kind] ?? (SEATED.has(kind) ? "SitType" : "Idle");
+}
+function playClip(person, name, dt) {
+  if (person.current !== name) {
+    const next = person.actions.get(name) ?? person.actions.get("Idle");
+    next.reset().setEffectiveWeight(1).fadeIn(0.35).play();
+    const previous = person.current && person.actions.get(person.current);
+    if (previous && previous !== next) previous.fadeOut(0.35);
+    person.current = name;
+  }
+  // Walk in step with the distance covered.
+  if (name === "Walk") person.actions.get("Walk").timeScale = 1.3;
+  person.mixer.update(reducedMotion ? 0 : dt);
+}
+function makeSomeone(look, role, planned) { return personModel ? makeRigged(look, role, planned) : makePerson(look, role, planned); }
+
 const people = new Map();
 const humans = new Map();
 function syncHumans(visits) {
   for (const human of HUMANS) {
     let person = humans.get(human.key);
     if (!person) {
-      person = { ...makePerson(human.look, "human", false), key: human.key, path: [], target: { ...spot(human.x, seatZ(human), 0, "sit"), key: `human:${human.key}` } };
+      person = { ...makeSomeone(human.look, "human", false), human: true, key: human.key, path: [], target: { ...spot(human.x, seatZ(human), 0, "sit"), key: `human:${human.key}` } };
       person.root.position.copy(person.target.position); person.root.rotation.y = 0;
       person.root.traverse((node) => { node.userData.human = human.key; });
       scene.add(person.root);
@@ -1022,7 +1135,7 @@ function syncPeople() {
     const taskId = info.current?.id ?? null;
     if (!person) {
       const look = looks[info.visual_key] ?? looks[info.key] ?? looks[info.role] ?? spareLooks[index % spareLooks.length];
-      person = { ...makePerson(look, info.role, info.planned), key: info.key, path: [], target, taskId };
+      person = { ...makeSomeone(look, info.role, info.planned), key: info.key, path: [], target, taskId };
       person.root.position.copy(target.position); person.root.rotation.y = target.facing;
       person.root.traverse((node) => { node.userData.key = info.key; });
       scene.add(person.root);
@@ -1100,6 +1213,22 @@ function animate() {
     const next = person.path[0];
     const { root, body, legL, legR, armL, armR, head } = person;
     body.rotation.y = 0;
+    if (next && person.rigged) {
+      person.arrived = null;
+      const delta = next.clone().sub(root.position); delta.y = 0;
+      const step = reducedMotion ? Infinity : 2.0 * dt;
+      if (delta.length() <= step) { root.position.copy(next); person.path.shift(); }
+      else {
+        root.position.addScaledVector(delta.normalize(), step);
+        // Turn smoothly towards where they are going.
+        const want = Math.atan2(delta.x, delta.z);
+        const turn = Math.atan2(Math.sin(want - root.rotation.y), Math.cos(want - root.rotation.y));
+        root.rotation.y += turn * Math.min(1, dt * 10);
+      }
+      root.visible = true;
+      playClip(person, "Walk", dt);
+      continue;
+    }
     if (next) {
       person.arrived = null;
       const delta = next.clone().sub(root.position); delta.y = 0;
@@ -1117,11 +1246,18 @@ function animate() {
       person.dwellUntil ??= t + FETCH_SECONDS;
       if (t >= person.dwellUntil) { const next = person.after; person.after = null; routeTo(person, next); renderTag(person); continue; }
     }
+    if (person.rigged) {
+      const turn = Math.atan2(Math.sin(person.target.facing - root.rotation.y), Math.cos(person.target.facing - root.rotation.y));
+      root.rotation.y += turn * Math.min(1, dt * 8);
+      root.visible = person.target.pose !== "away";
+      playClip(person, clipFor(person), dt);
+      continue;
+    }
     root.rotation.y = person.target.facing;
     root.visible = person.target.pose !== "away";
     pose(person, t);
   }
-  for (const person of humans.values()) { person.body.rotation.y = 0; pose(person, t); if (person.info.state === "waiting-human") { person.head.rotation.set(-0.05, Math.sin(t * 0.7) * 0.25, 0); } }
+  for (const person of humans.values()) { if (person.rigged) { playClip(person, clipFor(person), dt); continue; } person.body.rotation.y = 0; pose(person, t); if (person.info.state === "waiting-human") { person.head.rotation.set(-0.05, Math.sin(t * 0.7) * 0.25, 0); } }
   stepCamera(dt);
   if (++frameCount % 3 === 0) renderer.shadowMap.needsUpdate = true;
   if (composer) { composer.render(dt); watchFrameRate(dt); } else renderer.render(scene, camera);

@@ -115,3 +115,24 @@ new task. Click Karen, Adrian, Gary or Sarah (or the yellow "等你批" button) 
 action calls the portal's own `/api/ai/*` endpoints with the person's AI Workspace sign-in, so the same owner checks
 apply; without a sign-in the office is read-only and shows a sign-in button. The desktop app opens the portal's
 `/ai-office/index.html` directly (menu: Office ▸ Back to the office / Open the AI Workspace backend).
+
+## People
+
+Everyone in the office is one rigged, animated person built in Blender by
+`blender/person.py`, exported to `renderer/models/person.glb`. The body is
+the MakeHuman base mesh with its joints and skin weights, which the MakeHuman
+team released as CC0 (makehumancommunity.org); the script downloads them once
+into `blender/makehuman/`, which is not committed. To change the body or the
+animations, edit the script and rebuild:
+
+```sh
+pip install bpy   # the Blender Python module (or run it with Blender)
+python3 desktop/ai-office/blender/person.py desktop/ai-office/renderer/models/person.glb
+```
+
+The clips are Idle, Walk, SitType, SitIdle, Draw, Board, Direct, Phone, Calc,
+Wave, Fetch, Lounge, Coffee and Upset. The office plays the right one for each
+person's pose and task state and blends between them. It also colours each
+person's skin, shirt, trousers and hair, picks a hair style, and adds glasses,
+headphones, a beret, a tie, a pen, a phone or a clipboard. If the model can't
+load, the office falls back to simple built-in people.
