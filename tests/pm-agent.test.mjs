@@ -116,7 +116,7 @@ test("pm migration adds the agent, its config and keeps the key constraint in sy
   const sql = await readFile(new URL("../supabase/migrations/20261208000000_add_project_manager_agent.sql", import.meta.url), "utf8");
   const keys = sql.match(/check \(key in \(([^)]*)\)\)/)[1].split(",").map((value) => value.trim().replaceAll("'", ""));
   // "video_editor" and "designer" come from later migrations.
-  assert.deepEqual(keys, agentKeySchema.options.filter((key) => !["video_editor", "designer", "media_buyer"].includes(key)));
+  assert.deepEqual(keys, agentKeySchema.options.filter((key) => !["video_editor", "designer", "media_buyer", "strategist"].includes(key)));
   assert.match(sql, /'pm', 'Project Manager'/);
   assert.match(sql, /array\['pm_board', 'projects', 'tasks'\]/);
   assert.match(sql, /claude-sonnet-5-5/);

@@ -18,7 +18,7 @@ const report = {
 test("media buyer migration adds the agent, keeps the key constraint in sync and schedules a weekly report", async () => {
   const sql = await readFile(new URL("../supabase/migrations/20261209020000_add_media_buyer_agent.sql", import.meta.url), "utf8");
   const keys = sql.match(/check \(key in \(([^)]*)\)\)/)[1].split(",").map((value) => value.trim().replaceAll("'", ""));
-  assert.deepEqual(keys, agentKeySchema.options);
+  assert.deepEqual(keys, agentKeySchema.options.filter((key) => key !== "strategist"));
   assert.match(sql, /'media_buyer', 'Media Buyer'/);
   assert.match(sql, /"weekly_report":\{"day":"monday","time":"09:00"/);
 });

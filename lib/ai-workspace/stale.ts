@@ -4,7 +4,7 @@ export const STALE_AFTER_MS = 30 * 60 * 1000;
 
 // Agents whose tasks are picked up by a worker on the team Mac instead of n8n. A queued task for them
 // simply waits until the Mac is on; only a running task that stops reporting counts as stuck.
-export const MAC_WORKER_AGENTS = new Set(["video_editor", "designer", "media_buyer"]);
+export const MAC_WORKER_AGENTS = new Set(["video_editor", "designer", "media_buyer", "strategist"]);
 
 export function isStaleTask(task: { status: string; assigned_agent?: string | null; updated_at?: string | null; requested_at?: string | null }, now = Date.now()) {
   if (task.status !== "queued" && task.status !== "running") return false;

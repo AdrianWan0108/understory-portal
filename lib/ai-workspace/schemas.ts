@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-export const agentKeySchema = z.enum(["operations", "content", "research", "creative", "growth", "events", "pm", "video_editor", "designer", "media_buyer"]);
+export const agentKeySchema = z.enum(["operations", "content", "research", "creative", "growth", "events", "pm", "video_editor", "designer", "media_buyer", "strategist"]);
 export const providerSchema = z.enum(["anthropic", "openai", "perplexity", "worker"]);
 export const taskStatusSchema = z.enum(["queued", "running", "waiting_for_input", "waiting_for_approval", "completed", "failed", "cancelled"]);
 export const runStatusSchema = z.enum(["queued", "running", "completed", "failed", "partial", "refused", "timed_out"]);
@@ -197,9 +197,21 @@ export const adsReportSchema = z.object({
   open_questions: z.array(z.string().min(1).max(500)).max(20),
   requires_human_review: z.literal(true),
 }).strict();
+// Strategist: research, planning and strategy (replaces Research and Growth). Sourced findings and
+// recommendations for a person to review; it never contacts anyone or changes anything.
+export const strategyResultSchema = z.object({
+  schema_version: version, kind: z.literal("strategy_result"),
+  title: z.string().min(1).max(200), client: z.string().max(200).nullable(),
+  type: z.enum(["research", "strategy", "plan", "performance_review", "competitor_review", "other"]),
+  summary: z.string().min(1).max(3000), body_markdown: z.string().min(1).max(30000),
+  recommendations: z.array(z.object({ title: z.string().min(1).max(200), detail: z.string().max(1500), priority: z.enum(["high", "medium", "low"]) }).strict()).max(20),
+  sources: z.array(z.object({ title: z.string().min(1).max(300), url: z.string().url().max(2000).refine((value) => value.startsWith("https://") || value.startsWith("http://"), "Must be a web link") }).strict()).max(40),
+  open_questions: z.array(z.string().min(1).max(500)).max(20),
+  requires_human_review: z.literal(true),
+}).strict();
 export const structuredOutputSchema = z.discriminatedUnion("kind", [
   extractedProjectTaskSchema, contentSuggestionSchema, researchResultSchema, creativeBriefSchema,
-  analyticsInsightSchema, operationsResultSchema, contentResultSchema, videoEditBriefSchema, eventBriefSchema, pmPlanSchema, pmBriefSchema, videoDraftSchema, designDraftSchema, adsReportSchema, slackAgentResponseSchema, approvalRequestSchema,
+  analyticsInsightSchema, operationsResultSchema, contentResultSchema, videoEditBriefSchema, eventBriefSchema, pmPlanSchema, pmBriefSchema, videoDraftSchema, designDraftSchema, adsReportSchema, strategyResultSchema, slackAgentResponseSchema, approvalRequestSchema,
 ]);
 
 export const createAiTaskSchema = z.object({
