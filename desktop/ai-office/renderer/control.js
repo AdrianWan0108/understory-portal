@@ -127,6 +127,7 @@
     if (pending) {
       section("等你批");
       if (pending.requested_action) note(pending.requested_action);
+      if (full.input_payload?.session) note("意見直接喺剪片對話度講就得，佢會即刻改；呢度撳「批准」就當呢 round 過咗。", "muted");
       if (pending.output_preview) body.append(el("p", "console-summary", typeof pending.output_preview === "string" ? pending.output_preview : JSON.stringify(pending.output_preview).slice(0, 600)));
       const decide = (decision) => async () => {
         if (decision !== "approved" && !comment.value.trim()) { comment.focus(); throw new Error("寫低原因先，佢先知點改。"); }
