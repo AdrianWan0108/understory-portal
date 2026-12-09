@@ -754,3 +754,7 @@ bpy.ops.export_scene.gltf(
     export_morph=False, export_force_sampling=True, export_frame_step=1, export_optimize_animation_size=True,
 )
 print("wrote", OUT)
+# The exported body is about 43k triangles; twenty-odd skinned people at that
+# size make the office lag. The shipped models/person.glb is simplified after
+# export (body about 6.5k triangles, names, materials and clips kept):
+#   npx gltfpack@0.22 -i person.glb -o person.glb -si 0.15 -kn -km -noq
