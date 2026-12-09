@@ -17,12 +17,12 @@ export const PM_DAY_LIMIT = 10;
 // The hour reminder goes out once, in the tick that falls within this many minutes before the start.
 export const PM_MEETING_REMINDER_MINUTES = 65;
 
-export const PM_MEETING_SELECT = "id, title, starts_at, ends_at, client_id, project_id, attendees, agenda, location, source, status, day_reminder_sent_at, hour_reminder_sent_at";
+export const PM_MEETING_SELECT = "id, title, starts_at, ends_at, client_id, project_id, attendees, agenda, location, source, status, hour_reminder_sent_at";
 
 export type PmMeetingRecord = {
   id: string; title: string; starts_at: string; ends_at: string | null; client_id: string | null; project_id: string | null;
   attendees: string[] | null; agenda: string | null; location: string | null; source: string; status: string;
-  day_reminder_sent_at?: string | null; hour_reminder_sent_at?: string | null;
+  hour_reminder_sent_at?: string | null;
 };
 
 // Structural copies of the pm-board records this module reads.
