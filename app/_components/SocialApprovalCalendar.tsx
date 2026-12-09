@@ -4728,13 +4728,13 @@ export function SocialApprovalCalendar({
                 <div className="mt-3 flex flex-wrap gap-1.5" aria-label="AI actions for this content item">
                   {([
                     ["Ask Content Agent", "content", "content_advice"],
-                    ["Research Sources", "research", "research_sources"],
+                    ["Research Sources", "strategist", "research_sources"],
                     ["Generate/Revise Caption", "content", "revise_caption"],
                     ["Generate Bilingual Variations", "content", "bilingual_variations"],
                     ["Create Creative Brief", "content", "creative_brief"],
                     ["Send to Designer", "designer", "design_draft"],
                     ["Brand QA", "content", "brand_qa"],
-                    ["Analyze Performance", "growth", "performance_analysis"],
+                    ["Analyze Performance", "strategist", "performance_analysis"],
                   ] as const).map(([title, agent, action]) => (
                     <a key={action} href={`/team-hub/ai-workspace/tasks?agent=${agent}&action=${action}&client=${selectedPost.client_id}&project=${selectedPost.division_task_id ?? ""}&content=${selectedPost.id}`}
                       className="rounded-full border border-[var(--border)] px-2.5 py-1.5 text-[10px] font-semibold text-[var(--primary)] hover:bg-[var(--muted)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--primary)]">
