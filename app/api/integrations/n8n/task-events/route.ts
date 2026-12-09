@@ -1,10 +1,11 @@
 import type { NextRequest } from "next/server";
 import { aiAdmin, aiError } from "@/lib/ai-workspace/server";
-import { taskEventSchema, type EventBrief, type PmBrief, type PmPlan } from "@/lib/ai-workspace/schemas";
+import { taskEventSchema, type EventBrief, type PmBrief, type PmMeetingOutput, type PmPlan } from "@/lib/ai-workspace/schemas";
 import { verifyAiPayload } from "@/lib/ai-workspace/signatures";
 import { HIGH_RISK_ACTIONS, requiresHumanApproval } from "@/lib/ai-workspace/policy";
-import { eventBriefSlackMessage, pmBriefSlackMessage, pmEventChannelSlackMessage, pmPlanSlackMessage } from "@/lib/ai-workspace/slack-message";
+import { eventBriefSlackMessage, pmBriefSlackMessage, pmEventChannelSlackMessage, pmMeetingSavedSlackMessage, pmPlanSlackMessage } from "@/lib/ai-workspace/slack-message";
 import { loadPmEvents } from "@/lib/ai-workspace/pm-events";
+import { advanceAfterCompletion } from "@/lib/ai-workspace/pm-server";
 import { sendSlackMessage, type SlackWebhookTarget } from "@/lib/slack";
 
 export const runtime = "nodejs";
@@ -48,8 +49,13 @@ export async function POST(request: NextRequest) {
   if (data?.accepted && event.status === "completed" && event.output?.kind === "event_brief") {
     await postEventBrief(event.output, request.nextUrl.origin);
   }
-  if (data?.accepted && event.status === "completed" && (event.output?.kind === "pm_brief" || event.output?.kind === "pm_plan")) {
+  if (data?.accepted && event.status === "completed" && (event.output?.kind === "pm_brief" || event.output?.kind === "pm_plan" || event.output?.kind === "pm_meeting")) {
     await postPmOutput(event.output, event.task_id, request.nextUrl.origin);
+  }
+  // A finished Project Manager step hands its result to the steps that waited on it.
+  if (data?.accepted && event.status === "completed") {
+    const origin = (process.env.FRONTEND_URL ?? request.nextUrl.origin).replace(/\/$/, "");
+    await advanceAfterCompletion(event.task_id, origin).catch(() => undefined);
   }
   return Response.json(data);
 }
@@ -69,7 +75,7 @@ async function postEventBrief(brief: EventBrief, origin: string) {
 
 // Project Manager plans and daily briefs go to the admin channel once, when the
 // event is first accepted. A Slack failure never fails the event itself.
-async function postPmOutput(output: PmBrief | PmPlan, taskId: string, origin: string) {
+async function postPmOutput(output: PmBrief | PmPlan | PmMeetingOutput, taskId: string, origin: string) {
   try {
     const base = process.env.FRONTEND_URL?.replace(/\/$/, "") || origin;
     const url = `${base}/team-hub/ai-workspace/tasks/${taskId}`;
@@ -83,6 +89,12 @@ async function postPmOutput(output: PmBrief | PmPlan, taskId: string, origin: st
         if (!event.slack_target || event.slack_target === "admin") continue;
         await sendSlackMessage(event.slack_target as SlackWebhookTarget, pmEventChannelSlackMessage({ as_of: output.as_of, event, url: eventsUrl })).catch(() => undefined);
       }
+      return;
+    }
+    if (output.kind === "pm_meeting") {
+      const when = new Intl.DateTimeFormat("zh-HK", { timeZone: "America/Toronto", month: "numeric", day: "numeric", weekday: "short", hour: "2-digit", minute: "2-digit", hour12: false })
+        .format(new Date(output.starts_at));
+      await sendSlackMessage("admin", pmMeetingSavedSlackMessage({ title: output.title, when, attendees: output.attendees, url }));
       return;
     }
     const { data: task } = await aiAdmin().from("ai_tasks").select("title").eq("id", taskId).maybeSingle();

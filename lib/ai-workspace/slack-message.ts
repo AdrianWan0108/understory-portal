@@ -110,3 +110,63 @@ export function pmEventsSlackLines(events: PmEventSlackInput[]) {
 export function pmEventChannelSlackMessage(input: { as_of: string; event: PmEventSlackInput; url: string }) {
   return [`:clipboard: *活動每日更新 · ${input.as_of}*`, ...pmEventsSlackLines([input.event]), `<${input.url}|打開活動 board>`].join("\n");
 }
+
+const AGENT_LABELS: Record<string, string> = {
+  video_editor: "Video Editor", designer: "Designer", content: "Copywriter", media_buyer: "Media Buyer",
+  strategist: "Strategist", ops_finance: "Ops & Finance", pm: "PM",
+};
+const shortDate = (date: string | null) => (date ? date.slice(5).replace("-", "/") : "");
+
+// One person's morning list, sent as a Slack DM. Built from the board only.
+export function pmPersonDaySlackMessage(input: {
+  name: string; date: string; url: string;
+  items: Array<{ kind: string; title: string; when: string | null; days_late: number | null; reason: string }>;
+  more: number; meetings_tomorrow: Array<{ title: string; time: string }>;
+}) {
+  const icon: Record<string, string> = { meeting: ":calendar:", overdue: ":red_circle:", human_step: ":bust_in_silhouette:", approval: ":raised_hand:",
+    due_soon: ":alarm_clock:", needs_action: ":pushpin:" };
+  const lines = input.items.map((item, index) => {
+    const when = item.kind === "meeting" ? ` · ${item.when}` : item.when ? ` · ${shortDate(item.when)}` : "";
+    const late = item.days_late ? ` · 遲咗 ${item.days_late} 日` : "";
+    return `${index + 1}. ${icon[item.kind] ?? "•"} ${escapeSlack(item.title)}${when}${late} · _${escapeSlack(item.reason)}_`;
+  });
+  return [
+    `:sunrise: *${escapeSlack(input.name)}，今日 ${input.date.slice(5).replace("-", "/")} 要做*（按緊急排好）`,
+    ...(lines.length ? lines : ["今日冇嘢過期、冇會議，手上嘢都喺時間表內。"]),
+    ...(input.more > 0 ? [`…仲有 ${input.more} 項，喺 portal 睇晒`] : []),
+    ...(input.meetings_tomorrow.length ? ["*聽日會議*", ...input.meetings_tomorrow.map((meeting) => `• ${meeting.time} ${escapeSlack(meeting.title)}`)] : []),
+    `<${input.url}|喺 portal 打開>`,
+  ].join("\n");
+}
+
+// Sent about an hour before a meeting: what to bring, from the board only.
+export function pmMeetingPrepSlackMessage(input: {
+  meeting: { title: string; time: string; location: string | null; agenda: string | null; attendees: string[] };
+  project: { title: string; status: string; due_date: string | null } | null;
+  open_work: Array<{ title: string; reason: string; when: string | null }>;
+  ai_results: Array<{ title: string; agent: string; summary: string | null }>;
+  ai_pending: Array<{ title: string; agent: string; status: string }>;
+  url: string;
+}) {
+  const { meeting } = input;
+  return [
+    `:calendar: *${meeting.time} 開會：${escapeSlack(meeting.title)}*${meeting.location ? ` · ${escapeSlack(meeting.location)}` : ""}`,
+    ...(meeting.attendees.length ? [`參加：${escapeSlack(meeting.attendees.join("、"))}`] : []),
+    ...(meeting.agenda ? [`*議程*`, escapeSlack(meeting.agenda).slice(0, 800)] : []),
+    ...(input.project ? [`*Project*：${escapeSlack(input.project.title)} · ${escapeSlack(input.project.status)}${input.project.due_date ? ` · 死線 ${shortDate(input.project.due_date)}` : ""}`] : []),
+    ...(input.open_work.length ? ["*未搞掂*", ...input.open_work.map((row) => `• ${escapeSlack(row.title)}${row.when ? ` · ${shortDate(row.when)}` : ""} · ${escapeSlack(row.reason)}`)] : []),
+    ...(input.ai_results.length ? ["*AI 已經交咗*", ...input.ai_results.map((row) => `• ${AGENT_LABELS[row.agent] ?? row.agent}：${escapeSlack(row.title)}${row.summary ? ` · ${escapeSlack(row.summary).slice(0, 200)}` : ""}`)] : []),
+    ...(input.ai_pending.length ? ["*AI 仲做緊*", ...input.ai_pending.map((row) => `• ${AGENT_LABELS[row.agent] ?? row.agent}：${escapeSlack(row.title)}`)] : []),
+    `<${input.url}|喺 portal 打開>`,
+  ].join("\n");
+}
+
+// Confirmation when the Project Manager saves a meeting from a Slack message.
+export function pmMeetingSavedSlackMessage(input: { title: string; when: string; attendees: string[]; url: string }) {
+  return [
+    `:calendar: *PM 記低咗會議：${escapeSlack(input.title)}* · ${escapeSlack(input.when)}`,
+    ...(input.attendees.length ? [`參加：${escapeSlack(input.attendees.join("、"))}`] : []),
+    "開會前大約一個鐘，PM 會私訊參加嘅人準備資料。時間或者人唔啱，喺 Slack 再講一次就會更新。",
+    `<${input.url}|喺 portal 打開>`,
+  ].join("\n");
+}
