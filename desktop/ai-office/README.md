@@ -119,8 +119,11 @@ apply; without a sign-in the office is read-only and shows a sign-in button. The
 ## People
 
 Everyone in the office is one rigged, animated person built in Blender by
-`blender/person.py`, exported to `renderer/models/person.glb`. To change the
-body or the animations, edit the script and rebuild:
+`blender/person.py`, exported to `renderer/models/person.glb`. The body is
+the MakeHuman base mesh with its joints and skin weights, which the MakeHuman
+team released as CC0 (makehumancommunity.org); the script downloads them once
+into `blender/makehuman/`, which is not committed. To change the body or the
+animations, edit the script and rebuild:
 
 ```sh
 pip install bpy   # the Blender Python module (or run it with Blender)

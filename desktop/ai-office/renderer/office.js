@@ -956,23 +956,23 @@ function makeRigged(look, role, planned) {
   const extra = planned ? { transparent: true, opacity: 0.45 } : {};
   const dark = planned ? mat("#2b2d33", extra) : M.dark;
   // Head props, placed around the centre of the head.
-  const head = boneAnchor(root, bones.head, new THREE.Vector3(0, 1.69, 0.005));
+  const head = boneAnchor(root, bones.head, new THREE.Vector3(0, 1.6, 0.06));
   if (look.prop === "glasses") {
-    for (const side of [-1, 1]) { const lens = new THREE.Mesh(new THREE.TorusGeometry(0.026, 0.005, 8, 20), dark); lens.position.set(side * 0.037, 0.012, 0.106); head.add(lens); }
-    box(0.03, 0.006, 0.006, dark, 0, 0.014, 0.108, head);
+    for (const side of [-1, 1]) { const lens = new THREE.Mesh(new THREE.TorusGeometry(0.021, 0.004, 8, 20), dark); lens.position.set(side * 0.032, -0.009, 0.105); head.add(lens); }
+    box(0.022, 0.005, 0.005, dark, 0, -0.007, 0.107, head);
   }
   if (look.prop === "headset" || look.prop === "headphones") {
-    const band = new THREE.Mesh(new THREE.TorusGeometry(0.118, 0.012, 8, 24, Math.PI), dark); band.rotation.y = Math.PI / 2; band.position.y = 0.01; head.add(band);
-    for (const side of look.prop === "headphones" ? [-1, 1] : [1]) cylinder(0.04, 0.04, 0.035, look.prop === "headphones" ? mat("#c0394b", extra) : dark, side * 0.112, -0.005, 0, head, 18).rotation.z = Math.PI / 2;
+    const band = new THREE.Mesh(new THREE.TorusGeometry(0.105, 0.011, 8, 24, Math.PI), dark); band.rotation.y = Math.PI / 2; band.position.y = 0.01; head.add(band);
+    for (const side of look.prop === "headphones" ? [-1, 1] : [1]) cylinder(0.036, 0.036, 0.03, look.prop === "headphones" ? mat("#c0394b", extra) : dark, side * 0.1, -0.005, 0, head, 18).rotation.z = Math.PI / 2;
     if (look.prop === "headset") { const mic = cylinder(0.006, 0.006, 0.1, dark, -0.09, -0.06, 0.06, head, 6); mic.rotation.set(0.9, 0, 0.4); }
   }
-  if (look.prop === "beret") { const beret = cylinder(0.125, 0.11, 0.045, mat("#c0394b", extra), 0.015, 0.1, -0.01, head, 28); beret.rotation.z = -0.25; }
-  if (look.prop === "tie") { const chest = boneAnchor(root, bones.chest, new THREE.Vector3(0, 1.3, 0.11)); box(0.045, 0.26, 0.015, mat("#1d2f4d", extra), 0, 0, 0, chest); }
+  if (look.prop === "beret") { const beret = cylinder(0.1, 0.092, 0.035, mat("#c0394b", extra), 0.012, 0.112, -0.015, head, 28); beret.rotation.z = -0.25; }
+  if (look.prop === "tie") { const chest = boneAnchor(root, bones.chest, new THREE.Vector3(0, 1.3, 0.148)); box(0.045, 0.26, 0.015, mat("#1d2f4d", extra), 0, 0, 0, chest); }
   // Hand props.
   const prop = HAND_PROPS[role];
-  if (prop === "pen" || prop === "marker") { const hand = boneAnchor(root, bones["hand.R"], new THREE.Vector3(-0.22, 0.82, 0.02)); cylinder(0.009, 0.009, 0.15, mat(prop === "pen" ? "#e4572e" : "#29a3a3"), 0, 0, 0.03, hand, 8).rotation.x = 1.2; }
-  if (prop === "phone") { const hand = boneAnchor(root, bones["hand.L"], new THREE.Vector3(0.22, 0.82, 0.01)); box(0.05, 0.11, 0.012, dark, 0.012, 0, 0.02, hand); }
-  if (prop === "clipboard") { const hand = boneAnchor(root, bones["hand.L"], new THREE.Vector3(0.22, 0.82, 0.02)); const board = box(0.2, 0.27, 0.015, M.darkWood, 0, -0.02, 0.06, hand); box(0.17, 0.21, 0.006, M.paper, 0, -0.025, 0.07, hand); board.rotation.x = -0.3; }
+  if (prop === "pen" || prop === "marker") { const hand = boneAnchor(root, bones["hand.R"], new THREE.Vector3(-0.215, 0.83, 0.05)); cylinder(0.009, 0.009, 0.15, mat(prop === "pen" ? "#e4572e" : "#29a3a3"), 0, 0, 0.03, hand, 8).rotation.x = 1.2; }
+  if (prop === "phone") { const hand = boneAnchor(root, bones["hand.L"], new THREE.Vector3(0.215, 0.83, 0.045)); box(0.05, 0.11, 0.012, dark, 0.012, 0, 0.02, hand); }
+  if (prop === "clipboard") { const hand = boneAnchor(root, bones["hand.L"], new THREE.Vector3(0.215, 0.83, 0.05)); const board = box(0.2, 0.27, 0.015, M.darkWood, 0, -0.02, 0.06, hand); box(0.17, 0.21, 0.006, M.paper, 0, -0.025, 0.07, hand); board.rotation.x = -0.3; }
   root.traverse((node) => { if (node.isMesh && !node.isSkinnedMesh) node.castShadow = !planned; });
   const mixer = new THREE.AnimationMixer(model);
   const actions = new Map();

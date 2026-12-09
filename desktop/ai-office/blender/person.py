@@ -1,15 +1,18 @@
-"""Builds the AI Office person: one smooth, rigged body with skeletal animations.
+"""Builds the AI Office person: a realistic rigged body with skeletal animations.
 
 Run with the Blender Python module (pip install bpy) or Blender itself:
 
     python3 desktop/ai-office/blender/person.py desktop/ai-office/renderer/models/person.glb
 
-The body is a skin-modifier mesh smoothed with subdivision, weighted to a
-small skeleton. Head, hair styles, eyes, nose and ears are separate meshes
-tied to the head bone. Materials are named Skin, Shirt, Pants, Shoes, Hair and
-Eyes so the office can colour each person. Every clip loops and is named after
-the pose the office asks for (Idle, Walk, SitType, SitIdle, Draw, Board,
-Direct, Phone, Calc, Wave, Fetch, Lounge, Coffee, Upset).
+The body is the MakeHuman base mesh with MakeHuman's joints and skin weights
+(all released as CC0 by the MakeHuman team, makehumancommunity.org). The
+script fetches those files once into blender/makehuman/. The 139 MakeHuman
+bones are folded into a 17-bone skeleton, the A-pose is turned into arms by
+the sides, and shirt, trousers, shoes, hair and eyebrows are made from the
+body itself. Materials are named Skin, Shirt, Pants, Shoes, Hair and Eyes so
+the office can colour each person. Every clip loops and is named after the
+pose the office asks for (Idle, Walk, SitType, SitIdle, Draw, Board, Direct,
+Phone, Calc, Wave, Fetch, Lounge, Coffee, Upset).
 
 The model faces -Y in Blender, which is +Z in glTF and three.js.
 """
@@ -45,24 +48,108 @@ MATS = {
     "Eyes": material("Eyes", (0.03, 0.03, 0.04), 0.3),
 }
 
+# ---------- MakeHuman base mesh (CC0) ----------
+# The body is the MakeHuman base mesh, its joints and its skin weights, all
+# released by the MakeHuman team under CC0. They are fetched once into
+# blender/makehuman/ (not committed).
+import json
+import os
+import urllib.request
+
+import bmesh
+from mathutils import Matrix
+
+MH_URL = "https://raw.githubusercontent.com/makehumancommunity/makehuman/master/makehuman/data/"
+MH_FILES = {"base.obj": "3dobjs/base.obj", "default.mhskel": "rigs/default.mhskel",
+            "default_weights.mhw": "rigs/default_weights.mhw", "eyes.obj": "eyes/high-poly/high-poly.obj",
+            "eyes_low.obj": "eyes/low-poly/low-poly.obj"}
+CACHE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "makehuman")
+os.makedirs(CACHE, exist_ok=True)
+for local, remote in MH_FILES.items():
+    path = os.path.join(CACHE, local)
+    if not os.path.exists(path):
+        print("fetching", remote)
+        urllib.request.urlretrieve(MH_URL + remote, path)
+
+
+def read_obj(path, keep_group=None):
+    verts, faces, group = [], [], None
+    for line in open(os.path.join(CACHE, path)):
+        if line.startswith("v "):
+            verts.append(tuple(float(x) for x in line.split()[1:4]))
+        elif line.startswith("g "):
+            group = line.split()[1]
+        elif line.startswith("f ") and (keep_group is None or group == keep_group):
+            faces.append([int(tok.split("/")[0]) - 1 for tok in line.split()[1:]])
+    return verts, faces
+
+
+MH_VERTS, MH_FACES = read_obj("base.obj", "body")
+SKEL = json.load(open(os.path.join(CACHE, "default.mhskel")))
+MH_WEIGHTS = json.load(open(os.path.join(CACHE, "default_weights.mhw")))["weights"]
+FOOT_Y = min(MH_VERTS[i][1] for f in MH_FACES for i in f)
+SCALE = 0.103  # decimetres to metres, about 1.75 m tall
+
+
+def to_blender(p):
+    """MakeHuman is Y up and faces +Z; Blender here is Z up and faces -Y."""
+    return Vector((p[0] * SCALE, -p[2] * SCALE, (p[1] - FOOT_Y) * SCALE))
+
+
+def joint(name):
+    idx = SKEL["joints"][name]
+    return sum((to_blender(MH_VERTS[i]) for i in idx), Vector()) / len(idx)
+
+
+def mh_head(bone):
+    return joint(SKEL["bones"][bone]["head"])
+
+
+def mh_tail(bone):
+    return joint(SKEL["bones"][bone]["tail"])
+
+
 # ---------- skeleton ----------
+# The same 17 bones the clips are written for, placed on MakeHuman's joints.
 BONES = [
-    # name, head, tail, parent
-    ("hips", (0, 0, 0.93), (0, 0, 1.05), None),
-    ("spine", (0, 0, 1.05), (0, 0, 1.24), "hips"),
-    ("chest", (0, 0, 1.24), (0, 0, 1.45), "spine"),
-    ("neck", (0, 0, 1.45), (0, 0, 1.56), "chest"),
-    ("head", (0, 0, 1.56), (0, 0, 1.8), "neck"),
+    # Hips stand straight up, so dropping them into a chair moves them down, not forward.
+    ("hips", mh_head("spine05"), mh_head("spine05") + Vector((0, 0, 0.08)), None),
+    ("spine", mh_head("spine05") + Vector((0, 0, 0.08)), mh_head("spine02"), "hips"),
+    ("chest", mh_head("spine02"), mh_head("neck01"), "spine"),
+    ("neck", mh_head("neck01"), mh_head("head"), "chest"),
+    ("head", mh_head("head"), mh_tail("head"), "neck"),
 ]
-for side, sx in (("L", 1), ("R", -1)):
+for side in "LR":
     BONES += [
-        (f"upper_arm.{side}", (0.19 * sx, 0, 1.41), (0.21 * sx, 0, 1.14), "chest"),
-        (f"forearm.{side}", (0.21 * sx, 0, 1.14), (0.22 * sx, 0, 0.9), f"upper_arm.{side}"),
-        (f"hand.{side}", (0.22 * sx, 0, 0.9), (0.22 * sx, -0.01, 0.78), f"forearm.{side}"),
-        (f"thigh.{side}", (0.095 * sx, 0, 0.93), (0.095 * sx, 0, 0.5), "hips"),
-        (f"shin.{side}", (0.095 * sx, 0, 0.5), (0.095 * sx, 0, 0.09), f"thigh.{side}"),
-        (f"foot.{side}", (0.095 * sx, 0, 0.09), (0.095 * sx, -0.15, 0.03), f"shin.{side}"),
+        (f"upper_arm.{side}", mh_head(f"upperarm01.{side}"), mh_head(f"lowerarm01.{side}"), "chest"),
+        (f"forearm.{side}", mh_head(f"lowerarm01.{side}"), mh_head(f"wrist.{side}"), f"upper_arm.{side}"),
+        (f"hand.{side}", mh_head(f"wrist.{side}"), mh_tail(f"finger3-3.{side}"), f"forearm.{side}"),
+        (f"thigh.{side}", mh_head(f"upperleg01.{side}"), mh_head(f"lowerleg01.{side}"), "hips"),
+        (f"shin.{side}", mh_head(f"lowerleg01.{side}"), mh_head(f"foot.{side}"), f"thigh.{side}"),
+        (f"foot.{side}", mh_head(f"foot.{side}"), mh_tail(f"toe3-1.{side}"), f"shin.{side}"),
     ]
+
+
+def our_bone(mh):
+    """Which of our bones a MakeHuman bone's weights go to."""
+    side = mh[-1] if mh[-2:] in (".L", ".R") else None
+    base = mh[:-2] if side else mh
+    if base in ("root", "spine05", "pelvis"):
+        return "hips"
+    if base in ("spine04", "spine03"):
+        return "spine"
+    if base in ("spine02", "spine01", "clavicle", "breast"):
+        return "chest"
+    if base.startswith("neck"):
+        return "neck"
+    if side:
+        for prefixes, ours in ((("shoulder", "upperarm"), "upper_arm"), (("lowerarm",), "forearm"),
+                               (("wrist", "metacarpal", "finger"), "hand"), (("upperleg",), "thigh"),
+                               (("lowerleg",), "shin"), (("foot", "toe"), "foot")):
+            if base.startswith(prefixes):
+                return f"{ours}.{side}"
+    return "head"
+
 
 arm_data = bpy.data.armatures.new("Rig")
 rig = bpy.data.objects.new("Person", arm_data)
@@ -71,179 +158,358 @@ bpy.context.view_layer.objects.active = rig
 bpy.ops.object.mode_set(mode="EDIT")
 for name, head, tail, parent in BONES:
     bone = arm_data.edit_bones.new(name)
-    bone.head, bone.tail = Vector(head), Vector(tail)
+    bone.head, bone.tail = head, tail
     bone.roll = 0
     if parent:
         bone.parent = arm_data.edit_bones[parent]
-        bone.use_connect = (Vector(head) - arm_data.edit_bones[parent].tail).length < 1e-4
 bpy.ops.object.mode_set(mode="OBJECT")
 
-# ---------- body ----------
-# A stick figure; the skin modifier gives it volume, subdivision smooths it.
-V = {
-    "crotch": ((0, 0.0, 0.83), (0.11, 0.085)), "pelvis": ((0, 0.0, 0.95), (0.145, 0.105)), "waist": ((0, 0.0, 1.08), (0.125, 0.09)),
-    "chest": ((0, -0.005, 1.27), (0.165, 0.105)), "upper": ((0, 0.0, 1.39), (0.165, 0.095)),
-    "neck": ((0, 0.0, 1.5), (0.052, 0.052)), "neck_top": ((0, 0.0, 1.6), (0.05, 0.05)),
-}
+# ---------- body mesh ----------
+used = sorted({i for f in MH_FACES for i in f})
+remap = {old: new for new, old in enumerate(used)}
+mesh = bpy.data.meshes.new("Body")
+mesh.from_pydata([to_blender(MH_VERTS[i]) for i in used], [], [[remap[i] for i in f] for f in MH_FACES])
+body = bpy.data.objects.new("Body", mesh)
+scene.collection.objects.link(body)
+groups = {name: body.vertex_groups.new(name=name) for name, *_ in BONES}
+weights = {}
+for mh_bone, pairs in MH_WEIGHTS.items():
+    ours = our_bone(mh_bone)
+    for vi, w in pairs:
+        if vi in remap:
+            key = (remap[vi], ours)
+            weights[key] = weights.get(key, 0) + w
+totals = {}
+for (vi, bone), w in weights.items():
+    totals[vi] = totals.get(vi, 0) + w
+dominant = {}
+for (vi, bone), w in weights.items():
+    groups[bone].add([vi], w / totals[vi], "REPLACE")
+    if w > dominant.get(vi, (0, None))[0]:
+        dominant[vi] = (w, bone)
+dominant = {vi: bone for vi, (w, bone) in dominant.items()}
+for poly in mesh.polygons:
+    poly.use_smooth = True
+
+# Eyeballs, white with a dark iris and pupil.
+MATS["EyeWhite"] = material("EyeWhite", (0.92, 0.9, 0.87), 0.25)
+ev, ef = read_obj("eyes.obj")
+# The high-poly eyes are modelled with another origin; line them up with the
+# low-poly ones, which sit in the sockets.
+low, _ = read_obj("eyes_low.obj")
+mid = lambda pts: [(min(p[k] for p in pts) + max(p[k] for p in pts)) / 2 for k in range(3)]
+shift = [a - b for a, b in zip(mid(low), mid(ev))]
+ev = [tuple(c + d for c, d in zip(p, shift)) for p in ev]
+emesh = bpy.data.meshes.new("Eyes")
+emesh.from_pydata([to_blender(p) for p in ev], [], ef)
+eyes = bpy.data.objects.new("Eyes", emesh)
+scene.collection.objects.link(eyes)
+emesh.materials.append(MATS["EyeWhite"])
+emesh.materials.append(MATS["Eyes"])
+eye_centres = []
+for side_sign in (1, -1):
+    centre_list = [Vector(v.co) for v in emesh.vertices if v.co.x * side_sign > 0]
+    centre = sum(centre_list, Vector()) / len(centre_list)
+    eye_centres.append(centre)
+    for poly in emesh.polygons:
+        if poly.center.x * side_sign > 0:
+            front = -(poly.center - centre).normalized().y
+            poly.material_index = 1 if front > 0.86 else 0
+            poly.use_smooth = True
+eyes.vertex_groups.new(name="head").add([v.index for v in emesh.vertices], 1.0, "REPLACE")
+
+for obj in (body, eyes):
+    obj.parent = rig
+    mod = obj.modifiers.new("rig", "ARMATURE")
+    mod.object = rig
+
+# ---------- arms down, feet under the hips ----------
+# MakeHuman stands in an A-pose with the feet apart; the clips expect arms
+# hanging by the sides. Pose the limbs, bake that into the mesh, and make it
+# the rest pose.
+for pb in rig.pose.bones:
+    pb.rotation_mode = "QUATERNION"
+
+
+def aim(bone_name, direction):
+    """Swing a posed bone about its head so it points along `direction`."""
+    bpy.context.view_layer.update()
+    pb = rig.pose.bones[bone_name]
+    turn = (pb.tail - pb.head).normalized().rotation_difference(Vector(direction).normalized())
+    pivot = pb.head.copy()
+    pb.matrix = Matrix.Translation(pivot) @ turn.to_matrix().to_4x4() @ Matrix.Translation(-pivot) @ pb.matrix
+
+
 for side, sx in (("L", 1), ("R", -1)):
-    V.update({
-        f"shoulder{side}": ((0.19 * sx, 0, 1.4), (0.062, 0.062)), f"elbow{side}": ((0.21 * sx, 0, 1.14), (0.046, 0.046)),
-        f"wrist{side}": ((0.22 * sx, 0, 0.91), (0.036, 0.03)), f"hand{side}": ((0.22 * sx, -0.008, 0.8), (0.04, 0.022)),
-        f"hip{side}": ((0.088 * sx, 0, 0.97), (0.09, 0.087)), f"knee{side}": ((0.095 * sx, 0, 0.5), (0.058, 0.06)),
-        f"ankle{side}": ((0.095 * sx, 0, 0.1), (0.042, 0.042)), f"toe{side}": ((0.095 * sx, -0.13, 0.035), (0.045, 0.03)),
-    })
-EDGES = [("pelvis", "crotch"), ("pelvis", "waist"), ("waist", "chest"), ("chest", "upper"), ("upper", "neck"), ("neck", "neck_top")]
+    aim(f"upper_arm.{side}", (0.13 * sx, 0.03, -1))
+    aim(f"forearm.{side}", (0.04 * sx, -0.12, -1))
+    aim(f"hand.{side}", (0.0, -0.05, -1))
+    aim(f"thigh.{side}", (-0.015 * sx, -0.02, -1))
+    aim(f"shin.{side}", (0.0, 0.04, -1))
+bpy.context.view_layer.update()
+for obj in (body, eyes):
+    bpy.context.view_layer.objects.active = obj
+    bpy.ops.object.modifier_apply(modifier="rig")
+bpy.context.view_layer.objects.active = rig
+bpy.ops.object.mode_set(mode="POSE")
+bpy.ops.pose.select_all(action="SELECT")
+bpy.ops.pose.armature_apply(selected=False)
+bpy.ops.object.mode_set(mode="EDIT")
+for bone in arm_data.edit_bones:
+    bone.roll = 0
+bpy.ops.object.mode_set(mode="OBJECT")
+for obj in (body, eyes):
+    mod = obj.modifiers.new("rig", "ARMATURE")
+    mod.object = rig
+
+# ---------- clothes ----------
+# Shirt, trousers and shoes are regions of the body, cut along clean lines,
+# smoothed so they read as cloth rather than skin, and pushed out a little.
+bone_z = {name: rig.data.bones[name].head_local.z for name, *_ in BONES}
+WAIST_Z = bone_z["spine"] + 0.025
+NECK_Z = bone_z["neck"]
+ANKLE_Z = bone_z["foot.L"] + 0.02
+ORDER = ["Skin", "Shirt", "Pants", "Shoes", "Hair"]
+for kind in ORDER:
+    mesh.materials.append(MATS[kind])
+group_names = [vg.name for vg in body.vertex_groups]
+TORSO = ("hips", "spine", "chest", "neck")
+
+bm = bmesh.new()
+bm.from_mesh(mesh)
+deform = bm.verts.layers.deform.active
+
+# A softer chest, so the shirt suits anyone.
+breast = {}
 for side in "LR":
-    EDGES += [("upper", f"shoulder{side}"), (f"shoulder{side}", f"elbow{side}"), (f"elbow{side}", f"wrist{side}"), (f"wrist{side}", f"hand{side}"),
-              ("pelvis", f"hip{side}"), (f"hip{side}", f"knee{side}"), (f"knee{side}", f"ankle{side}"), (f"ankle{side}", f"toe{side}")]
-bone_segments = {name: (Vector(h), Vector(t)) for name, h, t, _ in BONES}
+    for vi, w in MH_WEIGHTS[f"breast.{side}"]:
+        if vi in remap:
+            breast[remap[vi]] = breast.get(remap[vi], 0) + w
+bm.verts.ensure_lookup_table()
+for vi, w in breast.items():
+    bm.verts[vi].co.y += min(1.0, w) * 0.04
 
 
-def seg_distance(p, a, b):
-    ab = b - a
-    t = max(0.0, min(1.0, (p - a).dot(ab) / ab.length_squared))
-    return (a + ab * t - p).length, t
+def bone_of(v):
+    weights = v[deform]
+    if not weights:
+        return "head"
+    gi = max(weights.keys(), key=lambda k: weights[k])
+    return group_names[gi]
 
 
-def skin_piece(name, point_names, edges, family, clothing):
-    """One part of the body (torso, an arm, a leg) as a smooth skin mesh,
-    weighted only to the bones of that part, so an arm hanging by the hip
-    never drags the hip with it. Parts overlap where they meet."""
-    mesh = bpy.data.meshes.new(name)
-    mesh.from_pydata([V[n][0] for n in point_names], [(point_names.index(a), point_names.index(b)) for a, b in edges], [])
-    obj = bpy.data.objects.new(name, mesh)
-    scene.collection.objects.link(obj)
-    mod = obj.modifiers.new("skin", "SKIN")
-    mod.use_smooth_shade = True
-    for i, n in enumerate(point_names):
-        mesh.skin_vertices[0].data[i].radius = V[n][1]
-    mesh.skin_vertices[0].data[0].use_root = True
-    obj.modifiers.new("sub", "SUBSURF").levels = 2
-    depsgraph = bpy.context.evaluated_depsgraph_get()
-    smooth = bpy.data.meshes.new_from_object(obj.evaluated_get(depsgraph))
-    obj.modifiers.clear()
-    obj.data = smooth
-    groups = {bone: obj.vertex_groups.new(name=bone) for bone in family}
-    dominant = {}
-    for v in smooth.vertices:
-        scored = sorted((seg_distance(v.co, *bone_segments[bone])[0], bone) for bone in family)[:2]
-        weights = [(1 / max(d, 0.004) ** 5, bone) for d, bone in scored]
-        total = sum(w for w, _ in weights)
-        for w, bone in weights:
-            groups[bone].add([v.index], w / total, "REPLACE")
-        dominant[v.index] = scored[0][1]
-    for kind in ("Skin", "Shirt", "Pants", "Shoes"):
-        smooth.materials.append(MATS[kind])
-    order = {kind: i for i, kind in enumerate(("Skin", "Shirt", "Pants", "Shoes"))}
-    for poly in smooth.polygons:
-        bones = [dominant[i] for i in poly.vertices]
-        poly.material_index = order[clothing(poly.center, max(set(bones), key=bones.count))]
+def face_bone(f):
+    names = [bone_of(v) for v in f.verts]
+    return max(set(names), key=names.count)
+
+
+def cut(faces, co, no):
+    faces = list(faces)
+    edges = {e for f in faces for e in f.edges}
+    verts = {v for f in faces for v in f.verts}
+    bmesh.ops.bisect_plane(bm, geom=faces + list(edges) + list(verts), plane_co=co, plane_no=no)
+
+
+# Waist and ankles: level cuts through the body, not the arms.
+cut([f for f in bm.faces if face_bone(f) in TORSO], (0, 0, WAIST_Z), (0, 0, 1))
+cut([f for f in bm.faces if face_bone(f).startswith(("shin", "foot"))], (0, 0, ANKLE_Z), (0, 0, 1))
+# Neckline: a gentle scoop, lower at the front.
+NECK_CO = Vector((0, rig.data.bones["neck"].head_local.y, NECK_Z - 0.012))
+NECK_NO = Vector((0, -0.35, 1)).normalized()
+NECK_R = 0.095
+
+
+def in_collar(c):
+    return Vector((c.x, c.y - NECK_CO.y)).length < NECK_R
+
+
+cut([f for f in bm.faces if face_bone(f) in ("chest", "neck") and in_collar(f.calc_center_median())], NECK_CO, NECK_NO)
+# Sleeves: across each upper arm, a little above the elbow.
+for side in "LR":
+    bone = rig.data.bones[f"upper_arm.{side}"]
+    axis = (bone.tail_local - bone.head_local)
+    sleeve_co = bone.head_local + axis * 0.55
+    cut([f for f in bm.faces if face_bone(f) in (f"upper_arm.{side}", f"forearm.{side}") and abs(f.calc_center_median().x) > 0.13], sleeve_co, -axis.normalized())
+SLEEVES = {side: (rig.data.bones[f"upper_arm.{side}"].head_local + (rig.data.bones[f"upper_arm.{side}"].tail_local - rig.data.bones[f"upper_arm.{side}"].head_local) * 0.55,
+                  (rig.data.bones[f"upper_arm.{side}"].tail_local - rig.data.bones[f"upper_arm.{side}"].head_local).normalized()) for side in "LR"}
+
+
+def region(f):
+    c = f.calc_center_median()
+    bone = face_bone(f)
+    if bone.startswith(("hand", "forearm", "head")):
+        return "Skin"
+    if bone.startswith("upper_arm"):
+        co, axis = SLEEVES[bone[-1]]
+        return "Shirt" if (c - co).dot(axis) < 0 else "Skin"
+    if c.z < ANKLE_Z:
+        return "Shoes"
+    if c.z < WAIST_Z:
+        return "Pants"
+    if not in_collar(c) or (c - NECK_CO).dot(NECK_NO) < 0:
+        return "Shirt"
+    return "Skin"
+
+
+for f in bm.faces:
+    f.material_index = ORDER.index(region(f))
+
+for kind, push, rounds in (("Shirt", 0.007, 24), ("Pants", 0.011, 12)):
+    idx = ORDER.index(kind)
+    cloth = {v for f in bm.faces if f.material_index == idx for v in f.verts}
+    inner = [v for v in cloth if all(f.material_index == idx for f in v.link_faces)]
+    for _ in range(rounds):
+        bmesh.ops.smooth_vert(bm, verts=inner, factor=0.5, use_axis_x=True, use_axis_y=True, use_axis_z=True)
+    bm.normal_update()
+    for v in cloth:
+        v.co += v.normal * (push if v in inner else push * 0.7)
+# Shoes: the bare feet give way to a smooth hull around each foot.
+shoe_shapes = []
+for side, sx in (("L", 1), ("R", -1)):
+    pts = [v.co.copy() for f in bm.faces if f.material_index == ORDER.index("Shoes") and f.calc_center_median().x * sx > 0 for v in f.verts]
+    shoe_shapes.append((side, pts))
+bmesh.ops.delete(bm, geom=[f for f in bm.faces if f.material_index == ORDER.index("Shoes")], context="FACES")
+bm.to_mesh(mesh)
+bm.free()
+shoes = []
+for side, pts in shoe_shapes:
+    sbm = bmesh.new()
+    for p in pts:
+        sbm.verts.new(p)
+    hull = bmesh.ops.convex_hull(sbm, input=sbm.verts)
+    bmesh.ops.delete(sbm, geom=list({v for v in hull["geom_interior"] + hull["geom_unused"] if isinstance(v, bmesh.types.BMVert)}), context="VERTS")
+    bmesh.ops.remove_doubles(sbm, verts=sbm.verts, dist=0.004)
+    smesh = bpy.data.meshes.new(f"Shoe{side}")
+    sbm.to_mesh(smesh)
+    sbm.free()
+    sobj = bpy.data.objects.new(f"Shoe{side}", smesh)
+    scene.collection.objects.link(sobj)
+    smesh.materials.append(MATS["Shoes"])
+    rem = sobj.modifiers.new("remesh", "REMESH")
+    rem.mode = "SMOOTH"
+    rem.octree_depth = 6
+    rem.use_smooth_shade = True
+    disp = sobj.modifiers.new("grow", "DISPLACE")
+    disp.strength = 0.008
+    disp.mid_level = 0
+    smo = sobj.modifiers.new("smooth", "SMOOTH")
+    smo.iterations = 6
+    apply_mods = bpy.context.evaluated_depsgraph_get()
+    m2 = bpy.data.meshes.new_from_object(sobj.evaluated_get(apply_mods))
+    sobj.modifiers.clear()
+    sobj.data = m2
+    for v in m2.vertices:
+        v.co.z = max(v.co.z, 0.0)
+    for poly in m2.polygons:
         poly.use_smooth = True
+    sobj.vertex_groups.new(name=f"foot.{side}").add([v.index for v in m2.vertices], 1.0, "REPLACE")
+    sobj.parent = rig
+    shoes.append(sobj)
+for poly in mesh.polygons:
+    poly.use_smooth = True
+
+# ---------- hair ----------
+# Hair is a shell over the scalp, cut at a clean hairline, fuller on top and
+# thin at the edge.
+HEAD_C = (rig.data.bones["head"].head_local + rig.data.bones["head"].tail_local) / 2
+EYE_Z = (eye_centres[0].z + eye_centres[1].z) / 2
+EYE_Y = (eye_centres[0].y + eye_centres[1].y) / 2
+
+
+def hair_shell(name, back_z, front_z=0.05, volume=0.014):
+    bm = bmesh.new()
+    bm.from_mesh(mesh)
+    deform = bm.verts.layers.deform.active
+    head_gi = group_names.index("head")
+    neck_gi = group_names.index("neck")
+    bmesh.ops.delete(bm, geom=[f for f in bm.faces if not all(head_gi in v[deform] or neck_gi in v[deform] for v in f.verts)], context="FACES")
+    # Hairline: a plane from the forehead down to the back of the head.
+    front = Vector((0, EYE_Y, EYE_Z + front_z))
+    back = Vector((0, HEAD_C.y + 0.1, EYE_Z - back_z))
+    along = (back - front).normalized()
+    normal = along.cross(Vector((1, 0, 0)))
+    if normal.z < 0:
+        normal = -normal
+    cut_geom = list(bm.faces) + list(bm.edges) + list(bm.verts)
+    bmesh.ops.bisect_plane(bm, geom=cut_geom, plane_co=front, plane_no=normal)
+    drop = []
+    for f in bm.faces:
+        c = f.calc_center_median()
+        side = abs(c.x - HEAD_C.x)
+        ear = side > 0.06 and c.z < EYE_Z + 0.02 and c.y < HEAD_C.y + 0.04
+        if (c - front).dot(normal) < 0 or ear:
+            drop.append(f)
+    bmesh.ops.delete(bm, geom=drop, context="FACES")
+    # Keep the largest piece only.
+    bm.verts.ensure_lookup_table()
+    edge_verts = {v for e in bm.edges if e.is_boundary for v in e.verts}
+    bm.normal_update()
+    edge_list = [v.co.copy() for v in edge_verts]
+    for v in bm.verts:
+        d = min((v.co - e).length for e in edge_list) if edge_list else 1
+        taper = min(1.0, d / 0.04)
+        top = max(0.0, (v.co.z - EYE_Z) / 0.1)
+        v.co += v.normal * (0.0015 + volume * taper * (0.5 + 0.5 * top))
+    for f in bm.faces:
+        f.material_index = 0
+    hmesh = bpy.data.meshes.new(name)
+    bm.to_mesh(hmesh)
+    bm.free()
+    hmesh.materials.clear()
+    hmesh.materials.append(MATS["Hair"])
+    obj = bpy.data.objects.new(name, hmesh)
+    scene.collection.objects.link(obj)
+    obj.vertex_groups.clear()
+    obj.vertex_groups.new(name="head").add([v.index for v in hmesh.vertices], 1.0, "REPLACE")
+    smooth = obj.modifiers.new("smooth", "SMOOTH")
+    smooth.iterations = 4
+    sol = obj.modifiers.new("thick", "SOLIDIFY")
+    sol.thickness = 0.0025
+    sol.offset = -1
     return obj
 
 
-def torso_clothes(c, bone):
-    if c.z > 1.47:
-        return "Skin"
-    return "Pants" if c.z < 0.99 else "Shirt"
+# Eyebrows: two soft strips on the brow ridge.
+def brow(sign):
+    ec = eye_centres[0] if eye_centres[0].x * sign > 0 else eye_centres[1]
+    ridge = min((v.co for v in mesh.vertices if abs(v.co.x - ec.x) < 0.006 and abs(v.co.z - ec.z - 0.02) < 0.004), key=lambda co: co.y)
+    obj = ellipsoid(f"Brow{sign}", 0.02, ridge + Vector((0.002 * sign, 0.002, 0)), (1.15, 0.2, 0.22), segments=16, rings=8)
+    obj.rotation_euler = (0, 0, 0)
+    for v in obj.data.vertices:
+        # Arch: the outer end lower than the middle.
+        dx = (v.co.x - ridge.x) * sign
+        v.co.z -= 0.15 * max(0.0, dx) ** 1 * 0.6
+    return obj
 
 
-def arm_clothes(c, bone):
-    return "Skin" if bone.startswith("hand") or (bone.startswith("forearm") and c.z < 0.95) else "Shirt"
-
-
-def leg_clothes(c, bone):
-    return "Shoes" if bone.startswith("foot") or c.z < 0.075 else "Pants"
-
-
-pieces = [skin_piece("Torso", ["pelvis", "crotch", "waist", "chest", "upper", "neck", "neck_top", "shoulderL", "shoulderR"],
-                     [("pelvis", "crotch"), ("pelvis", "waist"), ("waist", "chest"), ("chest", "upper"), ("upper", "neck"), ("neck", "neck_top"), ("upper", "shoulderL"), ("upper", "shoulderR")],
-                     ["hips", "spine", "chest", "neck", "upper_arm.L", "upper_arm.R", "thigh.L", "thigh.R"], torso_clothes)]
-for side in "LR":
-    pieces.append(skin_piece(f"Arm{side}", [f"shoulder{side}", f"elbow{side}", f"wrist{side}", f"hand{side}"],
-                             [(f"shoulder{side}", f"elbow{side}"), (f"elbow{side}", f"wrist{side}"), (f"wrist{side}", f"hand{side}")],
-                             [f"upper_arm.{side}", f"forearm.{side}", f"hand.{side}", "chest"], arm_clothes))
-    pieces.append(skin_piece(f"Leg{side}", [f"hip{side}", f"knee{side}", f"ankle{side}", f"toe{side}"],
-                             [(f"hip{side}", f"knee{side}"), (f"knee{side}", f"ankle{side}"), (f"ankle{side}", f"toe{side}")],
-                             [f"thigh.{side}", f"shin.{side}", f"foot.{side}", "hips"], leg_clothes))
-bpy.ops.object.select_all(action="DESELECT")
-for obj in pieces:
-    obj.select_set(True)
-bpy.context.view_layer.objects.active = pieces[0]
-bpy.ops.object.join()
-body = pieces[0]
-body.name = "Body"
-
-
-def rigid(obj, bone):
-    obj.vertex_groups.new(name=bone).add([v.index for v in obj.data.vertices], 1.0, "REPLACE")
-
-
-def sphere(name, radius, location, scale=(1, 1, 1), mat="Skin", segments=32, rings=20):
-    mesh = bpy.data.meshes.new(name)
-    import bmesh
+def ellipsoid(name, radius, location, scale, segments=24, rings=16):
+    m = bpy.data.meshes.new(name)
     bm = bmesh.new()
     bmesh.ops.create_uvsphere(bm, u_segments=segments, v_segments=rings, radius=radius)
     for v in bm.verts:
-        v.co = Vector((v.co.x * scale[0], v.co.y * scale[1], v.co.z * scale[2])) + Vector(location)
-    bm.to_mesh(mesh)
+        v.co = Vector((v.co.x * scale[0], v.co.y * scale[1], v.co.z * scale[2])) + location
+    bm.to_mesh(m)
     bm.free()
-    for poly in mesh.polygons:
+    for poly in m.polygons:
         poly.use_smooth = True
-    mesh.materials.append(MATS[mat])
-    obj = bpy.data.objects.new(name, mesh)
+    m.materials.append(MATS["Hair"])
+    obj = bpy.data.objects.new(name, m)
     scene.collection.objects.link(obj)
+    obj.vertex_groups.new(name="head").add([v.index for v in m.vertices], 1.0, "REPLACE")
     return obj
 
 
-HEAD_C = Vector((0, -0.005, 1.69))
-parts = [body]
-head = sphere("Head", 0.112, HEAD_C, (0.9, 0.98, 1.08))
-jaw = sphere("Jaw", 0.08, HEAD_C + Vector((0, -0.03, -0.055)), (0.95, 0.9, 0.8))
-nose = sphere("Nose", 0.017, HEAD_C + Vector((0, -0.107, -0.012)), (1, 1.1, 1.2), segments=12, rings=8)
-eyes = [sphere(f"Eye{s}", 0.013, HEAD_C + Vector((0.037 * s, -0.098, 0.012)), mat="Eyes", segments=12, rings=8) for s in (1, -1)]
-brows = [sphere(f"Brow{s}", 0.02, HEAD_C + Vector((0.038 * s, -0.1, 0.04)), (1.2, 0.35, 0.3), mat="Hair", segments=12, rings=8) for s in (1, -1)]
-ears = [sphere(f"Ear{s}", 0.024, HEAD_C + Vector((0.1 * s, 0.005, 0)), (0.45, 0.8, 1.1), segments=12, rings=8) for s in (1, -1)]
-for obj in [head, jaw, nose, *eyes, *brows, *ears]:
-    rigid(obj, "head")
-    parts.append(obj)
-
-
-def hair_cap(name, back_drop=0.0):
-    import bmesh
-    mesh = bpy.data.meshes.new(name)
-    bm = bmesh.new()
-    bmesh.ops.create_uvsphere(bm, u_segments=36, v_segments=24, radius=0.121)
-    keep = []
-    for v in bm.verts:
-        p = Vector((v.co.x * 0.94, v.co.y * 1.02, v.co.z * 1.08))
-        # Hairline: high at the forehead, lower at the sides and the back.
-        front = max(0.0, -p.y / 0.121)
-        limit = 0.03 * front - 0.02 - back_drop * max(0.0, p.y / 0.121)
-        v.co = p + HEAD_C + Vector((0, 0.004, 0.006))
-        keep.append(v.co.z - HEAD_C.z > limit)
-    bmesh.ops.delete(bm, geom=[v for v, k in zip(bm.verts, keep) if not k], context="VERTS")
-    bm.to_mesh(mesh)
-    bm.free()
-    for poly in mesh.polygons:
+def apply_modifiers(obj):
+    depsgraph = bpy.context.evaluated_depsgraph_get()
+    m = bpy.data.meshes.new_from_object(obj.evaluated_get(depsgraph), preserve_all_data_layers=True, depsgraph=depsgraph)
+    obj.modifiers.clear()
+    obj.data = m
+    for poly in m.polygons:
         poly.use_smooth = True
-    mesh.materials.append(MATS["Hair"])
-    obj = bpy.data.objects.new(name, mesh)
-    scene.collection.objects.link(obj)
-    sol = obj.modifiers.new("thick", "SOLIDIFY")
-    sol.thickness = 0.012
-    sol.offset = 1
-    return obj
-
-
-hair_short = hair_cap("Hair_short", 0.06)
-hair_long = hair_cap("Hair_long", 0.09)
-long_back = sphere("Hair_long_back", 0.1, HEAD_C + Vector((0, 0.045, -0.1)), (1.08, 0.55, 1.5), mat="Hair")
-hair_bun = hair_cap("Hair_bun", 0.07)
-bun = sphere("Hair_bun_knot", 0.05, HEAD_C + Vector((0, 0.09, 0.07)), mat="Hair", segments=20, rings=14)
 
 
 def join(target, others):
+    bpy.ops.object.select_all(action="DESELECT")
     for obj in others:
         obj.select_set(True)
     target.select_set(True)
@@ -251,31 +517,28 @@ def join(target, others):
     bpy.ops.object.join()
 
 
-def apply_modifiers(obj):
-    depsgraph = bpy.context.evaluated_depsgraph_get()
-    mesh = bpy.data.meshes.new_from_object(obj.evaluated_get(depsgraph))
-    obj.modifiers.clear()
-    obj.data = mesh
-
-
+hair_short = hair_shell("Hair_short", 0.035)
+hair_long = hair_shell("Hair_long", 0.07, volume=0.016)
+hair_bun = hair_shell("Hair_bun", 0.05, volume=0.01)
 for obj in (hair_short, hair_long, hair_bun):
     apply_modifiers(obj)
-bpy.ops.object.select_all(action="DESELECT")
+long_back = ellipsoid("Hair_long_back", 0.1, HEAD_C + Vector((0, 0.05, -0.1)), (1.05, 0.5, 1.55))
+bun = ellipsoid("Hair_bun_knot", 0.048, HEAD_C + Vector((0, 0.1, 0.06)), (1, 1, 1))
 join(hair_long, [long_back])
-bpy.ops.object.select_all(action="DESELECT")
 join(hair_bun, [bun])
-for obj in (hair_short, hair_long, hair_bun):
-    rigid(obj, "head")
-    parts.append(obj)
 
-# The face pieces become one mesh; each hair style stays its own mesh.
-bpy.ops.object.select_all(action="DESELECT")
-join(head, [jaw, nose, *eyes, *brows, *ears])
-parts = [body, head, hair_short, hair_long, hair_bun]
-for obj in parts:
+brows = [brow(1), brow(-1)]
+join(eyes, brows)
+join(body, shoes)
+parts = [body, eyes, hair_short, hair_long, hair_bun]
+for obj in parts[2:]:
     obj.parent = rig
     mod = obj.modifiers.new("rig", "ARMATURE")
     mod.object = rig
+for pb in rig.pose.bones:
+    pb.rotation_quaternion = (1, 0, 0, 0)
+print("head centre", tuple(round(c, 3) for c in HEAD_C), "hand", tuple(round(c, 3) for c in rig.data.bones["hand.L"].head_local),
+      "hips", round(bone_z["hips"], 3), "thigh", round(bone_z["thigh.L"], 3))
 
 # ---------- poses ----------
 for pb in rig.pose.bones:
