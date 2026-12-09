@@ -43,6 +43,7 @@ export function pmBriefSlackMessage(input: {
   as_of: string; headline: string; counts: { overdue: number; due_soon: number; needs_action: number; ai_stuck: number; open_projects: number; open_posts: number };
   overdue: PmItem[]; due_soon: PmItem[]; needs_action: PmItem[]; ai_stuck: PmItem[];
   chase: Array<{ owner: string; message: string }>; suggestions: string[]; unchanged_since_last: boolean; url: string;
+  events?: PmEventSlackInput[];
 }) {
   const section = (title: string, items: PmItem[]) => items.length ? [`*${title}*`, ...items.slice(0, 8).map(pmLine), ...(items.length > 8 ? [`…仲有 ${items.length - 8} 項`] : [])] : [];
   return [
@@ -53,6 +54,7 @@ export function pmBriefSlackMessage(input: {
     ...section(":alarm_clock: 3 日內到期", input.due_soon),
     ...section(":raised_hand: 要人決定 / 跟進", input.needs_action),
     ...section(":robot_face: AI 卡住咗", input.ai_stuck),
+    ...(input.events?.length ? ["*活動*", ...pmEventsSlackLines(input.events)] : []),
     ...(input.chase.length ? ["*今日要追*", ...input.chase.slice(0, 8).map((row) => `• *${escapeSlack(row.owner)}*：${escapeSlack(row.message)}`)] : []),
     ...(input.suggestions.length ? ["*建議*", ...input.suggestions.slice(0, 5).map((text) => `• ${escapeSlack(text)}`)] : []),
     `<${input.url}|喺 portal 打開>`,
@@ -80,4 +82,31 @@ export function pmPlanSlackMessage(input: {
     ...(input.questions.length ? ["*要你答*", ...input.questions.slice(0, 5).map((text) => `• ${escapeSlack(text)}`)] : []),
     `<${input.url}|喺 portal 打開>`,
   ].join("\n");
+}
+
+type PmEventLine = { title: string; due_date: string | null; owner: string | null; blocker?: string | null; waiting_on?: string | null };
+export type PmEventSlackInput = {
+  title: string; days_to_start: number; stage: "before" | "live" | "after"; progress: { done: number; total: number; percent: number };
+  blocked: PmEventLine[]; waiting: PmEventLine[]; overdue: PmEventLine[]; due_soon: PmEventLine[];
+};
+
+// Event plans inside the PM's daily brief (this replaced the Event Planner's
+// own daily post). Deterministic: built from the event board, not the model.
+export function pmEventsSlackLines(events: PmEventSlackInput[]) {
+  return events.flatMap((event) => {
+    const countdown = event.stage === "live" ? "進行中" : event.days_to_start > 0 ? `仲有 ${event.days_to_start} 日` : event.days_to_start === 0 ? "今日開始" : "已經完咗";
+    const section = (title: string, items: PmEventLine[]) => items.length
+      ? [`  _${title}_`, ...items.slice(0, 6).map((item) => `  ${briefLine(item)}${item.blocker ? ` · 卡住：${escapeSlack(item.blocker)}` : ""}${item.waiting_on ? ` · 等緊：${escapeSlack(item.waiting_on)}` : ""}`),
+        ...(items.length > 6 ? [`  …仲有 ${items.length - 6} 項`] : [])]
+      : [];
+    return [
+      `:spiral_calendar_pad: *${escapeSlack(event.title)}* · ${countdown} · 完成 ${event.progress.done}/${event.progress.total}（${event.progress.percent}%）`,
+      ...section("卡住", event.blocked), ...section("過咗期", event.overdue), ...section("3 日內到期", event.due_soon), ...section("等緊人", event.waiting),
+    ];
+  });
+}
+
+// Posted to an event's own channel (e.g. MVP) with the same morning brief.
+export function pmEventChannelSlackMessage(input: { as_of: string; event: PmEventSlackInput; url: string }) {
+  return [`:clipboard: *活動每日更新 · ${input.as_of}*`, ...pmEventsSlackLines([input.event]), `<${input.url}|打開活動 board>`].join("\n");
 }

@@ -64,10 +64,10 @@ test("open post rule", () => {
 test("pm board tool authorization", () => {
   const request = { task_id: id(1), filters: {} };
   const ok = { run: { task_id: id(1) }, task: { id: id(1), client_id: null }, config: { allowed_tools: ["pm_board"], permitted_client_ids: [] } };
-  assert.deepEqual(authorizePmBoardRequest({ request, ...ok }), { ok: true, clientIds: null });
+  assert.deepEqual(authorizePmBoardRequest({ request, ...ok }), { ok: true, clientIds: null, eventsAllowed: false });
   assert.deepEqual(authorizePmBoardRequest({ request, ...ok, config: { allowed_tools: ["projects"], permitted_client_ids: [] } }), { ok: false, reason: "tool_not_allowed" });
   assert.deepEqual(authorizePmBoardRequest({ request, ...ok, run: { task_id: id(2) } }), { ok: false, reason: "task_or_run_not_found" });
-  assert.deepEqual(authorizePmBoardRequest({ request, ...ok, config: { allowed_tools: ["pm_board"], permitted_client_ids: [id(7)] } }), { ok: true, clientIds: [id(7)] });
+  assert.deepEqual(authorizePmBoardRequest({ request, ...ok, config: { allowed_tools: ["pm_board"], permitted_client_ids: [id(7)] } }), { ok: true, clientIds: [id(7)], eventsAllowed: false });
   assert.deepEqual(authorizePmBoardRequest({ request: { task_id: id(1), filters: { client_id: id(8) } }, ...ok, task: { id: id(1), client_id: id(7) } }), { ok: false, reason: "client_scope_conflict" });
   assert.equal(pmBoardToolRequestSchema.safeParse({ schema_version: 1, task_id: id(1), run_id: id(2), filters: { other: 1 } }).success, false);
   assert.deepEqual(pmBoardToolRequestSchema.parse({ schema_version: 1, task_id: id(1), run_id: id(2) }).filters, { include_ai_tasks: true });
