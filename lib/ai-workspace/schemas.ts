@@ -122,6 +122,11 @@ export const pmPlanSchema = z.object({
     if (!ids.has(dependency) || dependency === step.step_id) context.addIssue({ code: "custom", path: ["steps", index, "depends_on"], message: "Unknown step dependency." });
   }));
 });
+// A meeting the Project Manager read from a Slack message and saved.
+export const pmMeetingOutputSchema = z.object({
+  schema_version: version, kind: z.literal("pm_meeting"), meeting_id: uuidSchema, title: z.string().min(1).max(200),
+  starts_at: z.iso.datetime({ offset: true }), attendees: z.array(z.string().min(1).max(80)).max(20), requires_human_review: z.literal(true),
+}).strict();
 // Project Manager daily brief. Lists and counts come from the pm_board tool;
 // the model only writes the headline, summary, chase notes and suggestions.
 const pmBriefItemSchema = z.object({
@@ -228,7 +233,7 @@ export const opsFinanceBriefSchema = z.object({
 }).strict();
 export const structuredOutputSchema = z.discriminatedUnion("kind", [
   extractedProjectTaskSchema, contentSuggestionSchema, researchResultSchema, creativeBriefSchema,
-  analyticsInsightSchema, operationsResultSchema, contentResultSchema, videoEditBriefSchema, eventBriefSchema, pmPlanSchema, pmBriefSchema, videoDraftSchema, designDraftSchema, adsReportSchema, strategyResultSchema, opsFinanceBriefSchema, slackAgentResponseSchema, approvalRequestSchema,
+  analyticsInsightSchema, operationsResultSchema, contentResultSchema, videoEditBriefSchema, eventBriefSchema, pmPlanSchema, pmBriefSchema, pmMeetingOutputSchema, videoDraftSchema, designDraftSchema, adsReportSchema, strategyResultSchema, opsFinanceBriefSchema, slackAgentResponseSchema, approvalRequestSchema,
 ]);
 
 export const createAiTaskSchema = z.object({
@@ -324,6 +329,33 @@ export const pmBoardToolRequestSchema = z.object({
   }).strict().default({ include_ai_tasks: true }),
 }).strict();
 
+// Project Manager meetings. Written by the Slack router (via the PM), the
+// portal, or a calendar sync; read by the 15-minute PM tick for reminders.
+export const pmMeetingInputSchema = z.object({
+  source: z.enum(["portal", "slack", "google"]),
+  external_id: z.string().trim().min(1).max(300).nullable().optional(),
+  title: z.string().trim().min(1).max(200),
+  starts_at: z.iso.datetime({ offset: true }),
+  ends_at: z.iso.datetime({ offset: true }).nullable().optional(),
+  client_id: uuidSchema.nullable().optional(),
+  // Resolved to client_id by name when no client_id is given (Slack input names the client in words).
+  client_name: z.string().trim().max(120).nullable().optional(),
+  project_id: uuidSchema.nullable().optional(),
+  attendees: z.array(z.string().trim().min(1).max(80)).max(20).default([]),
+  agenda: z.string().trim().max(4000).nullable().optional(),
+  location: z.string().trim().max(500).nullable().optional(),
+  status: z.enum(["scheduled", "cancelled", "done"]).default("scheduled"),
+}).strict();
+export const pmMeetingsToolRequestSchema = z.object({
+  schema_version: version,
+  meetings: z.array(pmMeetingInputSchema).min(1).max(100),
+}).strict();
+// The 15-minute PM tick: no model, no task. dry_run returns what would be sent without claiming it.
+export const pmTickRequestSchema = z.object({
+  schema_version: version,
+  dry_run: z.boolean().default(false),
+}).strict();
+
 const eventItemStatusSchema = z.enum(["todo", "in_progress", "waiting", "blocked", "done", "skipped"]);
 const eventItemKindSchema = z.enum(["task", "decision", "reminder", "milestone"]);
 // Blank text clears the field; a missing key leaves it unchanged.
@@ -367,3 +399,5 @@ export type EventBrief = z.infer<typeof eventBriefSchema>;
 export type PmPlan = z.infer<typeof pmPlanSchema>;
 export type PmBrief = z.infer<typeof pmBriefSchema>;
 export type PmBoardToolRequest = z.infer<typeof pmBoardToolRequestSchema>;
+export type PmMeetingInput = z.infer<typeof pmMeetingInputSchema>;
+export type PmMeetingOutput = z.infer<typeof pmMeetingOutputSchema>;

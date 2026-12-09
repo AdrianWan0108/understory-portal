@@ -5,6 +5,7 @@ import { verifyAiPayload } from "@/lib/ai-workspace/signatures";
 import { HIGH_RISK_ACTIONS, requiresHumanApproval } from "@/lib/ai-workspace/policy";
 import { eventBriefSlackMessage, pmBriefSlackMessage, pmEventChannelSlackMessage, pmPlanSlackMessage } from "@/lib/ai-workspace/slack-message";
 import { loadPmEvents } from "@/lib/ai-workspace/pm-events";
+import { advanceAfterCompletion } from "@/lib/ai-workspace/pm-server";
 import { sendSlackMessage, type SlackWebhookTarget } from "@/lib/slack";
 
 export const runtime = "nodejs";
@@ -50,6 +51,11 @@ export async function POST(request: NextRequest) {
   }
   if (data?.accepted && event.status === "completed" && (event.output?.kind === "pm_brief" || event.output?.kind === "pm_plan")) {
     await postPmOutput(event.output, event.task_id, request.nextUrl.origin);
+  }
+  // A finished Project Manager step hands its result to the steps that waited on it.
+  if (data?.accepted && event.status === "completed") {
+    const origin = (process.env.FRONTEND_URL ?? request.nextUrl.origin).replace(/\/$/, "");
+    await advanceAfterCompletion(event.task_id, origin).catch(() => undefined);
   }
   return Response.json(data);
 }
