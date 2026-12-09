@@ -35,7 +35,7 @@ const links: Array<{ label: string; section: Section; href: string }> = [
   { label: "Activity", section: "activity", href: `${base}/activity` }, { label: "Settings", section: "settings", href: `${base}/settings` },
 ];
 const actionAgents = [
-  ["Ask Project Manager", "pm"], ["Ask Operations", "operations"], ["Plan Content", "content"], ["Start Research", "strategist"],
+  ["Ask Project Manager", "pm"], ["Ask Ops & Finance", "ops_finance"], ["Plan Content", "content"], ["Start Research", "strategist"],
   ["Create Design Draft", "designer"], ["Ads Report", "media_buyer"], ["Check Events", "events"], ["Edit a Video", "video_editor"],
 ] as const;
 const label = (value: string) => value.replaceAll("_", " ").replace(/\b\w/g, (letter) => letter.toUpperCase());

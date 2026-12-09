@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-export const agentKeySchema = z.enum(["operations", "content", "research", "creative", "growth", "events", "pm", "video_editor", "designer", "media_buyer", "strategist"]);
+export const agentKeySchema = z.enum(["operations", "content", "research", "creative", "growth", "events", "pm", "video_editor", "designer", "media_buyer", "strategist", "ops_finance"]);
 export const providerSchema = z.enum(["anthropic", "openai", "perplexity", "worker"]);
 export const taskStatusSchema = z.enum(["queued", "running", "waiting_for_input", "waiting_for_approval", "completed", "failed", "cancelled"]);
 export const runStatusSchema = z.enum(["queued", "running", "completed", "failed", "partial", "refused", "timed_out"]);
@@ -209,9 +209,26 @@ export const strategyResultSchema = z.object({
   open_questions: z.array(z.string().min(1).max(500)).max(20),
   requires_human_review: z.literal(true),
 }).strict();
+// Ops & Finance: weekly admin and finance brief (replaces Operations). Read-only: staff hours, staff invoices
+// waiting to be paid, bills and invoices found in the finance inbox, and reminders. It never pays, invoices,
+// emails or changes a record; anything like that goes to a person.
+const financeMoneySchema = z.number().min(0).max(100_000_000);
+export const opsFinanceBriefSchema = z.object({
+  schema_version: version, kind: z.literal("ops_finance_brief"),
+  period: z.object({ start: z.iso.date(), end: z.iso.date() }).strict(),
+  headline: z.string().min(1).max(300), summary: z.string().min(1).max(3000),
+  staff_hours: z.array(z.object({ name: z.string().min(1).max(120), hours: z.number().min(0).max(1000), entries: z.number().int().min(0) }).strict()).max(50),
+  to_pay: z.array(z.object({
+    source: z.enum(["staff_invoice", "email"]), reference: z.string().max(200), payee: z.string().min(1).max(200),
+    amount: financeMoneySchema.nullable(), currency: z.string().length(3).nullable(), due_date: z.iso.date().nullable(), note: z.string().max(500),
+  }).strict()).max(50),
+  reminders: z.array(z.string().min(1).max(500)).max(20),
+  open_questions: z.array(z.string().min(1).max(500)).max(20),
+  requires_human_review: z.literal(true),
+}).strict();
 export const structuredOutputSchema = z.discriminatedUnion("kind", [
   extractedProjectTaskSchema, contentSuggestionSchema, researchResultSchema, creativeBriefSchema,
-  analyticsInsightSchema, operationsResultSchema, contentResultSchema, videoEditBriefSchema, eventBriefSchema, pmPlanSchema, pmBriefSchema, videoDraftSchema, designDraftSchema, adsReportSchema, strategyResultSchema, slackAgentResponseSchema, approvalRequestSchema,
+  analyticsInsightSchema, operationsResultSchema, contentResultSchema, videoEditBriefSchema, eventBriefSchema, pmPlanSchema, pmBriefSchema, videoDraftSchema, designDraftSchema, adsReportSchema, strategyResultSchema, opsFinanceBriefSchema, slackAgentResponseSchema, approvalRequestSchema,
 ]);
 
 export const createAiTaskSchema = z.object({

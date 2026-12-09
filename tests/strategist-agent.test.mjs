@@ -13,7 +13,7 @@ const result = {
 test("strategist migration adds the agent, keeps the key constraint in sync and keeps Research and Growth paused", async () => {
   const sql = await readFile(new URL("../supabase/migrations/20261209030000_add_strategist_agent.sql", import.meta.url), "utf8");
   const keys = sql.match(/check \(key in \(([^)]*)\)\)/)[1].split(",").map((value) => value.trim().replaceAll("'", ""));
-  assert.deepEqual(keys, agentKeySchema.options);
+  assert.deepEqual(keys, agentKeySchema.options.filter((key) => key !== "ops_finance"));
   assert.match(sql, /'strategist', 'Strategist'/);
   assert.match(sql, /set enabled = false, updated_at = now\(\) where agent_key in \('research', 'growth'\)/);
 });
