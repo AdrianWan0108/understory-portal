@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { createRequire } from "node:module";
 
-const { deriveAgents, ago } = createRequire(import.meta.url)("../renderer/state.js");
+const { deriveAgents, ago, applyPmDuty, pmDutyLines } = createRequire(import.meta.url)("../renderer/state.js");
 const agent = (key, enabled = true) => ({ key, name: key, responsibility: "", visual_key: key, enabled });
 const task = (id, assigned_agent, status, extra = {}) => ({ id, assigned_agent, title: id, status, priority: "normal", current_stage: null, requested_at: "2026-10-30T00:00:00Z", completed_at: null, portal_deep_link: `/t/${id}`, ...extra });
 
@@ -91,4 +91,18 @@ test("a stage about reading material sends the agent to the library", () => {
   });
   assert.equal(reading.fetching, true);
   assert.equal(drawing.fetching, false);
+});
+
+test("a free PM is on duty while its tick runs, with what it did today", () => {
+  const duty = { on_duty: true, last_tick_at: "2026-12-09T23:11:12Z", time_zone: "America/Toronto", lists_today: 2,
+    next_meeting: { title: "Boardwalk kickoff", starts_at: "2026-12-11T20:00:00Z" } };
+  const desks = applyPmDuty(deriveAgents({ agents: [agent("pm"), agent("designer")], tasks: [] }), { pm_duty: duty });
+  assert.equal(desks[0].state, "working");
+  assert.equal(desks[0].pmDuty, duty);
+  assert.equal(desks[1].state, "idle");
+  assert.deepEqual(pmDutyLines(duty), ["6:11 PM 巡查咗", "今日發咗 2 張清單", "下個會：Boardwalk kickoff 12/11 3:00 PM"]);
+  const busy = applyPmDuty(deriveAgents({ agents: [agent("pm")], tasks: [task("p1", "pm", "running")] }), { pm_duty: duty });
+  assert.equal(busy[0].pmDuty, undefined, "a real task wins");
+  const stopped = applyPmDuty(deriveAgents({ agents: [agent("pm")], tasks: [] }), { pm_duty: { ...duty, on_duty: false } });
+  assert.equal(stopped[0].state, "idle");
 });

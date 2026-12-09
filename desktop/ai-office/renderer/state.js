@@ -162,7 +162,32 @@
     }));
   }
 
-  const api = { STATES, ZONES, ROLES, CLIENT_ROLES, HQ_ONLY_ROLES, zoneFor, roleFor, deriveAgents, deriveOffice, zoneCounts, deriveEventBoards, ago, label };
+  // The Project Manager works without tasks: a 15-minute tick sends the
+  // morning lists and meeting prep. While that tick is running a free PM is
+  // shown on duty at its station, with what it did today.
+  function clock(value, timeZone) {
+    try { return new Intl.DateTimeFormat("en-US", { timeZone, hour: "numeric", minute: "2-digit" }).format(new Date(value)); }
+    catch { return ""; }
+  }
+  function pmDutyLines(duty) {
+    if (!duty) return [];
+    const zone = duty.time_zone || "America/Toronto";
+    const lines = [];
+    if (duty.last_tick_at) lines.push(`${clock(duty.last_tick_at, zone)} 巡查咗`);
+    lines.push(`今日發咗 ${duty.lists_today ?? 0} 張清單`);
+    if (duty.next_meeting) lines.push(`下個會：${duty.next_meeting.title} ${shortDate(new Date(duty.next_meeting.starts_at).toLocaleDateString("en-CA", { timeZone: zone }))} ${clock(duty.next_meeting.starts_at, zone)}`);
+    return lines;
+  }
+  function applyPmDuty(office, snapshot) {
+    const duty = snapshot?.pm_duty;
+    if (!duty?.on_duty) return office;
+    for (const info of office) {
+      if (info.key === "pm" && !info.extra && !info.planned && info.state === "idle") { info.state = "working"; info.pmDuty = duty; }
+    }
+    return office;
+  }
+
+  const api = { STATES, pmDutyLines, applyPmDuty, ZONES, ROLES, CLIENT_ROLES, HQ_ONLY_ROLES, zoneFor, roleFor, deriveAgents, deriveOffice, zoneCounts, deriveEventBoards, ago, label };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.OfficeState = api;
 })(typeof window !== "undefined" ? window : globalThis);

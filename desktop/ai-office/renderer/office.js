@@ -15,7 +15,7 @@ import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { clone as cloneSkinned } from "three/addons/utils/SkeletonUtils.js";
 
-const { STATES, ZONES, ROLES, CLIENT_ROLES, deriveOffice, zoneCounts, deriveEventBoards, ago, label } = window.OfficeState;
+const { STATES, ZONES, ROLES, CLIENT_ROLES, deriveOffice, zoneCounts, deriveEventBoards, pmDutyLines, applyPmDuty, ago, label } = window.OfficeState;
 const POLL_MS = 10000;
 const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 const host = document.getElementById("stage");
@@ -1091,6 +1091,7 @@ const shorten = (text, size = 22) => (text.length > size ? `${text.slice(0, size
 function bubbleText(info) {
   const role = ROLES[info.role] ?? ROLES.ops;
   if (info.watchingAds) return adsProblem() ? "🚨 廣告有問題" : "📈 睇住廣告";
+  if (info.pmDuty) return "📋 值班中";
   if (info.state === "working") return `${role.icon} ${role.doing}`;
   if (info.state === "queued") return `${BUBBLE.queued} ${info.queued}`;
   if (info.visiting) {
@@ -1111,6 +1112,7 @@ function renderTag(person) {
   person.tag.replaceChildren(bubble);
   // What the agent is working on, right under the bubble.
   if (info.current && ["working", "waiting", "failed", "queued"].includes(info.state)) person.tag.append(Object.assign(document.createElement("span"), { className: "doing", textContent: shorten(info.current.title) }));
+  else if (info.pmDuty) person.tag.append(Object.assign(document.createElement("span"), { className: "doing", textContent: shorten(pmDutyLines(info.pmDuty).slice(0, 2).join(" · "), 30) }));
   person.tag.append(name);
   person.tag.classList.toggle("planned", Boolean(info.planned));
   if (isMediaBuyer(info) && snapshot?.ads_board?.length) person.tag.prepend(adsBoardNode());
@@ -1575,6 +1577,7 @@ const zoneName = Object.fromEntries(ZONES.map((zone) => [zone.key, zone.name]));
 function describe(info) {
   if (info.planned) return "呢個崗位未有 AI 員工。";
   if (info.state === "paused") return "暫停中，唔會接新 task";
+  if (info.pmDuty) return pmDutyLines(info.pmDuty).join(" · ");
   if (!info.current) return "冇手頭嘢做";
   return `${info.current.title}${info.current.current_stage ? ` — ${label(info.current.current_stage)}` : ""}`;
 }
@@ -1692,6 +1695,8 @@ async function refresh() {
   office = deriveOffice(snapshot);
   // With the ads watch running the Media Buyer is on duty around the clock.
   if (snapshot.ads_board?.length) for (const info of office) if (isMediaBuyer(info) && info.state === "idle") { info.state = "working"; info.watchingAds = true; }
+  // With the 15-minute tick running the Project Manager is on duty at its station.
+  applyPmDuty(office, snapshot);
   boards = deriveEventBoards(snapshot);
   syncPeople();
   renderHud();

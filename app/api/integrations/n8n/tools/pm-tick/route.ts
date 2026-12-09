@@ -134,6 +134,13 @@ export async function POST(request: NextRequest) {
 
   // Anyone without a Slack user id gets their copy in the admin channel instead.
   if (!dryRun) for (const text of adminCopies) await sendSlackMessage("admin", text).catch(() => undefined);
+  // The AI Office shows the PM on duty while this tick keeps running.
+  if (!dryRun) {
+    await admin.from("ai_agent_configs").update({ schedule_config: { ...(config.schedule_config ?? {}), last_tick: {
+      at: new Date(now).toISOString(), daily_lists: messages.filter((m) => m.kind === "daily_list").length,
+      meeting_preps: messages.filter((m) => m.kind === "meeting_prep").length, handed_off: handedOff.reduce((sum, entry) => sum + entry.steps.length, 0),
+    } } }).eq("agent_key", "pm");
+  }
   return Response.json({ schema_version: 1, tool: "pm_tick", time_zone: timeZone, today, clock, dry_run: dryRun,
     handed_off: handedOff, messages, admin_copies: adminCopies.length });
 }
