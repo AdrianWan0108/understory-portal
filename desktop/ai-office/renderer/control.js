@@ -137,7 +137,7 @@
       body.append(comment, actions);
     } else if (full.status === "waiting_for_input" && full.approval_status === "changes_requested") {
       // Sent back with changes: show the reviewer's comment; the agent revises from it.
-      const last = (detail.approvals ?? []).filter((approval) => approval.decision_comment).sort((a, b) => String(b.decision_at).localeCompare(String(a.decision_at)))[0];
+      const last = (detail.approvals ?? []).filter((approval) => approval.decision_comment && approval.decided_by && approval.decision_at).sort((a, b) => String(b.decision_at).localeCompare(String(a.decision_at)))[0];
       section("你嘅 comment");
       if (last) body.append(el("p", "console-summary", last.decision_comment));
       note(full.input_payload?.session ? "剪片對話下一次行嘅時候會讀呢個 comment，照住剪下一 round（佢一開工，呢度就會變「剪緊片」），剪好再拎嚟俾你批。" : "佢會照呢個 comment 改，改好會再拎嚟俾你批。", "muted");
