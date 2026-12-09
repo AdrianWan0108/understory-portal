@@ -11,6 +11,7 @@ import { EffectComposer } from "three/addons/postprocessing/EffectComposer.js";
 import { RenderPass } from "three/addons/postprocessing/RenderPass.js";
 import { GTAOPass } from "three/addons/postprocessing/GTAOPass.js";
 import { OutputPass } from "three/addons/postprocessing/OutputPass.js";
+import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 
 const { STATES, ZONES, ROLES, CLIENT_ROLES, deriveOffice, zoneCounts, deriveEventBoards, ago, label } = window.OfficeState;
 const POLL_MS = 10000;
@@ -27,9 +28,12 @@ catch {
   renderer = { domElement: document.createElement("canvas"), setSize() {}, setPixelRatio() {}, render() {}, shadowMap: {} };
   host.append(Object.assign(document.createElement("p"), { className: "no-3d", textContent: "呢部機開唔到 3D 畫面，撳「動態 log」照樣睇到狀態。" }));
 }
-renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFShadowMap;
+// The room never moves, so its shadows are redrawn only every few frames for the people walking about.
+renderer.shadowMap.autoUpdate = false;
+renderer.shadowMap.needsUpdate = true;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 1.05;
 host.prepend(renderer.domElement);
@@ -54,9 +58,9 @@ if (renderer.isWebGLRenderer) {
 const frameTimes = [];
 function watchFrameRate(dt) {
   if (!gtao?.enabled || new URLSearchParams(location.search).has("hq")) return;
-  frameTimes.push(dt); if (frameTimes.length < 90) return;
+  frameTimes.push(dt); if (frameTimes.length < 40) return;
   const average = frameTimes.reduce((sum, value) => sum + value, 0) / frameTimes.length; frameTimes.length = 0;
-  if (average > 0.045) gtao.enabled = false;
+  if (average > 0.026) gtao.enabled = false;
 }
 
 scene.add(new THREE.HemisphereLight("#ffffff", "#b9a58c", 0.7));
@@ -600,6 +604,41 @@ mvpPilatesCorner();
 const EXIT = new THREE.Vector3(roomCX, 0, ROOM.maxZ + 1.5);
 officeDetails();
 cityOutside();
+bakeStatic();
+
+// The room is built from a few thousand small meshes. Drawing each on its own
+// is what made the office lag, so once it is built every mesh that never moves
+// is merged with the others sharing its material: a few hundred draws instead.
+// Materials are kept, so a screen that lights up still does.
+function bakeStatic() {
+  scene.updateMatrixWorld(true);
+  const groups = new Map(), merged = [];
+  scene.traverse((node) => {
+    if (!node.isMesh || node.userData.dynamic || Array.isArray(node.material)) return;
+    const key = `${node.material.uuid}:${node.castShadow}:${node.receiveShadow}:${node.renderOrder}`;
+    if (!groups.has(key)) groups.set(key, []);
+    groups.get(key).push(node);
+  });
+  for (const meshes of groups.values()) {
+    if (meshes.length < 2) continue;
+    const parts = meshes.map((mesh) => {
+      let geometry = mesh.geometry.index ? mesh.geometry.toNonIndexed() : mesh.geometry.clone();
+      geometry.applyMatrix4(mesh.matrixWorld);
+      for (const name of Object.keys(geometry.attributes)) if (!["position", "normal", "uv"].includes(name)) geometry.deleteAttribute(name);
+      if (!geometry.attributes.normal) geometry.computeVertexNormals();
+      if (!geometry.attributes.uv) geometry.setAttribute("uv", new THREE.BufferAttribute(new Float32Array(geometry.attributes.position.count * 2), 2));
+      geometry.morphAttributes = {};
+      return geometry;
+    });
+    const geometry = mergeGeometries(parts, false);
+    if (!geometry) continue;
+    const mesh = new THREE.Mesh(geometry, meshes[0].material);
+    Object.assign(mesh, { castShadow: meshes[0].castShadow, receiveShadow: meshes[0].receiveShadow, renderOrder: meshes[0].renderOrder });
+    merged.push(mesh);
+    for (const old of meshes) old.removeFromParent();
+  }
+  for (const mesh of merged) scene.add(mesh);
+}
 
 
 // ---------- details ----------
@@ -876,6 +915,7 @@ function syncHumans(visits) {
     const nodes = [];
     if (waiting) nodes.push(Object.assign(document.createElement("span"), { className: "bubble waiting", textContent: `✋ ${waiting} 樣等你` }));
     nodes.push(Object.assign(document.createElement("span"), { className: "name", textContent: human.name }));
+    person.tagSize = null;
     person.tag.replaceChildren(...nodes);
   }
 }
@@ -947,6 +987,7 @@ function renderTag(person) {
   const bubble = document.createElement("span"); bubble.className = `bubble ${info.state}`;
   bubble.textContent = isFetching(person) ? "📚 攞緊資料" : bubbleText(info);
   const name = document.createElement("span"); name.className = "name"; name.textContent = info.name.replace(/ Agent$/, "");
+  person.tagSize = null;
   person.tag.replaceChildren(bubble);
   // What the agent is working on, right under the bubble.
   if (info.current && ["working", "waiting", "failed", "queued"].includes(info.state)) person.tag.append(Object.assign(document.createElement("span"), { className: "doing", textContent: shorten(info.current.title) }));
@@ -1051,6 +1092,7 @@ function pose(person, t) {
       armL.rotation.x = -1.1 + Math.sin(t * 14) * 0.08 * move; armR.rotation.x = -1.1 + Math.sin(t * 14 + 1.4) * 0.08 * move; head.rotation.set(0.12, 0, 0);
   }
 }
+let frameCount = 0;
 function animate() {
   timer.update();
   const dt = Math.min(timer.getDelta(), 0.05), t = timer.getElapsed();
@@ -1081,6 +1123,7 @@ function animate() {
   }
   for (const person of humans.values()) { person.body.rotation.y = 0; pose(person, t); if (person.info.state === "waiting-human") { person.head.rotation.set(-0.05, Math.sin(t * 0.7) * 0.25, 0); } }
   stepCamera(dt);
+  if (++frameCount % 3 === 0) renderer.shadowMap.needsUpdate = true;
   if (composer) { composer.render(dt); watchFrameRate(dt); } else renderer.render(scene, camera);
   placeOverlays();
   requestAnimationFrame(animate);
@@ -1112,7 +1155,9 @@ function placeOverlays() {
     const { person } = entry;
     person.tag.hidden = entry.x < -80 || entry.x > width + 80 || entry.y < -20 || entry.y > height + 160;
     if (person.tag.hidden) continue;
-    const w = person.tag.offsetWidth, h = person.tag.offsetHeight;
+    // Measuring a tag forces a page layout, so its size is kept until its text changes.
+    person.tagSize ??= [person.tag.offsetWidth, person.tag.offsetHeight];
+    const [w, h] = person.tagSize;
     let y = entry.y;
     for (let tries = 0; tries < 6; tries++) {
       const hit = placed.find((box) => Math.abs(box.x - entry.x) < (box.w + w) / 2 + 2 && y > box.y - box.h - 1 && y - h < box.y + 1);

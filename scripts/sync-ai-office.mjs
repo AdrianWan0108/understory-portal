@@ -33,6 +33,6 @@ for (const file of ["three.module.js", "three.core.js"]) {
 }
 // Post-processing add-ons (ambient occlusion), served as three/addons/.
 const addons = join(root, "node_modules", "three", "examples", "jsm");
-for (const dir of ["postprocessing", "shaders", "math"]) if (existsSync(join(addons, dir))) cpSync(join(addons, dir), join(out, "vendor", "three", "addons", dir), { recursive: true });
+for (const dir of ["postprocessing", "shaders", "math", "utils"]) if (existsSync(join(addons, dir))) cpSync(join(addons, dir), join(out, "vendor", "three", "addons", dir), { recursive: true });
 if (!existsSync(join(out, "vendor", "three", "three.module.js"))) throw new Error("three is not installed: run npm install.");
 console.log("AI Office copied to public/ai-office");
