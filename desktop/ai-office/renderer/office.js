@@ -565,6 +565,26 @@ const LOUNGE = [];
   plant(x0 + 17.4, -0.2); plant(x0 + 13.4, 4.6, 0.8); plant(x0 + 17.4, 4.6, 0.8);
   meetingRoom(ZONE_BOUNDS.hq[1] - 3.6, ZONE_BOUNDS.hq[1] - 0.05);
 }
+// The real people: Karen and Adrian in HQ, Gary at MVP and Sarah at Boardwalk.
+// Each sits at a desk facing the room. An agent that needs one of them (an
+// approval, or a comment it is waiting for) walks over and stands in front of
+// their desk with its hand up until it is answered.
+const HUMANS = [
+  { key: "karen", name: "Karen", zone: "hq", x: 1.2, look: { shirt: "#c9a6d8", pants: "#2a2d36", hair: "#1c1414", skin: "#f1c9a5", prop: "longHair" } },
+  { key: "adrian", name: "Adrian", zone: "hq", x: 3.6, look: { shirt: "#263248", pants: "#3f4a5c", hair: "#151018", skin: "#e8b894", prop: "" } },
+  { key: "gary", name: "Gary", zone: "mvp", x: ZONE_BOUNDS.mvp[0] + 5.6, look: { shirt: "#4f9a74", pants: "#2a2d36", hair: "#151018", skin: "#e2b08a", prop: "" } },
+  { key: "sarah", name: "Sarah", zone: "boardwalk", x: ZONE_BOUNDS.boardwalk[0] + 5.6, look: { shirt: "#ffffff", pants: "#2f3a4a", hair: "#151018", skin: "#e6b48e", prop: "longHair" } },
+];
+const HUMAN_DESK_Z = -0.35, HUMAN_SEAT_Z = HUMAN_DESK_Z - 1.0, VISIT_Z = HUMAN_DESK_Z + 1.0;
+for (const human of HUMANS) {
+  const node = group(human.x, HUMAN_DESK_Z, Math.PI);
+  deskFrame(node, 1.5);
+  box(0.5, 0.32, 0.03, M.dark, 0, 1.0, 0.18, node); box(0.08, 0.14, 0.08, M.dark, 0, 0.86, 0.18, node);
+  box(0.3, 0.02, 0.22, M.paper, 0.45, 0.82, -0.05, node);
+  chair(human.x, HUMAN_SEAT_Z, 0);
+  const name = textPanel(human.name, 0.9, 0.2, "#ffffff", zoneColor[human.zone], 800);
+  name.position.set(human.x, 0.68, HUMAN_DESK_Z + 0.43); scene.add(name);
+}
 const EXIT = new THREE.Vector3(roomCX, 0, ROOM.maxZ + 1.5);
 officeDetails();
 cityOutside();
@@ -748,6 +768,25 @@ function makePerson(look, role, planned) {
 }
 
 const people = new Map();
+const humans = new Map();
+function syncHumans(visits) {
+  for (const human of HUMANS) {
+    let person = humans.get(human.key);
+    if (!person) {
+      person = { ...makePerson(human.look, "human", false), key: human.key, path: [], target: { ...spot(human.x, HUMAN_SEAT_Z, 0, "sit"), key: `human:${human.key}` } };
+      person.root.position.copy(person.target.position); person.root.rotation.y = 0;
+      scene.add(person.root);
+      person.tag = document.createElement("div"); person.tag.className = "tag human"; tagLayer.append(person.tag);
+      humans.set(human.key, person);
+    }
+    const waiting = visits.get(human.key) ?? 0;
+    person.info = { state: waiting ? "waiting-human" : "idle", name: human.name };
+    const nodes = [];
+    if (waiting) nodes.push(Object.assign(document.createElement("span"), { className: "bubble waiting", textContent: `✋ ${waiting} 樣等你` }));
+    nodes.push(Object.assign(document.createElement("span"), { className: "name", textContent: human.name }));
+    person.tag.replaceChildren(...nodes);
+  }
+}
 let office = [], snapshot = null, boards = [], hoveredKey = null, selectedKey = null;
 
 // An agent works seated at its role's station in the zone of its current task (standing beside it while
@@ -755,7 +794,23 @@ let office = [], snapshot = null, boards = [], hoveredKey = null, selectedKey = 
 // in the HQ lounge when free and leaves the floor when paused. Each agent keeps
 // its own spot, so one agent moving never makes another get up.
 const WAIT_STATES = new Set(["queued", "waiting", "failed"]);
+// Who an agent that is waiting needs: a client's comment comes from that
+// client's person; an approval (or anything else) from whoever asked for the
+// task, Karen by default.
+function humanFor(info) {
+  if (info.state !== "waiting") return null;
+  const task = info.current ?? {};
+  const clientPerson = { mvp: "gary", boardwalk: "sarah" }[info.brand ?? ""];
+  if (task.status === "waiting_for_input" && clientPerson) return clientPerson;
+  return /adrian/i.test(String(task.requested_by_name ?? "")) ? "adrian" : "karen";
+}
+function visitSpot(humanKey, slot) {
+  const human = HUMANS.find((entry) => entry.key === humanKey);
+  const offsets = [0, -0.75, 0.75, -1.5, 1.5];
+  return { ...spot(human.x + offsets[slot % offsets.length], VISIT_Z + Math.floor(slot / offsets.length) * 0.7, Math.PI, "visit"), key: `visit:${humanKey}:${slot}` };
+}
 function targetFor(info, slot, loungeIndex) {
+  if (info.visiting) return visitSpot(info.visiting, info.visitSlot);
   if (info.state === "paused") return { ...spot(EXIT.x, EXIT.z, -Math.PI / 2, "away"), key: "away" };
   if (info.state === "idle") { const place = LOUNGE[loungeIndex % LOUNGE.length]; return { ...place, key: `lounge:${loungeIndex % LOUNGE.length}` }; }
   const zone = info.zone ?? "hq";
@@ -785,6 +840,10 @@ function bubbleText(info) {
   const role = ROLES[info.role] ?? ROLES.ops;
   if (info.state === "working") return `${role.icon} ${role.doing}`;
   if (info.state === "queued") return `${BUBBLE.queued} ${info.queued}`;
+  if (info.visiting) {
+    const who = HUMANS.find((human) => human.key === info.visiting)?.name ?? "";
+    return info.current?.status === "waiting_for_input" ? `💬 等 ${who} comment` : `✋ 等 ${who} 批`;
+  }
   return BUBBLE[info.state] ?? "";
 }
 const BUSY = new Set(["working", "queued"]);
@@ -811,6 +870,13 @@ function syncPeople() {
   const seen = new Set();
   const slots = new Map();
   let loungeIndex = 0;
+  const visits = new Map();
+  office.forEach((info) => {
+    const who = humanFor(info);
+    info.visiting = who; info.visitSlot = who ? visits.get(who) ?? 0 : 0;
+    if (who) visits.set(who, info.visitSlot + 1);
+  });
+  syncHumans(visits);
   office.forEach((info, index) => {
     seen.add(info.key);
     const stationKey = `${info.zone}:${info.role}`;
@@ -920,6 +986,7 @@ function animate() {
     root.visible = person.target.pose !== "away";
     pose(person, t);
   }
+  for (const person of humans.values()) { person.body.rotation.y = 0; pose(person, t); if (person.info.state === "waiting-human") { person.head.rotation.set(-0.05, Math.sin(t * 0.7) * 0.25, 0); } }
   stepCamera(dt);
   if (composer) { composer.render(dt); watchFrameRate(dt); } else renderer.render(scene, camera);
   placeOverlays();
@@ -942,7 +1009,7 @@ function placeOverlays() {
   // Tags nearer the front are placed first; a tag that would cover one already
   // placed moves up until it is clear.
   const placed = [];
-  const visible = [...people.values()].filter((person) => person.root.visible);
+  const visible = [...people.values(), ...humans.values()].filter((person) => person.root.visible);
   for (const person of people.values()) if (!person.root.visible) person.tag.hidden = true;
   const spots = visible.map((person) => {
     const [x, y] = toScreen(new THREE.Vector3(0, 2.2 + person.body.position.y, 0).applyMatrix4(person.root.matrixWorld), width, height);

@@ -99,3 +99,10 @@ npm test        # state logic
 npm start       # run the app
 npm run dist:mac  # build unsigned .app bundles into dist/ (macOS)
 ```
+
+## The real people
+
+Karen and Adrian sit at desks in Understory HQ, Gary at MVP and Sarah at Boardwalk. An agent waiting for an
+approval walks to whoever asked for the task (Karen by default) and stands at their desk with its hand up; an
+agent waiting for a comment on a client task walks to that client's person. Their tag counts what is waiting.
+Only working agents sit; queued and failed agents stand by their own desk.

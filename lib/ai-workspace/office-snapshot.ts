@@ -14,7 +14,7 @@ export async function loadOfficeSnapshot(origin: string) {
   const [agents, configs, tasks, events, approvals] = await Promise.all([
     admin.from("ai_agents").select("key, name, responsibility, visual_key").order("name"),
     admin.from("ai_agent_configs").select("agent_key, enabled"),
-    admin.from("ai_tasks").select("id, assigned_agent, client_id, title, status, priority, current_stage, requested_at, started_at, completed_at, updated_at, portal_deep_link").order("requested_at", { ascending: false }).limit(150),
+    admin.from("ai_tasks").select("id, assigned_agent, client_id, requested_by, title, status, priority, current_stage, requested_at, started_at, completed_at, updated_at, portal_deep_link").order("requested_at", { ascending: false }).limit(150),
     admin.from("ai_task_events").select("id, task_id, kind, summary, created_at").order("created_at", { ascending: false }).limit(40),
     admin.from("ai_approvals").select("id, task_id").eq("status", "pending"),
   ]);
@@ -26,6 +26,11 @@ export async function loadOfficeSnapshot(origin: string) {
   const clientIds = [...new Set([...(tasks.data ?? []).map((task) => task.client_id), ...eventBoards.map((board) => board.plan.client_id)].filter((id): id is string => Boolean(id)))];
   const clients = clientIds.length ? await admin.from("clients").select("id, slug").in("id", clientIds) : { data: [] as Array<{ id: string; slug: string }> };
   const slugs = new Map((clients.data ?? []).map((client) => [client.id as string, client.slug as string]));
+  // The first name of whoever asked for each task, so an agent waiting for an
+  // approval walks to that person in the office. Only the first name leaves the server.
+  const requesterIds = [...new Set((tasks.data ?? []).map((task) => task.requested_by).filter((id): id is string => Boolean(id)))];
+  const requesters = requesterIds.length ? await admin.from("profiles").select("id, full_name").in("id", requesterIds) : { data: [] as Array<{ id: string; full_name: string | null }> };
+  const firstNames = new Map((requesters.data ?? []).map((profile) => [profile.id as string, String(profile.full_name ?? "").trim().split(/\s+/)[0] || null]));
   const enabled = new Map((configs.data ?? []).map((config) => [config.agent_key, config.enabled]));
   return {
     schema_version: 1,
@@ -34,8 +39,8 @@ export async function loadOfficeSnapshot(origin: string) {
     agents: (agents.data ?? []).map((agent) => ({ ...agent, enabled: enabled.get(agent.key) ?? true })),
     // A stuck task is reported as failed, so the office shows it as an error
     // instead of someone working forever. The installed app needs no update.
-    tasks: (tasks.data ?? []).map(({ client_id: clientId, ...task }) => {
-      const row = { ...task, client_slug: clientId ? slugs.get(clientId) ?? null : null };
+    tasks: (tasks.data ?? []).map(({ client_id: clientId, requested_by: requestedBy, ...task }) => {
+      const row = { ...task, client_slug: clientId ? slugs.get(clientId) ?? null : null, requested_by_name: requestedBy ? firstNames.get(requestedBy) ?? null : null };
       return isStaleTask(row) ? { ...row, status: "failed", current_stage: "stuck_no_progress" } : row;
     }),
     events: events.data ?? [],
