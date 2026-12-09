@@ -1064,8 +1064,8 @@ function targetFor(info, slot, loungeIndex) {
   const place = found.spots[slot % found.spots.length];
   // Only an agent that is actually working sits down. One with a task that is
   // queued, waiting for a person or failed stands beside its desk until it can go on.
-  if (WAIT_STATES.has(info.state)) {
-    const stand = spot(place.position.x + 0.55, place.position.z + 0.75, place.facing, "wait", place.via.map((point) => [point.x, point.z]));
+  if (WAIT_STATES.has(info.state) || slot >= found.spots.length) {
+    const stand = spot(place.position.x + 0.55 + Math.floor(slot / found.spots.length) * 0.6, place.position.z + 0.75, place.facing, info.state === "working" ? "stand" : "wait", place.via.map((point) => [point.x, point.z]));
     return { ...stand, key: `${zone}:${info.role}:${slot}:wait`, station: found };
   }
   return { ...place, key: `${zone}:${info.role}:${slot}`, station: found };

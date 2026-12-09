@@ -77,7 +77,7 @@
   async function openAgent(info, tasks, taskId) {
     current = { kind: "agent", info, tasks };
     show(`${info.name.replace(/ Agent$/, "")}`);
-    const mine = tasks.filter((task) => task.assigned_agent === info.key);
+    const mine = tasks.filter((task) => task.assigned_agent === (info.agentKey ?? info.key));
     const focus = mine.find((task) => task.id === taskId) ?? info.current ?? mine[0] ?? null;
     if (info.enabled === false) note("暫停中，唔會接新 task。", "muted");
     if (focus) await renderTask(info, focus);
@@ -97,7 +97,7 @@
       body.append(list);
     }
     const back = el("button", "console-btn ghost", "喺後台睇晒資料"); back.type = "button";
-    back.addEventListener("click", () => void window.office.open(focus?.portal_deep_link ?? `/team-hub/ai-workspace/tasks?agent=${encodeURIComponent(info.key)}`));
+    back.addEventListener("click", () => void window.office.open(focus?.portal_deep_link ?? `/team-hub/ai-workspace/tasks?agent=${encodeURIComponent(info.agentKey ?? info.key)}`));
     body.append(back);
   }
 
@@ -175,7 +175,7 @@
     form.addEventListener("submit", async (event) => {
       event.preventDefault(); submit.disabled = true;
       try {
-        await post("/api/ai/tasks", { agent: info.key, title: name.value.trim(), objective: brief.value.trim(), client_id: client.value || null, priority: priority.value, idempotency_key: key() });
+        await post("/api/ai/tasks", { agent: info.agentKey ?? info.key, title: name.value.trim(), objective: brief.value.trim(), client_id: client.value || null, priority: priority.value, idempotency_key: key() });
         done(`派咗俾 ${info.name}，佢會行去做 🚶`);
       } catch (error) { note(error.message, "bad"); submit.disabled = false; }
     });

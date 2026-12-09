@@ -82,8 +82,19 @@
       const role = roleFor(agent);
       const zone = !current || HQ_ONLY_ROLES.includes(role) ? "hq" : zoneFor(current);
       const fetching = Boolean(running && FETCH_STAGE.test(String(running.current_stage ?? "")));
-      return { ...agent, role, zone, brand: current ? zoneFor(current) : null, state, current, fetching, queued: queued.length, lastEvent, doneToday };
-    });
+      const main = { ...agent, role, zone, brand: current ? zoneFor(current) : null, state, current, fetching, queued: queued.length, lastEvent, doneToday };
+      // An agent juggling several tasks (two edits, one cutting and one
+      // waiting for review) gets a second figure for each extra task in
+      // progress, so a round waiting for review is never hidden.
+      const extras = mine.filter((task) => task !== current && (task.status === "running" || task.status === "waiting_for_approval" || task.status === "waiting_for_input"))
+        .slice(0, 3).map((task) => {
+          const extraState = task.status === "running" ? "working" : "waiting";
+          return { ...agent, key: `${agent.key}~${task.id}`, agentKey: agent.key, visual_key: agent.visual_key ?? agent.key, extra: true, role,
+            zone: HQ_ONLY_ROLES.includes(role) ? "hq" : zoneFor(task), brand: zoneFor(task), state: extraState, current: task, fetching: false,
+            queued: 0, lastEvent: null, doneToday: 0 };
+        });
+      return agent.enabled === false ? [main] : [main, ...extras];
+    }).flat();
   }
 
   // deriveAgents plus a placeholder for each planned role nobody fills yet.

@@ -135,6 +135,15 @@
    "title": "MVP Anniversary Week follow up",
    "status": "completed",
    "current_stage": null
+  },
+  {
+   "id": "d-video-2",
+   "assigned_agent": "video",
+   "client_slug": "mvp",
+   "title": "MVP Rehab Open House v30 等 review",
+   "status": "waiting_for_approval",
+   "current_stage": "editing",
+   "requested_by_name": "Adrian"
   }
  ],
  "events": [
