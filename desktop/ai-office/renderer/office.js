@@ -565,16 +565,20 @@ const LOUNGE = [];
   plant(x0 + 13.4, 4.6, 0.8); plant(x0 + 17.4, 4.6, 0.8);
   meetingRoom(ZONE_BOUNDS.hq[1] - 3.6, ZONE_BOUNDS.hq[1] - 0.05);
 }
-// The real people: Karen (CEO) in her own glass office in HQ, Adrian and
-// Xiyangcen at HQ desks, Gary at MVP and Sarah at Boardwalk. Each sits at a desk
+// The real people: Karen (CEO) and Adrian (CTO) in their own glass offices in HQ,
+// Xiyangcen at an HQ desk, Gary at MVP and Sarah at Boardwalk. Each sits at a desk
 // facing the room. An agent that needs one of them (an approval, or a comment
 // it is waiting for) walks over and stands in front of their desk with its hand
 // up until it is answered.
-const CEO_ROOM = { x0: 4.9, x1: ZONE_BOUNDS.hq[1] - 0.05, z0: -3.8, z1: OFFICE_FRONT, door: [5.15, 6.35] };
-const CEO_DOOR_X = (CEO_ROOM.door[0] + CEO_ROOM.door[1]) / 2;
+// Karen (CEO) and Adrian (CTO) each have a glass office in a front corner of HQ.
+const EXEC_ROOMS = {
+  karen: { x0: 4.9, x1: ZONE_BOUNDS.hq[1] - 0.05, z0: -3.8, z1: OFFICE_FRONT, door: [5.15, 6.35], shelf: "right", sign: "CEO" },
+  adrian: { x0: ZONE_BOUNDS.hq[0] + 0.05, x1: -5.0, z0: -2.4, z1: OFFICE_FRONT, door: [-6.25, -5.25], shelf: "left", sign: "CTO" },
+};
+const doorX = (room) => (room.door[0] + room.door[1]) / 2;
 const HUMANS = [
-  { key: "karen", name: "Karen", title: "CEO", zone: "hq", x: 7.4, z: -2.0, offsets: [0, -0.75, 0.75, -1.5], via: [[CEO_DOOR_X, AISLE_Z - 0.4], [CEO_DOOR_X, 0.2]], look: { shirt: "#c9a6d8", pants: "#2a2d36", hair: "#1c1414", skin: "#f1c9a5", prop: "longHair" } },
-  { key: "adrian", name: "Adrian", zone: "hq", x: 2.3, z: -0.35, look: { shirt: "#263248", pants: "#3f4a5c", hair: "#151018", skin: "#e8b894", prop: "" } },
+  { key: "karen", name: "Karen", title: "CEO", zone: "hq", x: 7.4, z: -2.0, offsets: [0, -0.75, 0.75, -1.5], via: [[doorX(EXEC_ROOMS.karen), AISLE_Z - 0.4], [doorX(EXEC_ROOMS.karen), 0.2]], look: { shirt: "#c9a6d8", pants: "#2a2d36", hair: "#1c1414", skin: "#f1c9a5", prop: "longHair" } },
+  { key: "adrian", name: "Adrian", title: "CTO", zone: "hq", x: -7.2, z: -0.75, offsets: [0, 0.75, -0.75, 1.5], via: [[doorX(EXEC_ROOMS.adrian), AISLE_Z - 0.4], [doorX(EXEC_ROOMS.adrian), 0.5]], look: { shirt: "#263248", pants: "#3f4a5c", hair: "#151018", skin: "#e8b894", prop: "" } },
   { key: "xiyangcen", name: "Xiyangcen", zone: "hq", x: -0.4, z: -0.35, look: { shirt: "#e2a54b", pants: "#2f3a4a", hair: "#1c1414", skin: "#efc6a0", prop: "" } },
   { key: "gary", name: "Gary", zone: "mvp", x: ZONE_BOUNDS.mvp[0] + 5.6, z: -0.35, look: { shirt: "#4f9a74", pants: "#2a2d36", hair: "#151018", skin: "#e2b08a", prop: "" } },
   { key: "sarah", name: "Sarah", zone: "boardwalk", x: ZONE_BOUNDS.boardwalk[0] + 5.6, z: -0.35, look: { shirt: "#ffffff", pants: "#2f3a4a", hair: "#151018", skin: "#e6b48e", prop: "longHair" } },
@@ -590,7 +594,7 @@ for (const human of HUMANS) {
   const name = textPanel(human.title ? `${human.name} · ${human.title}` : human.name, human.title ? 1.4 : 0.9, 0.2, "#ffffff", zoneColor[human.zone], 800);
   name.position.set(human.x, 0.68, human.z + 0.43); scene.add(name);
 }
-ceoOffice();
+for (const room of Object.values(EXEC_ROOMS)) execOffice(room);
 boardwalkExamCorner();
 mvpPilatesCorner();
 const EXIT = new THREE.Vector3(roomCX, 0, ROOM.maxZ + 1.5);
@@ -632,10 +636,10 @@ function meetingRoom(x0, x1) {
   const sign = textPanel("Meeting Room", 1.6, 0.22, "#5b3a82", "rgba(255,255,255,0.9)", 700); sign.position.set((x0 + door + x1) / 2, 2.25, z1 + 0.04); scene.add(sign);
   plant(x1 - 0.45, z1 - 0.45, 0.7);
 }
-// Karen's glass office in HQ's front corner: a wood desk, a bookshelf, a rug
-// and a door onto the aisle.
-function ceoOffice() {
-  const { x0, x1, z0, z1, door } = CEO_ROOM;
+// A glass office in a front corner of HQ: a wood desk, a bookshelf, a rug, a
+// door onto the aisle and the title over the door.
+function execOffice(room) {
+  const { x0, x1, z0, z1, door } = room;
   const glass = (w, d, x, z) => { box(w, 2.5, d, M.glass, x, 1.25, z); box(Math.max(w, 0.06), 0.06, Math.max(d, 0.06), M.metal, x, 2.5, z); box(Math.max(w, 0.06), 0.05, Math.max(d, 0.06), M.metal, x, 0.03, z); };
   glass(0.05, z1 - z0, x0, (z0 + z1) / 2);
   glass(x1 - x0, 0.05, (x0 + x1) / 2, z0);
@@ -644,11 +648,12 @@ function ceoOffice() {
   for (const x of door) box(0.06, 2.5, 0.06, M.metal, x, 1.25, z1);
   const rug = box(x1 - x0 - 0.4, 0.01, z1 - z0 - 0.4, textured("#d8c6e4", "carpet", 3, 3, { roughness: 1 }), (x0 + x1) / 2, 0.03, (z0 + z1) / 2); rug.castShadow = false;
   // A low bookshelf along the side wall and two guest chairs.
-  const shelf = group(x1 - 0.25, -1.6, -Math.PI / 2);
+  const shelf = room.shelf === "right" ? group(x1 - 0.25, (z0 + z1) / 2 - 0.2, -Math.PI / 2) : group(x0 + 0.25, (z0 + z1) / 2 - 0.2, Math.PI / 2);
   box(1.6, 0.9, 0.35, M.darkWood, 0, 0.45, 0, shelf);
   for (let i = 0; i < 7; i++) box(0.09, 0.26, 0.24, mat(BOOK_COLORS[i % BOOK_COLORS.length]), -0.6 + i * 0.13, 0.78, 0, shelf);
-  plant(x1 - 0.45, z0 + 0.45, 0.8);
-  const sign = textPanel("CEO", 0.7, 0.22, "#5b3a82", "rgba(255,255,255,0.9)", 800); sign.position.set((door[1] + x1) / 2, 2.25, z1 + 0.04); scene.add(sign);
+  plant(room.shelf === "right" ? x1 - 0.45 : x0 + 0.45, z0 + 0.45, 0.8);
+  const signX = room.shelf === "right" ? (door[1] + x1) / 2 : (x0 + door[0]) / 2;
+  const sign = textPanel(room.sign, 0.7, 0.22, "#5b3a82", "rgba(255,255,255,0.9)", 800); sign.position.set(signX, 2.25, z1 + 0.04); scene.add(sign);
 }
 // Boardwalk: an eye chart on the back wall and an exam chair with a phoropter.
 function boardwalkExamCorner() {
