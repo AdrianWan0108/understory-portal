@@ -160,3 +160,13 @@ export function pmMeetingPrepSlackMessage(input: {
     `<${input.url}|喺 portal 打開>`,
   ].join("\n");
 }
+
+// Confirmation when the Project Manager saves a meeting from a Slack message.
+export function pmMeetingSavedSlackMessage(input: { title: string; when: string; attendees: string[]; url: string }) {
+  return [
+    `:calendar: *PM 記低咗會議：${escapeSlack(input.title)}* · ${escapeSlack(input.when)}`,
+    ...(input.attendees.length ? [`參加：${escapeSlack(input.attendees.join("、"))}`] : []),
+    "開會前大約一個鐘，PM 會私訊參加嘅人準備資料。時間或者人唔啱，喺 Slack 再講一次就會更新。",
+    `<${input.url}|喺 portal 打開>`,
+  ].join("\n");
+}
