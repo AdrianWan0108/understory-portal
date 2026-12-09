@@ -45,7 +45,7 @@
   const AGENT_ROLES = {
     pm: "pm", events: "pm", creative: "designer", designer: "designer", research: "strategist", strategist: "strategist",
     content: "strategist", growth: "media", media_buyer: "media", media: "media", video: "video", video_editor: "video",
-    operations: "ops", ops: "ops", finance: "finance", sales: "sales",
+    operations: "ops", ops: "ops", ops_finance: "finance", finance: "finance", sales: "sales",
   };
   const roleFor = (agent) => AGENT_ROLES[agent?.key] ?? AGENT_ROLES[agent?.visual_key] ?? "ops";
   // Roles in the plan that have no agent yet are shown at their HQ station as

@@ -13,7 +13,7 @@ const draft = {
 test("designer migration adds the agent, keeps the key constraint in sync and pauses Creative", async () => {
   const sql = await readFile(new URL("../supabase/migrations/20261209010000_add_designer_agent.sql", import.meta.url), "utf8");
   const keys = sql.match(/check \(key in \(([^)]*)\)\)/)[1].split(",").map((value) => value.trim().replaceAll("'", ""));
-  assert.deepEqual(keys, agentKeySchema.options.filter((key) => !["media_buyer", "strategist"].includes(key)));
+  assert.deepEqual(keys, agentKeySchema.options.filter((key) => !["media_buyer", "strategist", "ops_finance"].includes(key)));
   assert.match(sql, /'designer', 'Designer'/);
   assert.match(sql, /"provider":"worker"/);
   assert.match(sql, /set enabled = false, updated_at = now\(\) where agent_key = 'creative'/);
