@@ -134,7 +134,13 @@
       };
       actions.append(button("✅ 批准", "ok", decide("approved")), button("✏️ 要改", "warn", decide("changes_requested")), button("✖ 唔批", "bad", decide("rejected")));
       body.append(comment, actions);
-    } else if (["completed", "waiting_for_input"].includes(full.status) && info.enabled !== false) {
+    } else if (full.status === "waiting_for_input" && full.approval_status === "changes_requested") {
+      // Sent back with changes: show the reviewer's comment; the agent revises from it.
+      const last = (detail.approvals ?? []).filter((approval) => approval.decision_comment).sort((a, b) => String(b.decision_at).localeCompare(String(a.decision_at)))[0];
+      section("你嘅 comment");
+      if (last) body.append(el("p", "console-summary", last.decision_comment));
+      note(full.input_payload?.session ? "佢會照呢個 comment 剪下一 round，剪好會再拎嚟俾你批。" : "佢會照呢個 comment 改，改好會再拎嚟俾你批。", "muted");
+    } else if (["completed", "waiting_for_input"].includes(full.status) && info.enabled !== false && !full.input_payload?.session) {
       section("要改？");
       actions.append(button("✏️ 叫佢改", "warn", async () => {
         const feedback = comment.value.trim();

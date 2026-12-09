@@ -1098,7 +1098,7 @@ function isFetching(person) { return BUSY.has(person.info?.state) && (Boolean(pe
 function renderTag(person) {
   const { info } = person;
   const bubble = document.createElement("span"); bubble.className = `bubble ${info.state}`;
-  bubble.textContent = isFetching(person) ? "📚 攞緊資料" : bubbleText(info);
+  bubble.textContent = isFetching(person) ? "📚 攞緊資料" : info.state === "working" && info.current?.approval_status === "changes_requested" && info.current.status === "waiting_for_input" ? "✏️ 照 comment 改" : bubbleText(info);
   const name = document.createElement("span"); name.className = "name"; name.textContent = info.name.replace(/ Agent$/, "");
   person.tagSize = null;
   person.tag.replaceChildren(bubble);

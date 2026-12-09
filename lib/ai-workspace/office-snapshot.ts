@@ -14,7 +14,7 @@ export async function loadOfficeSnapshot(origin: string) {
   const [agents, configs, tasks, events, approvals] = await Promise.all([
     admin.from("ai_agents").select("key, name, responsibility, visual_key").order("name"),
     admin.from("ai_agent_configs").select("agent_key, enabled"),
-    admin.from("ai_tasks").select("id, assigned_agent, client_id, requested_by, title, status, priority, current_stage, requested_at, started_at, completed_at, updated_at, portal_deep_link").order("requested_at", { ascending: false }).limit(150),
+    admin.from("ai_tasks").select("id, assigned_agent, client_id, requested_by, title, status, approval_status, priority, current_stage, requested_at, started_at, completed_at, updated_at, portal_deep_link").order("requested_at", { ascending: false }).limit(150),
     admin.from("ai_task_events").select("id, task_id, kind, summary, created_at").order("created_at", { ascending: false }).limit(40),
     admin.from("ai_approvals").select("id, task_id").eq("status", "pending"),
   ]);

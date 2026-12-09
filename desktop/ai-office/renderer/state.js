@@ -64,8 +64,11 @@
     return (snapshot?.agents ?? []).map((agent) => {
       // Tasks arrive newest first.
       const mine = tasks.filter((task) => task.assigned_agent === agent.key);
-      const running = mine.find((task) => task.status === "running");
-      const waiting = mine.find((task) => task.status === "waiting_for_approval" || task.status === "waiting_for_input" || pending.has(task.id) && task.status !== "completed");
+      // A task the reviewer sent back with changes is the agent's work again:
+      // it goes back to its desk to revise, not to anyone's desk.
+      const revising = (task) => task.status === "waiting_for_input" && task.approval_status === "changes_requested";
+      const running = mine.find((task) => task.status === "running" || revising(task));
+      const waiting = mine.find((task) => !revising(task) && (task.status === "waiting_for_approval" || task.status === "waiting_for_input" || pending.has(task.id) && task.status !== "completed"));
       const queued = mine.filter((task) => task.status === "queued");
       const latest = mine[0];
       const state = agent.enabled === false ? "paused"
@@ -88,7 +91,7 @@
       // progress, so a round waiting for review is never hidden.
       const extras = mine.filter((task) => task !== current && (task.status === "running" || task.status === "waiting_for_approval" || task.status === "waiting_for_input"))
         .slice(0, 3).map((task) => {
-          const extraState = task.status === "running" ? "working" : "waiting";
+          const extraState = task.status === "running" || revising(task) ? "working" : "waiting";
           return { ...agent, key: `${agent.key}~${task.id}`, agentKey: agent.key, visual_key: agent.visual_key ?? agent.key, extra: true, role,
             zone: HQ_ONLY_ROLES.includes(role) ? "hq" : zoneFor(task), brand: zoneFor(task), state: extraState, current: task, fetching: false,
             queued: 0, lastEvent: null, doneToday: 0 };
