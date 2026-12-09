@@ -9,7 +9,7 @@ const { pathToFileURL } = require("node:url");
 // The window is served from office://app/ rather than file:// so the 3D
 // scene can load three.js as an ES module.
 protocol.registerSchemesAsPrivileged([{ scheme: "office", privileges: { standard: true, secure: true, supportFetchAPI: true } }]);
-const roots = [["/vendor/three/", path.join(__dirname, "node_modules", "three", "build")], ["/", path.join(__dirname, "renderer")]];
+const roots = [["/vendor/three/addons/", path.join(__dirname, "node_modules", "three", "examples", "jsm")], ["/vendor/three/", path.join(__dirname, "node_modules", "three", "build")], ["/", path.join(__dirname, "renderer")]];
 function serveOffice(request) {
   const { pathname } = new URL(request.url);
   const [prefix, root] = roots.find(([candidate]) => pathname.startsWith(candidate));

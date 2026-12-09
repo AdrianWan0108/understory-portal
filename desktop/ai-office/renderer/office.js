@@ -6,7 +6,11 @@
 // charts, finance taps a calculator and sales is on the phone. Name tags,
 // what each agent is doing and the zone signs are HTML on top of the canvas.
 // The log, the agent list and event details live in a drawer opened on demand.
-import * as THREE from "./vendor/three/three.module.js";
+import * as THREE from "three";
+import { EffectComposer } from "three/addons/postprocessing/EffectComposer.js";
+import { RenderPass } from "three/addons/postprocessing/RenderPass.js";
+import { GTAOPass } from "three/addons/postprocessing/GTAOPass.js";
+import { OutputPass } from "three/addons/postprocessing/OutputPass.js";
 
 const { STATES, ZONES, ROLES, CLIENT_ROLES, deriveOffice, zoneCounts, deriveEventBoards, ago, label } = window.OfficeState;
 const POLL_MS = 10000;
@@ -33,6 +37,27 @@ host.prepend(renderer.domElement);
 const scene = new THREE.Scene();
 scene.background = new THREE.Color("#101318");
 const camera = new THREE.PerspectiveCamera(30, 1, 0.5, 600);
+// Ambient occlusion darkens corners, under desks and where things meet the
+// floor, the soft contact shadows that make a room look real. It switches
+// itself off if the machine can't keep up.
+let composer = null, gtao = null;
+if (renderer.isWebGLRenderer) {
+  composer = new EffectComposer(renderer);
+  composer.addPass(new RenderPass(scene, camera));
+  gtao = new GTAOPass(scene, camera, 64, 64);
+  gtao.updateGtaoMaterial({ radius: 0.7, distanceExponent: 1.6, thickness: 1.2, scale: 1.3, samples: 16, distanceFallOff: 1 });
+  gtao.updatePdMaterial({ lumaPhi: 10, depthPhi: 2, normalPhi: 3, radius: 6, rings: 2, samples: 16 });
+  gtao.blendIntensity = 1.0;
+  composer.addPass(gtao);
+  composer.addPass(new OutputPass());
+}
+const frameTimes = [];
+function watchFrameRate(dt) {
+  if (!gtao?.enabled || new URLSearchParams(location.search).has("hq")) return;
+  frameTimes.push(dt); if (frameTimes.length < 90) return;
+  const average = frameTimes.reduce((sum, value) => sum + value, 0) / frameTimes.length; frameTimes.length = 0;
+  if (average > 0.045) gtao.enabled = false;
+}
 
 scene.add(new THREE.HemisphereLight("#ffffff", "#b9a58c", 0.7));
 // A soft studio around the scene for gentle reflections and fill light.
@@ -59,12 +84,61 @@ scene.add(sun);
 
 // ---------- materials and helpers ----------
 const mat = (color, extra = {}) => new THREE.MeshStandardMaterial({ color, roughness: 0.75, metalness: 0.02, ...extra });
+
+// ---------- surface textures ----------
+// Drawn once on canvases: wood grain, fabric weave, carpet, plaster and
+// laminate. Each is a light grey pattern that the material's colour tints, and
+// doubles as a bump map so light catches the surface.
+let textureSeed = 1;
+function rand() { textureSeed = (textureSeed * 16807) % 2147483647; return textureSeed / 2147483647; }
+function surface(size, draw, repeat = 1) {
+  const texture = canvasTexture(size, size, draw);
+  texture.wrapS = texture.wrapT = THREE.RepeatWrapping; texture.repeat.set(repeat, repeat); texture.anisotropy = 8;
+  return texture;
+}
+function speckle(c, w, h, count, size, alpha, low = 150) {
+  for (let i = 0; i < count; i++) { const v = Math.floor(low + rand() * (255 - low)); c.fillStyle = `rgba(${v},${v},${v},${rand() * alpha})`; c.fillRect(rand() * w, rand() * h, size * (0.5 + rand()), size * (0.5 + rand())); }
+}
+const SURFACE = {
+  grain: surface(512, (c, w, h) => {
+    c.fillStyle = "#d9d9d9"; c.fillRect(0, 0, w, h);
+    for (let i = 0; i < 260; i++) {
+      const y = rand() * h, tone = 150 + rand() * 90, amp = 2 + rand() * 6, freq = 0.004 + rand() * 0.01, phase = rand() * 6;
+      c.strokeStyle = `rgba(${tone},${tone},${tone},${0.15 + rand() * 0.35})`; c.lineWidth = 0.6 + rand() * 2.2; c.beginPath();
+      for (let x = -4; x <= w + 4; x += 8) c.lineTo(x, y + Math.sin(x * freq + phase) * amp);
+      c.stroke();
+    }
+    for (let i = 0; i < 6; i++) { const x = rand() * w, y = rand() * h; const g = c.createRadialGradient(x, y, 0, x, y, 18 + rand() * 12); g.addColorStop(0, "rgba(120,120,120,0.45)"); g.addColorStop(1, "rgba(120,120,120,0)"); c.fillStyle = g; c.beginPath(); c.ellipse(x, y, 30, 9, 0, 0, 7); c.fill(); }
+  }),
+  fabric: surface(256, (c, w, h) => {
+    c.fillStyle = "#cfcfcf"; c.fillRect(0, 0, w, h);
+    for (let y = 0; y < h; y += 2) { c.fillStyle = `rgba(255,255,255,${0.08 + rand() * 0.1})`; c.fillRect(0, y, w, 1); }
+    for (let x = 0; x < w; x += 2) { c.fillStyle = `rgba(0,0,0,${0.05 + rand() * 0.08})`; c.fillRect(x, 0, 1, h); }
+    speckle(c, w, h, 2500, 1.2, 0.18);
+  }, 3),
+  carpet: surface(256, (c, w, h) => { c.fillStyle = "#dadada"; c.fillRect(0, 0, w, h); speckle(c, w, h, 24000, 1, 0.22, 170); }),
+  tiles: surface(256, (c, w, h) => {
+    c.fillStyle = "#e2e2e2"; c.fillRect(0, 0, w, h); speckle(c, w, h, 16000, 1, 0.16, 180);
+    // Carpet tiles laid in alternating directions.
+    for (const [x, y, flip] of [[0, 0, 0], [128, 0, 1], [0, 128, 1], [128, 128, 0]]) {
+      for (let k = 4; k < 124; k += 4) { c.fillStyle = "rgba(0,0,0,0.05)"; if (flip) c.fillRect(x + k, y, 1.5, 128); else c.fillRect(x, y + k, 128, 1.5); }
+      c.strokeStyle = "rgba(0,0,0,0.16)"; c.lineWidth = 1.5; c.strokeRect(x + 0.75, y + 0.75, 126.5, 126.5);
+    }
+  }),
+  plaster: surface(256, (c, w, h) => { c.fillStyle = "#e6e6e6"; c.fillRect(0, 0, w, h); speckle(c, w, h, 5000, 3, 0.05); speckle(c, w, h, 3000, 1, 0.08); }),
+  laminate: surface(256, (c, w, h) => { c.fillStyle = "#f2f2f2"; c.fillRect(0, 0, w, h); speckle(c, w, h, 3000, 1, 0.05); for (let i = 0; i < 40; i++) { c.fillStyle = `rgba(0,0,0,${rand() * 0.025})`; c.fillRect(0, rand() * h, w, 1 + rand() * 3); } }),
+};
+// A material with a surface pattern repeated to suit the size of the face.
+function textured(color, kind, w = 1, d = 1, extra = {}) {
+  const map = SURFACE[kind].clone(); map.needsUpdate = true; map.repeat.set(w, d);
+  return mat(color, { map, bumpMap: map, bumpScale: { grain: 1.2, fabric: 0.8 }[kind] ?? 0.25, ...extra });
+}
 const M = {
-  wall: mat("#f4f2ee"), wallEdge: mat("#d9d4cc"), deskTop: mat("#fbfaf7", { roughness: 0.5 }), wood: mat("#c79a62", { roughness: 0.6 }),
-  darkWood: mat("#8a6342", { roughness: 0.6 }), dark: mat("#2b2d33", { roughness: 0.5 }), chair: mat("#3a3d45", { roughness: 0.6 }),
+  wall: textured("#f4f2ee", "plaster", 6, 2, { roughness: 0.92 }), wallEdge: mat("#d9d4cc"), deskTop: textured("#fbfaf7", "laminate", 1, 1, { roughness: 0.45 }), wood: textured("#c79a62", "grain", 1, 1, { roughness: 0.55 }),
+  darkWood: textured("#8a6342", "grain", 1, 1, { roughness: 0.55 }), dark: mat("#2b2d33", { roughness: 0.5 }), chair: textured("#3a3d45", "fabric", 1, 1, { roughness: 0.9 }),
   metal: mat("#9aa0a8", { metalness: 0.6, roughness: 0.35 }), leaf: mat("#4f8f4a"), leafLight: mat("#6aab5c"), pot: mat("#f1efe9"),
   glass: new THREE.MeshPhysicalMaterial({ color: "#cfe8f3", transparent: true, opacity: 0.25, roughness: 0.05, metalness: 0, depthWrite: false }),
-  sofa: mat("#7b6a92"), sky: new THREE.MeshBasicMaterial({ map: canvasTexture(256, 96, (c, w, h) => {
+  sofa: textured("#7b6a92", "fabric", 2, 2, { roughness: 0.95 }), sky: new THREE.MeshBasicMaterial({ map: canvasTexture(256, 96, (c, w, h) => {
     const sky = c.createLinearGradient(0, 0, 0, h); sky.addColorStop(0, "#9fcdee"); sky.addColorStop(1, "#e4f1f8"); c.fillStyle = sky; c.fillRect(0, 0, w, h);
     let x = 0, seed = 7;
     while (x < w) { seed = (seed * 9301 + 49297) % 233280; const bw = 14 + seed % 22, bh = 24 + seed % 52; c.fillStyle = ["#8fa3b8", "#a9b8c8", "#7d92a8"][seed % 3]; c.fillRect(x, h - bh, bw, bh); c.fillStyle = "rgba(255,255,255,0.45)"; for (let wy = h - bh + 5; wy < h - 4; wy += 7) for (let wx = x + 3; wx < x + bw - 3; wx += 5) c.fillRect(wx, wy, 2, 3); x += bw + 2; }
@@ -155,24 +229,37 @@ const OFFICE_FRONT = 1.0; // offices are walled up to here; the road runs in fro
 const AISLE_Z = 2.2;
 const zoneColor = Object.fromEntries(ZONES.map((zone) => [zone.key, zone.color]));
 
+// Oak planks of random lengths with grain, laid along the room.
 function woodTexture() {
-  const texture = canvasTexture(512, 512, (ctx) => {
-    const shades = ["#d4ab7a", "#c99f6d", "#dbb586", "#c3976a", "#cfa575"];
-    ctx.fillStyle = "#9c7550"; ctx.fillRect(0, 0, 512, 512);
-    const s = 16, n = 4;
-    for (let k = -40; k < 40; k++) for (let m = -12; m < 12; m++) {
-      const y = (k + n * m) * s;
-      ctx.fillStyle = shades[(k * 7 + m * 3 + 400) % shades.length]; ctx.fillRect(k * s + 0.5, y + 0.5, n * s - 1, s - 1);
-      ctx.fillStyle = shades[(k * 3 + m * 5 + 401) % shades.length]; ctx.fillRect(k * s + 0.5, y + s + 0.5, s - 1, n * s - 1);
+  const texture = canvasTexture(1024, 1024, (c, w, h) => {
+    const rows = 8, rowH = h / rows;
+    c.fillStyle = "#6e5236"; c.fillRect(0, 0, w, h);
+    for (let row = 0; row < rows; row++) {
+      let x = -rand() * 300;
+      while (x < w) {
+        const len = 260 + rand() * 360, y = row * rowH;
+        const base = [196 + rand() * 30, 150 + rand() * 26, 100 + rand() * 22];
+        c.fillStyle = `rgb(${base.map(Math.round).join(",")})`; c.fillRect(x + 1.5, y + 1.5, len - 3, rowH - 3);
+        c.save(); c.beginPath(); c.rect(x + 1.5, y + 1.5, len - 3, rowH - 3); c.clip();
+        for (let i = 0; i < 26; i++) {
+          const gy = y + rand() * rowH, dark = rand() < 0.5, amp = 1 + rand() * 4, freq = 0.005 + rand() * 0.012, phase = rand() * 6;
+          c.strokeStyle = dark ? `rgba(90,60,30,${0.12 + rand() * 0.25})` : `rgba(255,235,200,${0.08 + rand() * 0.15})`; c.lineWidth = 0.8 + rand() * 2; c.beginPath();
+          for (let gx = x; gx <= x + len; gx += 10) c.lineTo(gx, gy + Math.sin(gx * freq + phase) * amp);
+          c.stroke();
+        }
+        if (rand() < 0.35) { const kx = x + rand() * len, ky = y + rowH * (0.3 + rand() * 0.4); const g = c.createRadialGradient(kx, ky, 0, kx, ky, 10); g.addColorStop(0, "rgba(80,50,25,0.6)"); g.addColorStop(1, "rgba(80,50,25,0)"); c.fillStyle = g; c.beginPath(); c.ellipse(kx, ky, 16, 6, 0, 0, 7); c.fill(); }
+        c.restore();
+        x += len;
+      }
     }
   });
   texture.wrapS = texture.wrapT = THREE.RepeatWrapping;
-  texture.repeat.set(6, 2.4);
-  texture.rotation = Math.PI / 4;
+  texture.anisotropy = 8;
+  texture.repeat.set(roomW / 2.2, roomD / 2.2);
   return texture;
 }
 const roomW = ROOM.maxX - ROOM.minX, roomD = ROOM.maxZ - ROOM.minZ, roomCX = (ROOM.minX + ROOM.maxX) / 2, roomCZ = (ROOM.minZ + ROOM.maxZ) / 2;
-const floor = new THREE.Mesh(new THREE.PlaneGeometry(roomW, roomD), new THREE.MeshStandardMaterial({ map: woodTexture(), roughness: 0.55 }));
+const floor = new THREE.Mesh(new THREE.PlaneGeometry(roomW, roomD), (() => { const map = woodTexture(); return new THREE.MeshStandardMaterial({ map, bumpMap: map, bumpScale: 1.5, roughness: 0.42 }); })());
 floor.rotation.x = -Math.PI / 2; floor.position.set(roomCX, 0, roomCZ); floor.receiveShadow = true; scene.add(floor);
 box(roomW + 0.4, 0.4, roomD + 0.4, M.wallEdge, roomCX, -0.21, roomCZ);
 box(roomW, 4, 0.3, M.wall, roomCX, 2, ROOM.minZ - 0.15);
@@ -231,8 +318,8 @@ for (const zone of ZONES) {
   const cx = (x0 + x1) / 2;
   const brand = new THREE.Color(zone.color);
   const tint = new THREE.Color(FLOORS[zone.key]);
-  const rug = box(x1 - x0 - 0.3, 0.02, OFFICE_FRONT - ROOM.minZ - 0.3, mat(tint, { roughness: 0.95 }), cx, 0.012, (ROOM.minZ + OFFICE_FRONT) / 2); rug.castShadow = false;
-  const wallPaint = new THREE.Mesh(new THREE.PlaneGeometry(x1 - x0, 3.9), new THREE.MeshStandardMaterial({ color: brand.clone().lerp(new THREE.Color("#ffffff"), 0.4), roughness: 0.9 }));
+  const rug = box(x1 - x0 - 0.3, 0.02, OFFICE_FRONT - ROOM.minZ - 0.3, textured(tint, "tiles", (x1 - x0) / 2.4, (OFFICE_FRONT - ROOM.minZ) / 2.4, { roughness: 1 }), cx, 0.012, (ROOM.minZ + OFFICE_FRONT) / 2); rug.castShadow = false;
+  const wallPaint = new THREE.Mesh(new THREE.PlaneGeometry(x1 - x0, 3.9), textured(brand.clone().lerp(new THREE.Color("#ffffff"), 0.4), "plaster", (x1 - x0) / 3, 1.3, { roughness: 0.92 }));
   wallPaint.position.set(cx, 2.05, ROOM.minZ + 0.008); wallPaint.receiveShadow = true; scene.add(wallPaint);
   box(x1 - x0, 0.14, 0.06, mat(zone.color), cx, 0.07, ROOM.minZ + 0.03);
   const sign = textPanel(zone.name.toUpperCase(), 4.6, 0.62, zone.color, "rgba(255,255,255,0)", 800);
@@ -467,7 +554,7 @@ const LOUNGE = [];
   const node = group(sofaX, sofaZ);
   box(3, 0.45, 1, M.sofa, 0, 0.3, 0, node); box(3, 0.7, 0.25, M.sofa, 0, 0.75, -0.4, node);
   box(0.25, 0.6, 1, M.sofa, -1.5, 0.45, 0, node); box(0.25, 0.6, 1, M.sofa, 1.5, 0.45, 0, node);
-  const rug = box(4.4, 0.02, 2.6, mat("#e7ddd0", { roughness: 0.95 }), sofaX, 0.01, 4.2); rug.castShadow = false;
+  const rug = box(4.4, 0.02, 2.6, textured("#e7ddd0", "carpet", 3, 2, { roughness: 1 }), sofaX, 0.01, 4.2); rug.castShadow = false;
   const outside = sofaX + 2.1;
   for (const dx of [-0.9, 0, 0.9]) LOUNGE.push(spot(sofaX + dx, sofaZ + 0.1, 0, "lounge", [[outside, AISLE_Z + 0.5], [outside, 5.0], [sofaX + dx, 5.0]]));
   const counterX = x0 + 8.6;
@@ -509,7 +596,7 @@ function meetingRoom(x0, x1) {
   glass(0.05, z1 - z0, x0, cz);
   glass(x1 - x0 - door, 0.05, (x0 + door + x1) / 2, z1);
   box(0.06, 2.5, 0.06, M.metal, x0, 1.25, z1); box(0.06, 2.5, 0.06, M.metal, x0 + door, 1.25, z1);
-  const rug = box(x1 - x0 - 0.3, 0.01, z1 - z0 - 0.3, mat("#5f5670", { roughness: 1 }), cx, 0.03, cz); rug.castShadow = false;
+  const rug = box(x1 - x0 - 0.3, 0.01, z1 - z0 - 0.3, textured("#5f5670", "carpet", 3, 4, { roughness: 1 }), cx, 0.03, cz); rug.castShadow = false;
   box(1.2, 0.07, 2.4, M.darkWood, cx, 0.76, cz + 0.2); box(0.12, 0.72, 1.8, M.dark, cx, 0.37, cz + 0.2);
   for (const side of [-1, 1]) for (const dz of [-0.6, 0.2, 1.0]) chair(cx + side * 0.95, cz + dz, side > 0 ? -Math.PI / 2 : Math.PI / 2);
   box(2.0, 1.15, 0.08, M.dark, cx, 2.0, z0 + 0.06); plane(1.9, 1.05, TEX.chart, scene, cx, 2.0, z0 + 0.105);
@@ -522,10 +609,10 @@ function officeDetails() {
     const [x0, x1] = ZONE_BOUNDS[zone.key];
     const brand = new THREE.Color(zone.color);
     // Rugs under the desk row and the table row.
-    const rugMat = mat(brand.clone().lerp(new THREE.Color("#5a5f6b"), 0.45), { roughness: 1 });
+    const rugMat = textured(brand.clone().lerp(new THREE.Color("#5a5f6b"), 0.45), "carpet", 6, 2, { roughness: 1 });
     const backEnd = zone.key === "hq" ? x0 + 13.9 : x1 - 0.5;
     const back = box(backEnd - (x0 + 3.5), 0.01, SEAT_Z + 0.75 - (DESK_Z - 0.55), rugMat, (x0 + 3.5 + backEnd) / 2, 0.03, (DESK_Z - 0.55 + SEAT_Z + 0.75) / 2); back.castShadow = false;
-    const mid = box(5.8, 0.01, 2.5, mat(brand.clone().lerp(new THREE.Color("#ffffff"), 0.35), { roughness: 1 }), x0 + 5.1, 0.03, MID_Z + 0.25); mid.castShadow = false;
+    const mid = box(5.8, 0.01, 2.5, textured(brand.clone().lerp(new THREE.Color("#ffffff"), 0.35), "carpet", 4, 2, { roughness: 1 }), x0 + 5.1, 0.03, MID_Z + 0.25); mid.castShadow = false;
     // Framed posters between the window and the clock.
     const posterX = zone.key === "hq" ? x0 + 8.8 : x0 + 9.2;
     if (zone.key === "hq") for (const [dx, color] of [[-0.45, M.art[1]], [0.45, M.art[0]]]) { box(0.7, 0.9, 0.04, M.frame, posterX + dx, 2.5, ROOM.minZ + 0.03); box(0.56, 0.76, 0.02, color, posterX + dx, 2.5, ROOM.minZ + 0.06); }
@@ -822,7 +909,7 @@ function animate() {
     pose(person, t);
   }
   stepCamera(dt);
-  renderer.render(scene, camera);
+  if (composer) { composer.render(dt); watchFrameRate(dt); } else renderer.render(scene, camera);
   placeOverlays();
   requestAnimationFrame(animate);
 }
@@ -924,6 +1011,7 @@ function resize() {
   const { width, height } = host.getBoundingClientRect();
   if (!width || !height) return;
   renderer.setSize(width, height);
+  composer?.setPixelRatio(Math.min(devicePixelRatio, 1.5)); composer?.setSize(width, height);
   camera.aspect = width / height; camera.updateProjectionMatrix();
   const wasHome = firstFit || (Math.abs(goal.distance - fitDistance) < 0.01 && goal.target.distanceTo(homeTarget) < 0.01);
   homeTarget.set(roomCX, 0, roomCZ);
