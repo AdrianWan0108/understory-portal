@@ -39,7 +39,7 @@ or gathering material (for example `reading_brand_guide`, `gathering_assets`,
 | Video Editor | Cuts on two timeline screens, headphones on |
 | Media Buyer (Growth Analyst) | Watches ad charts on screen |
 | Ops (Operations) | Headset at the HQ desk |
-| Finance | Taps a calculator over a stack of receipts (HQ) |
+| Ops & Finance | Taps a calculator over a stack of receipts (HQ) |
 | Sales | On the phone at a standing desk (HQ) |
 
 | State | Meaning |

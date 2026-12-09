@@ -37,7 +37,7 @@
     video: { label: "Video Editor", doing: "剪緊片", icon: "🎬" },
     media: { label: "Media Buyer", doing: "睇緊廣告數", icon: "📈" },
     ops: { label: "Ops", doing: "跟緊進度", icon: "🗂" },
-    finance: { label: "Finance", doing: "計緊數", icon: "🧮" },
+    finance: { label: "Ops & Finance", doing: "計緊數", icon: "🧮" },
     sales: { label: "Sales", doing: "打緊電話", icon: "📞" },
   };
   const CLIENT_ROLES = ["strategist", "designer", "video", "media", "pm"];
@@ -52,7 +52,6 @@
   // not set up, so the office already has the full team.
   const PLANNED = [
     { key: "video", role: "video", name: "Video Editor" },
-    { key: "finance", role: "finance", name: "Finance" },
     { key: "sales", role: "sales", name: "Sales" },
   ];
 
