@@ -1133,7 +1133,7 @@ function adsBoardNode() {
   board.append(head);
   for (const row of rows.slice(0, 4)) {
     const line = document.createElement("div"); line.className = `ads-row ${row.status}`;
-    const label = { boardwalk: "Boardwalk", mvp: "MVP" }[row.client_slug] ?? row.name.split(" (")[0];
+    const label = `${{ boardwalk: "Boardwalk", mvp: "MVP" }[row.client_slug] ?? row.name.split(" (")[0].split(" · ")[0]} ${row.account_id.startsWith("gads-") ? "Google" : "Meta"}`;
     line.append(Object.assign(document.createElement("b"), { textContent: label }),
       Object.assign(document.createElement("span"), { textContent: `今日 ${money(row.spend_today, row.currency)} · 7日 ${money(row.spend_7d, row.currency)}${row.cost_per_result ? ` · ${money(row.cost_per_result, row.currency)}/個` : ""}` }));
     board.append(line);
