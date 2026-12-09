@@ -13,7 +13,7 @@ const draft = {
 test("video editor migration adds the agent and keeps the key constraint in sync", async () => {
   const sql = await readFile(new URL("../supabase/migrations/20261208120000_add_video_editor_agent.sql", import.meta.url), "utf8");
   const keys = sql.match(/check \(key in \(([^)]*)\)\)/)[1].split(",").map((value) => value.trim().replaceAll("'", ""));
-  assert.deepEqual(keys, agentKeySchema.options.filter((key) => key !== "designer"));
+  assert.deepEqual(keys, agentKeySchema.options.filter((key) => !["designer", "media_buyer"].includes(key)));
   assert.match(sql, /'video_editor', 'Video Editor'/);
   assert.match(sql, /"provider":"worker"/);
 });
