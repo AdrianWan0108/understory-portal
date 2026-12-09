@@ -16,6 +16,8 @@ mkdirSync(join(out, "vendor", "three"), { recursive: true });
 for (const file of ["state.js", "office.js", "control.js", "style.css"]) cpSync(join(renderer, file), join(out, file));
 for (const file of ["index.html", "bridge.js", "demo.json"]) cpSync(join(web, file), join(out, file));
 cpSync(join(renderer, "logos"), join(out, "logos"), { recursive: true });
+// The rigged, animated person built in Blender (desktop/ai-office/blender/person.py).
+cpSync(join(renderer, "models"), join(out, "models"), { recursive: true });
 // The public Supabase URL and anon key (the same values the portal ships in its
 // own browser bundle), so the office can keep the AI Workspace sign-in fresh.
 const env = { ...process.env };
@@ -33,6 +35,6 @@ for (const file of ["three.module.js", "three.core.js"]) {
 }
 // Post-processing add-ons (ambient occlusion), served as three/addons/.
 const addons = join(root, "node_modules", "three", "examples", "jsm");
-for (const dir of ["postprocessing", "shaders", "math", "utils"]) if (existsSync(join(addons, dir))) cpSync(join(addons, dir), join(out, "vendor", "three", "addons", dir), { recursive: true });
+for (const dir of ["postprocessing", "shaders", "math", "utils", "loaders"]) if (existsSync(join(addons, dir))) cpSync(join(addons, dir), join(out, "vendor", "three", "addons", dir), { recursive: true });
 if (!existsSync(join(out, "vendor", "three", "three.module.js"))) throw new Error("three is not installed: run npm install.");
 console.log("AI Office copied to public/ai-office");
