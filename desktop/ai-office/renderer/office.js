@@ -226,9 +226,9 @@ function textPanel(textValue, w, h, color, background, weight = 700) {
 // (the biggest: it also has finance, sales, ops and the lounge) and MVP. A
 // stone road runs along the front and through the corridors between them;
 // everyone walks along it from office to office.
-const ZONE_BOUNDS = { boardwalk: [-21, -11], hq: [-9, 9], mvp: [11, 21] };
-const CORRIDORS = [[-11, -9], [9, 11]];
-const ROOM = { minX: -21, maxX: 21, minZ: -10, maxZ: 5.4 };
+const ZONE_BOUNDS = { boardwalk: [-27, -14], hq: [-11, 11], mvp: [14, 27] };
+const CORRIDORS = [[-14, -11], [11, 14]];
+const ROOM = { minX: -27, maxX: 27, minZ: -11, maxZ: 5.4 };
 // Rows of furniture: desks along the back wall, tables in the middle.
 const DESK_Z = ROOM.minZ + 1.0, SEAT_Z = DESK_Z + 1.05, MID_Z = -3.2;
 const OFFICE_FRONT = 1.0; // offices are walled up to here; the road runs in front
@@ -330,12 +330,12 @@ for (const zone of ZONES) {
   box(x1 - x0, 0.14, 0.06, mat(zone.color), cx, 0.07, ROOM.minZ + 0.03);
   const sign = textPanel(zone.name.toUpperCase(), 4.6, 0.62, zone.color, "rgba(255,255,255,0)", 800);
   sign.position.set(x0 + 2.4, 3.45, ROOM.minZ + 0.02); scene.add(sign);
-  const wx = x0 + 6.6;
-  for (const windowX of zone.key === "hq" ? [wx, x0 + 11.0] : [wx]) {
+  const wx = x0 + 7.6;
+  for (const windowX of zone.key === "hq" ? [wx, x0 + 12.6] : [wx]) {
     box(3.4, 1.3, 0.06, M.frame, windowX, 2.75, ROOM.minZ + 0.02); box(3.2, 1.1, 0.04, M.sky, windowX, 2.75, ROOM.minZ + 0.06); box(0.06, 1.1, 0.06, M.frame, windowX, 2.75, ROOM.minZ + 0.08);
     box(3.4, 0.08, 0.22, M.frame, windowX, 2.06, ROOM.minZ + 0.12);
   }
-  wallClock(zone.key === "hq" ? x0 + 13.4 : x0 + 9.2, 3.0, zone.color);
+  wallClock(zone.key === "hq" ? x0 + 15.0 : x0 + 11.4, 3.0, zone.color);
   // Side walls, with the door gap where the office meets the road.
   if (x0 > ROOM.minX) officeWall(x0, ROOM.minZ, OFFICE_FRONT - 0.2, zone.color); else box(0.08, 3.9, OFFICE_FRONT - ROOM.minZ, mat(tint), x0 + 0.01, 2.05, (ROOM.minZ + OFFICE_FRONT) / 2);
   if (x1 < ROOM.maxX) officeWall(x1, ROOM.minZ, OFFICE_FRONT - 0.2, zone.color);
@@ -438,8 +438,12 @@ function deskFrame(parent, width = 1.6) {
 // its agents stand or sit. Spots are in world coordinates; `via` are the
 // waypoints between the aisle and the spot.
 const stations = new Map();
+// A role can have more than one desk in a zone (two video editors): each desk
+// adds its spots to the same station, and each spot keeps its own screens.
 function station(zone, role, spots, screens = []) {
-  stations.set(`${zone}:${role}`, { spots, screens });
+  for (const place of spots) place.screens = screens;
+  const found = stations.get(`${zone}:${role}`);
+  if (found) { found.spots.push(...spots); found.screens.push(...screens); } else stations.set(`${zone}:${role}`, { spots, screens: [...screens] });
 }
 function spot(x, z, facing, pose, via = []) { return { position: new THREE.Vector3(x, 0, z), facing, pose, via: via.map(([vx, vz]) => new THREE.Vector3(vx, 0, vz)) }; }
 const BACK = Math.PI; // facing the back wall
@@ -520,18 +524,20 @@ function clientZone(zone) {
   const [x0] = ZONE_BOUNDS[zone];
   bookshelf(zone, x0, zoneColor[zone]);
   whiteboard(zone, x0 + 1.7);
+  // Two editing desks side by side; both editors share one station.
   monitorDesk(zone, "video", x0 + 5.0, TEX.timeline, (node) => { box(0.3, 0.06, 0.2, M.dark, 0.55, 0.84, 0.2, node); });
-  monitorDesk(zone, "media", x0 + 8.3, TEX.chart);
+  monitorDesk(zone, "video", x0 + 6.9, TEX.timeline, (node) => { box(0.3, 0.06, 0.2, M.dark, 0.55, 0.84, 0.2, node); });
+  monitorDesk(zone, "media", x0 + 9.4, TEX.chart);
   draftingTable(zone, x0 + 3.4);
-  planningTable(zone, x0 + 6.6);
-  if (zone !== "hq") { plant(x0 + 0.6, 4.6, 0.8); plant(x0 + 9.4, 4.6, 0.8); }
+  planningTable(zone, x0 + 7.4);
+  if (zone !== "hq") { plant(x0 + 0.6, 4.6, 0.8); plant(x0 + 12.4, 4.6, 0.8); }
 }
 for (const zone of ZONES) clientZone(zone.key);
 
 // HQ extras: finance with a calculator, ops on a headset, sales on the phone.
 {
   const [x0] = ZONE_BOUNDS.hq;
-  const financeX = x0 + 11.1, opsX = x0 + 12.9, salesX = x0 + 9.6;
+  const financeX = x0 + 11.9, opsX = x0 + 13.7, salesX = x0 + 10.6;
   // Finance desk: no screen, a calculator and stacks of receipts.
   const fin = group(financeX, DESK_Z);
   deskFrame(fin, 1.4);
@@ -568,7 +574,7 @@ const LOUNGE = [];
   box(0.36, 0.44, 0.32, M.dark, counterX - 0.6, 1.23, 4.85); box(0.1, 0.1, 0.1, M.paper, counterX + 0.2, 1.06, 4.7); box(0.1, 0.1, 0.1, M.paper, counterX + 0.4, 1.06, 4.75);
   LOUNGE.push(spot(counterX - 0.7, 3.95, 0, "coffee"), spot(counterX + 0.5, 3.95, 0, "coffee"), spot(counterX + 1.6, 3.7, -0.6, "coffee"));
   cylinder(0.25, 0.25, 0.9, M.paper, x0 + 0.5, 0.45, 4.0); cylinder(0.22, 0.22, 0.55, mat("#9fd3f0", { transparent: true, opacity: 0.8 }), x0 + 0.5, 1.2, 4.0);
-  plant(x0 + 13.4, 4.6, 0.8); plant(x0 + 17.4, 4.6, 0.8);
+  plant(x0 + 15.4, 4.6, 0.8); plant(x0 + 20.4, 4.6, 0.8);
   meetingRoom(ZONE_BOUNDS.hq[1] - 3.6, ZONE_BOUNDS.hq[1] - 0.05);
 }
 // The real people: Karen (CEO) and Adrian (CTO) in their own glass offices in HQ,
@@ -578,16 +584,16 @@ const LOUNGE = [];
 // up until it is answered.
 // Karen (CEO) and Adrian (CTO) each have a glass office in a front corner of HQ.
 const EXEC_ROOMS = {
-  karen: { x0: 4.9, x1: ZONE_BOUNDS.hq[1] - 0.05, z0: -3.8, z1: OFFICE_FRONT, door: [5.15, 6.35], shelf: "right", sign: "CEO" },
-  adrian: { x0: ZONE_BOUNDS.hq[0] + 0.05, x1: -5.0, z0: -2.4, z1: OFFICE_FRONT, door: [-6.25, -5.25], shelf: "left", sign: "CTO" },
+  karen: { x0: ZONE_BOUNDS.hq[1] - 4.1, x1: ZONE_BOUNDS.hq[1] - 0.05, z0: -3.8, z1: OFFICE_FRONT, door: [ZONE_BOUNDS.hq[1] - 3.85, ZONE_BOUNDS.hq[1] - 2.65], shelf: "right", sign: "CEO" },
+  adrian: { x0: ZONE_BOUNDS.hq[0] + 0.05, x1: ZONE_BOUNDS.hq[0] + 4.0, z0: -2.4, z1: OFFICE_FRONT, door: [ZONE_BOUNDS.hq[0] + 2.75, ZONE_BOUNDS.hq[0] + 3.75], shelf: "left", sign: "CTO" },
 };
 const doorX = (room) => (room.door[0] + room.door[1]) / 2;
 const HUMANS = [
-  { key: "karen", name: "Karen", title: "CEO", zone: "hq", x: 7.4, z: -2.0, offsets: [0, -0.75, 0.75, -1.5], via: [[doorX(EXEC_ROOMS.karen), AISLE_Z - 0.4], [doorX(EXEC_ROOMS.karen), 0.2]], look: { shirt: "#c9a6d8", pants: "#2a2d36", hair: "#1c1414", skin: "#f1c9a5", prop: "longHair" } },
-  { key: "adrian", name: "Adrian", title: "CTO", zone: "hq", x: -7.2, z: -0.75, offsets: [0, 0.75, -0.75, 1.5], via: [[doorX(EXEC_ROOMS.adrian), AISLE_Z - 0.4], [doorX(EXEC_ROOMS.adrian), 0.5]], look: { shirt: "#263248", pants: "#3f4a5c", hair: "#151018", skin: "#e8b894", prop: "" } },
+  { key: "karen", name: "Karen", title: "CEO", zone: "hq", x: ZONE_BOUNDS.hq[1] - 1.6, z: -2.0, offsets: [0, -0.75, 0.75, -1.5], via: [[doorX(EXEC_ROOMS.karen), AISLE_Z - 0.4], [doorX(EXEC_ROOMS.karen), 0.2]], look: { shirt: "#c9a6d8", pants: "#2a2d36", hair: "#1c1414", skin: "#f1c9a5", prop: "longHair" } },
+  { key: "adrian", name: "Adrian", title: "CTO", zone: "hq", x: ZONE_BOUNDS.hq[0] + 1.8, z: -0.75, offsets: [0, 0.75, -0.75, 1.5], via: [[doorX(EXEC_ROOMS.adrian), AISLE_Z - 0.4], [doorX(EXEC_ROOMS.adrian), 0.5]], look: { shirt: "#263248", pants: "#3f4a5c", hair: "#151018", skin: "#e8b894", prop: "" } },
   { key: "xiyangcen", name: "Xiyangcen", zone: "hq", x: -0.4, z: -0.35, look: { shirt: "#e2a54b", pants: "#2f3a4a", hair: "#1c1414", skin: "#efc6a0", prop: "" } },
-  { key: "gary", name: "Gary", zone: "mvp", x: ZONE_BOUNDS.mvp[0] + 5.6, z: -0.35, look: { shirt: "#4f9a74", pants: "#2a2d36", hair: "#151018", skin: "#e2b08a", prop: "" } },
-  { key: "sarah", name: "Sarah", zone: "boardwalk", x: ZONE_BOUNDS.boardwalk[0] + 5.6, z: -0.35, look: { shirt: "#ffffff", pants: "#2f3a4a", hair: "#151018", skin: "#e6b48e", prop: "longHair" } },
+  { key: "gary", name: "Gary", zone: "mvp", x: ZONE_BOUNDS.mvp[0] + 6.5, z: -0.35, look: { shirt: "#4f9a74", pants: "#2a2d36", hair: "#151018", skin: "#e2b08a", prop: "" } },
+  { key: "sarah", name: "Sarah", zone: "boardwalk", x: ZONE_BOUNDS.boardwalk[0] + 6.5, z: -0.35, look: { shirt: "#ffffff", pants: "#2f3a4a", hair: "#151018", skin: "#e6b48e", prop: "longHair" } },
 ];
 const seatZ = (human) => human.z - 1.0, visitZ = (human) => human.z + 1.0;
 for (const human of HUMANS) {
@@ -699,7 +705,7 @@ function execOffice(room) {
 // Boardwalk: an eye chart on the back wall and an exam chair with a phoropter.
 function boardwalkExamCorner() {
   const [x0] = ZONE_BOUNDS.boardwalk;
-  const chartX = x0 + 9.2;
+  const chartX = x0 + 11.4;
   const chart = canvasTexture(256, 400, (c, w, h) => {
     c.fillStyle = "#ffffff"; c.fillRect(0, 0, w, h); c.fillStyle = "#111"; c.textAlign = "center"; c.textBaseline = "middle";
     const rows = [["E", 96], ["F P", 58], ["T O Z", 42], ["L P E D", 30], ["P E C F D", 22], ["E D F C Z P", 16], ["F E L O P Z D", 12], ["D E F P O T E C", 9]];
@@ -709,7 +715,7 @@ function boardwalkExamCorner() {
   box(0.72, 1.12, 0.04, M.frame, chartX, 1.75, ROOM.minZ + 0.03);
   plane(0.62, 1.0, chart, scene, chartX, 1.75, ROOM.minZ + 0.06);
   // Exam chair facing the back wall, phoropter on an arm in front of it.
-  const ex = group(x0 + 7.9, -1.1, BACK + 0.8);
+  const ex = group(x0 + 10.1, -1.1, BACK + 0.8);
   cylinder(0.3, 0.36, 0.08, M.dark, 0, 0.04, 0, ex); cylinder(0.08, 0.08, 0.4, M.metal, 0, 0.26, 0, ex);
   box(0.62, 0.14, 0.62, mat("#2f5f8a", { roughness: 0.6 }), 0, 0.52, 0, ex); box(0.62, 0.7, 0.14, mat("#2f5f8a", { roughness: 0.6 }), 0, 0.92, -0.26, ex);
   for (const side of [-0.34, 0.34]) box(0.08, 0.08, 0.5, M.dark, side, 0.7, 0, ex);
@@ -719,12 +725,12 @@ function boardwalkExamCorner() {
   box(0.6, 0.3, 0.14, mat("#3a3d45", { roughness: 0.4 }), 0, 1.32, 0.12, phoropter);
   for (const dx of [-0.17, 0.17]) { const dial = cylinder(0.12, 0.12, 0.05, mat("#e9e6e0"), dx, 1.32, 0.21, phoropter, 20); dial.rotation.x = Math.PI / 2; const lens = cylinder(0.04, 0.04, 0.06, M.dark, dx, 1.32, 0.23, phoropter, 14); lens.rotation.x = Math.PI / 2; }
   // A small instrument stand beside it.
-  box(0.45, 0.8, 0.45, M.frame, x0 + 8.9, 0.4, -0.3); box(0.36, 0.22, 0.3, M.dark, x0 + 8.9, 0.92, -0.3); box(0.1, 0.12, 0.1, M.metal, x0 + 8.9, 1.08, -0.15);
+  box(0.45, 0.8, 0.45, M.frame, x0 + 11.1, 0.4, -0.3); box(0.36, 0.22, 0.3, M.dark, x0 + 11.1, 0.92, -0.3); box(0.1, 0.12, 0.1, M.metal, x0 + 11.1, 1.08, -0.15);
 }
 // MVP: a framed portrait in tribute to Joseph Pilates and a reformer.
 function mvpPilatesCorner() {
   const [x0] = ZONE_BOUNDS.mvp;
-  const photoX = x0 + 9.2;
+  const photoX = x0 + 11.4;
   const portrait = canvasTexture(256, 340, (c, w, h) => {
     const bg = c.createLinearGradient(0, 0, 0, h); bg.addColorStop(0, "#d9cbb0"); bg.addColorStop(1, "#b9a583"); c.fillStyle = bg; c.fillRect(0, 0, w, 280);
     c.fillStyle = "#3d3325";
@@ -741,7 +747,7 @@ function mvpPilatesCorner() {
   box(0.86, 1.12, 0.05, M.darkWood, photoX, 1.8, ROOM.minZ + 0.03);
   plane(0.72, 0.96, portrait, scene, photoX, 1.8, ROOM.minZ + 0.07);
   // Reformer: wood frame on legs, a sliding carriage, springs, foot bar and straps.
-  const rf = group(x0 + 8.2, -2.0, Math.PI / 2);
+  const rf = group(x0 + 10.4, -2.0, Math.PI / 2);
   const frameWood = textured("#d8b48a", "grain", 1, 1, { roughness: 0.5 });
   for (const side of [-0.32, 0.32]) box(2.4, 0.12, 0.08, frameWood, 0, 0.32, side, rf);
   for (const end of [-1.16, 1.16]) box(0.08, 0.12, 0.72, frameWood, end, 0.32, 0, rf);
@@ -762,11 +768,11 @@ function officeDetails() {
     const brand = new THREE.Color(zone.color);
     // Rugs under the desk row and the table row.
     const rugMat = textured(brand.clone().lerp(new THREE.Color("#5a5f6b"), 0.45), "carpet", 6, 2, { roughness: 1 });
-    const backEnd = zone.key === "hq" ? x0 + 13.9 : x1 - 0.5;
+    const backEnd = zone.key === "hq" ? x0 + 14.6 : x1 - 0.5;
     const back = box(backEnd - (x0 + 3.5), 0.01, SEAT_Z + 0.75 - (DESK_Z - 0.55), rugMat, (x0 + 3.5 + backEnd) / 2, 0.03, (DESK_Z - 0.55 + SEAT_Z + 0.75) / 2); back.castShadow = false;
-    const mid = box(5.8, 0.01, 2.5, textured(brand.clone().lerp(new THREE.Color("#ffffff"), 0.35), "carpet", 4, 2, { roughness: 1 }), x0 + 5.1, 0.03, MID_Z + 0.25); mid.castShadow = false;
+    const mid = box(6.8, 0.01, 2.5, textured(brand.clone().lerp(new THREE.Color("#ffffff"), 0.35), "carpet", 4, 2, { roughness: 1 }), x0 + 5.6, 0.03, MID_Z + 0.25); mid.castShadow = false;
     // Framed posters between the window and the clock.
-    const posterX = zone.key === "hq" ? x0 + 8.8 : x0 + 9.2;
+    const posterX = zone.key === "hq" ? x0 + 10.2 : x0 + 11.4;
     if (zone.key === "hq") for (const [dx, color] of [[-0.45, M.art[1]], [0.45, M.art[0]]]) { box(0.7, 0.9, 0.04, M.frame, posterX + dx, 2.5, ROOM.minZ + 0.03); box(0.56, 0.76, 0.02, color, posterX + dx, 2.5, ROOM.minZ + 0.06); }
 
     // A wall shelf with small plants and files above the desks.
@@ -783,16 +789,16 @@ function officeDetails() {
   }
   // HQ: printer, filing cabinets, a bench and a coat stand by the entrance.
   const [h0] = ZONE_BOUNDS.hq;
-  box(0.8, 0.7, 0.6, M.frame, h0 + 14.3, 0.35, -4.6); box(0.7, 0.25, 0.5, mat("#d3d0cb"), h0 + 14.3, 0.82, -4.6); box(0.5, 0.02, 0.35, M.paper, h0 + 14.3, 0.96, -4.6); box(0.2, 0.04, 0.1, mat("#5fd38a", { emissive: "#5fd38a", emissiveIntensity: 0.6 }), h0 + 14.5, 0.86, -4.29);
-  for (let i = 0; i < 2; i++) { box(0.55, 1.3, 0.6, M.metal, h0 + 15.2 + i * 0.6, 0.65, -4.6); for (let d = 0; d < 3; d++) box(0.3, 0.04, 0.02, M.dark, h0 + 15.2 + i * 0.6, 0.3 + d * 0.4, -4.29); }
+  box(0.8, 0.7, 0.6, M.frame, h0 + 15.6, 0.35, -4.6); box(0.7, 0.25, 0.5, mat("#d3d0cb"), h0 + 15.6, 0.82, -4.6); box(0.5, 0.02, 0.35, M.paper, h0 + 15.6, 0.96, -4.6); box(0.2, 0.04, 0.1, mat("#5fd38a", { emissive: "#5fd38a", emissiveIntensity: 0.6 }), h0 + 15.8, 0.86, -4.29);
+  for (let i = 0; i < 2; i++) { box(0.55, 1.3, 0.6, M.metal, h0 + 16.5 + i * 0.6, 0.65, -4.6); for (let d = 0; d < 3; d++) box(0.3, 0.04, 0.02, M.dark, h0 + 16.5 + i * 0.6, 0.3 + d * 0.4, -4.29); }
   for (const [bx, color] of [[h0 + 1.6, "#e2a54b"], [h0 + 5.6, "#7a9d6b"]]) { const bag = new THREE.Mesh(new THREE.SphereGeometry(0.45, 16, 12), mat(color, { roughness: 0.95 })); bag.scale.set(1, 0.6, 1); bag.position.set(bx, 0.27, 3.6); bag.castShadow = true; scene.add(bag); }
   // Benches and planters along the road.
-  for (const x of [-15.5, 15.5]) {
+  for (const x of [-19.5, 19.5]) {
     const bench = group(x, ROOM.maxZ - 0.55);
     box(1.6, 0.06, 0.45, M.wood, 0, 0.45, 0, bench); box(1.6, 0.35, 0.05, M.wood, 0, 0.7, -0.2, bench);
     for (const side of [-0.7, 0.7]) box(0.06, 0.44, 0.4, M.dark, side, 0.22, 0, bench);
   }
-  for (const x of [-19, -12.5, 12.5, 19]) {
+  for (const x of [-24, -15.5, 15.5, 24]) {
     box(1.4, 0.45, 0.5, M.wallEdge, x, 0.23, ROOM.maxZ - 0.4);
     for (let i = 0; i < 5; i++) { const blade = new THREE.Mesh(new THREE.ConeGeometry(0.09, 0.55 + (i % 2) * 0.2, 5), M.leafLight); blade.position.set(x - 0.5 + i * 0.25, 0.7, ROOM.maxZ - 0.4); blade.castShadow = true; scene.add(blade); }
   }
@@ -813,8 +819,8 @@ function cityOutside() {
   const lawn = box(roomW + 10, 0.04, 9, mat("#7fae6a", { roughness: 1 }), roomCX, -0.4, ROOM.maxZ + 5.2); lawn.castShadow = false;
   const road = box(600, 0.03, 8, mat("#4a4f57", { roughness: 1 }), 0, -0.4, ROOM.maxZ + 14); road.castShadow = false;
   for (let x = -120; x < 120; x += 6) box(2.5, 0.01, 0.2, M.paper, x, -0.37, ROOM.maxZ + 14);
-  for (let x = -24; x <= 24; x += 6) tree(x, ROOM.maxZ + 4.2, 0.75 + (Math.abs(x) % 4) * 0.05);
-  for (let x = -60; x <= 60; x += 9) if (Math.abs(x) > 26) tree(x, ROOM.maxZ + 4.2, 0.9);
+  for (let x = -30; x <= 30; x += 6) tree(x, ROOM.maxZ + 4.2, 0.75 + (Math.abs(x) % 4) * 0.05);
+  for (let x = -60; x <= 60; x += 9) if (Math.abs(x) > 32) tree(x, ROOM.maxZ + 4.2, 0.9);
   const windows = canvasTexture(64, 64, (c, w, h) => {
     c.fillStyle = "#8193a6"; c.fillRect(0, 0, w, h);
     for (let y = 0; y < h; y += 16) { c.fillStyle = "#b9cada"; c.fillRect(0, y + 3, w, 9); c.fillStyle = "#8193a6"; for (let x = 0; x < w; x += 16) c.fillRect(x, y, 2, 16); }
@@ -1066,7 +1072,7 @@ function targetFor(info, slot, loungeIndex) {
   // queued, waiting for a person or failed stands beside its desk until it can go on.
   if (WAIT_STATES.has(info.state) || slot >= found.spots.length) {
     const stand = spot(place.position.x + 0.55 + Math.floor(slot / found.spots.length) * 0.6, place.position.z + 0.75, place.facing, info.state === "working" ? "stand" : "wait", place.via.map((point) => [point.x, point.z]));
-    return { ...stand, key: `${zone}:${info.role}:${slot}:wait`, station: found };
+    return { ...stand, screens: place.screens, key: `${zone}:${info.role}:${slot}:wait`, station: found };
   }
   return { ...place, key: `${zone}:${info.role}:${slot}`, station: found };
 }
@@ -1203,7 +1209,7 @@ function lightScreens() {
   for (const entry of stations.values()) for (const screen of entry.screens) screen.material.color.set(SCREEN_TINT.off);
   for (const person of people.values()) {
     if (person.path.length) continue;
-    const screens = person.target.station?.screens ?? [];
+    const screens = person.target.screens ?? person.target.station?.screens ?? [];
     for (const screen of screens) screen.material.color.set(SCREEN_TINT[person.info.state] ?? SCREEN_TINT.off);
   }
 }
