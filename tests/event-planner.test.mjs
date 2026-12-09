@@ -106,7 +106,7 @@ test("events tool authorization uses the agent's tools and the task's plan and c
 test("event planner migration keeps the database and the TypeScript lists in sync", async () => {
   const sql = await readFile(new URL("../supabase/migrations/20261107000000_add_event_planner.sql", import.meta.url), "utf8");
   // "pm", "video_editor" and "designer" are added by their own later migrations (see their tests).
-  for (const key of agentKeySchema.options.filter((key) => !["pm", "video_editor", "designer"].includes(key))) assert.match(sql, new RegExp(`'${key}'`));
+  for (const key of agentKeySchema.options.filter((key) => !["pm", "video_editor", "designer", "media_buyer"].includes(key))) assert.match(sql, new RegExp(`'${key}'`));
   const list = (column) => [...sql.match(new RegExp(`${column} in \\(([^)]*)\\)`))[1].matchAll(/'([^']+)'/g)].map((match) => match[1]);
   assert.deepEqual(list("status text not null default 'todo' check \\(status"), [...EVENT_ITEM_STATUSES]);
   assert.deepEqual(list("kind text not null default 'task' check \\(kind"), [...EVENT_ITEM_KINDS]);

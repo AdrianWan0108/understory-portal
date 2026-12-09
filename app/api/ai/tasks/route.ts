@@ -103,7 +103,7 @@ export async function POST(request: NextRequest) {
   if (MAC_WORKER_AGENTS.has(input.agent)) {
     // A worker on the team Mac (video or design) polls queued tasks for this agent and reports through task-events.
     await admin.from("ai_task_events").insert({ task_id: id, run_id: runId, event_key: `${input.idempotency_key}:queued_for_mac`, kind: "dispatched",
-      summary: input.agent === "designer" ? "Queued for the Mac design worker." : "Queued for the Mac video worker.", actor_profile_id: actor.id, correlation_id: correlationId });
+      summary: `Queued for the Mac ${input.agent === "designer" ? "design" : input.agent === "media_buyer" ? "ads" : "video"} worker.`, actor_profile_id: actor.id, correlation_id: correlationId });
   } else if (base && secret && secret.length >= 32) {
     try {
       const endpoint = new URL(`${base.replace(/\/$/, "")}/ai-task`);

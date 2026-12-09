@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-export const agentKeySchema = z.enum(["operations", "content", "research", "creative", "growth", "events", "pm", "video_editor", "designer"]);
+export const agentKeySchema = z.enum(["operations", "content", "research", "creative", "growth", "events", "pm", "video_editor", "designer", "media_buyer"]);
 export const providerSchema = z.enum(["anthropic", "openai", "perplexity", "worker"]);
 export const taskStatusSchema = z.enum(["queued", "running", "waiting_for_input", "waiting_for_approval", "completed", "failed", "cancelled"]);
 export const runStatusSchema = z.enum(["queued", "running", "completed", "failed", "partial", "refused", "timed_out"]);
@@ -173,9 +173,33 @@ export const designDraftSchema = z.object({
   frames: z.number().int().min(0).max(200), caption: z.string().max(3000).nullable(), brand_applied: z.boolean(),
   notes: z.string().max(5000), open_questions: z.array(z.string().min(1).max(500)).max(20), requires_human_review: z.literal(true),
 }).strict();
+// Media Buyer: a weekly (or on request) Meta ads report, read-only. Every recommended change is only a
+// proposal; nothing is changed in an ad account without an approval from a person.
+const adsMoneySchema = z.number().min(0).max(100_000_000);
+export const adsReportSchema = z.object({
+  schema_version: version, kind: z.literal("ads_report"),
+  period: z.object({ start: z.iso.date(), end: z.iso.date() }).strict(),
+  headline: z.string().min(1).max(300), summary: z.string().min(1).max(3000),
+  accounts: z.array(z.object({
+    account_id: z.string().min(1).max(40), name: z.string().min(1).max(200), client: z.string().max(200).nullable(), currency: z.string().length(3),
+    spend: adsMoneySchema, previous_spend: adsMoneySchema.nullable(), results: z.string().max(300), cost_per_result: adsMoneySchema.nullable(),
+    status: z.enum(["healthy", "watch", "problem", "no_spend"]),
+  }).strict()).max(30),
+  findings: z.array(z.object({
+    account_id: z.string().min(1).max(40), severity: z.enum(["info", "watch", "problem"]), title: z.string().min(1).max(200), detail: z.string().max(1000),
+  }).strict()).max(40),
+  recommendations: z.array(z.object({
+    account_id: z.string().min(1).max(40), entity: z.string().max(300),
+    action: z.enum(["change_ad_budget", "change_ad_targeting", "change_ad_creative", "change_ad_campaign", "pause", "resume", "new_test", "other"]),
+    change: z.string().min(1).max(500), reason: z.string().min(1).max(1000), risk_level: z.enum(["low", "medium", "high"]),
+    requires_approval: z.literal(true),
+  }).strict()).max(20),
+  open_questions: z.array(z.string().min(1).max(500)).max(20),
+  requires_human_review: z.literal(true),
+}).strict();
 export const structuredOutputSchema = z.discriminatedUnion("kind", [
   extractedProjectTaskSchema, contentSuggestionSchema, researchResultSchema, creativeBriefSchema,
-  analyticsInsightSchema, operationsResultSchema, contentResultSchema, videoEditBriefSchema, eventBriefSchema, pmPlanSchema, pmBriefSchema, videoDraftSchema, designDraftSchema, slackAgentResponseSchema, approvalRequestSchema,
+  analyticsInsightSchema, operationsResultSchema, contentResultSchema, videoEditBriefSchema, eventBriefSchema, pmPlanSchema, pmBriefSchema, videoDraftSchema, designDraftSchema, adsReportSchema, slackAgentResponseSchema, approvalRequestSchema,
 ]);
 
 export const createAiTaskSchema = z.object({
