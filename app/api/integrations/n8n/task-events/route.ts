@@ -3,7 +3,8 @@ import { aiAdmin, aiError } from "@/lib/ai-workspace/server";
 import { taskEventSchema, type EventBrief, type PmBrief, type PmPlan } from "@/lib/ai-workspace/schemas";
 import { verifyAiPayload } from "@/lib/ai-workspace/signatures";
 import { HIGH_RISK_ACTIONS, requiresHumanApproval } from "@/lib/ai-workspace/policy";
-import { eventBriefSlackMessage, pmBriefSlackMessage, pmPlanSlackMessage } from "@/lib/ai-workspace/slack-message";
+import { eventBriefSlackMessage, pmBriefSlackMessage, pmEventChannelSlackMessage, pmPlanSlackMessage } from "@/lib/ai-workspace/slack-message";
+import { loadPmEvents } from "@/lib/ai-workspace/pm-events";
 import { sendSlackMessage, type SlackWebhookTarget } from "@/lib/slack";
 
 export const runtime = "nodejs";
@@ -73,7 +74,15 @@ async function postPmOutput(output: PmBrief | PmPlan, taskId: string, origin: st
     const base = process.env.FRONTEND_URL?.replace(/\/$/, "") || origin;
     const url = `${base}/team-hub/ai-workspace/tasks/${taskId}`;
     if (output.kind === "pm_brief") {
-      await sendSlackMessage("admin", pmBriefSlackMessage({ ...output, url }));
+      // Event plans are read from the board here, not from the model, so the
+      // brief always carries them (the Event Planner's daily post is folded in).
+      const events = await loadPmEvents(null).catch(() => []);
+      await sendSlackMessage("admin", pmBriefSlackMessage({ ...output, url, events }));
+      const eventsUrl = `${base}/team-hub/ai-workspace/events`;
+      for (const event of events) {
+        if (!event.slack_target || event.slack_target === "admin") continue;
+        await sendSlackMessage(event.slack_target as SlackWebhookTarget, pmEventChannelSlackMessage({ as_of: output.as_of, event, url: eventsUrl })).catch(() => undefined);
+      }
       return;
     }
     const { data: task } = await aiAdmin().from("ai_tasks").select("title").eq("id", taskId).maybeSingle();

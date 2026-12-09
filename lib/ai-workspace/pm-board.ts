@@ -59,8 +59,23 @@ export type PmBoardSummary = {
   needs_action: PmBoardItem[];
   ai_stuck: PmBoardItem[];
   by_owner: Array<{ owner: string; overdue: number; due_soon: number; needs_action: number }>;
+  events: PmEventBoard[];
   fingerprint: string;
 };
+
+// Event plans (planning or live) folded into the PM's daily brief, so the
+// studio gets one morning brief instead of a separate Event Planner check.
+// Structural copy of the fields of EventBoardSummary that the brief uses.
+export type PmEventItem = { id: string; title: string; owner: string | null; due_date: string | null; status: string; blocker: string | null; waiting_on: string | null };
+export type PmEventInput = {
+  plan_id: string; title: string; slack_target: string | null; start_date: string; end_date: string; days_to_start: number;
+  stage: "before" | "live" | "after"; progress: { done: number; total: number; percent: number };
+  blocked: PmEventItem[]; waiting: PmEventItem[]; overdue: PmEventItem[]; due_soon: PmEventItem[];
+};
+export type PmEventBoard = PmEventInput;
+const eventItem = (item: PmEventItem): PmEventItem => ({
+  id: item.id, title: item.title, owner: item.owner, due_date: item.due_date, status: item.status, blocker: item.blocker, waiting_on: item.waiting_on,
+});
 
 // A project is finished once approved. A post is finished once posted, or once
 // it is scheduled and its production is complete.
@@ -84,7 +99,7 @@ function dated(ref_type: PmBoardItem["ref_type"], row: { id: string; title: stri
 }
 
 export function summarizePmBoard(input: {
-  projects: PmProjectRecord[]; posts: PmPostRecord[]; aiTasks: PmAiTaskRecord[]; today: string; now?: number;
+  projects: PmProjectRecord[]; posts: PmPostRecord[]; aiTasks: PmAiTaskRecord[]; events?: PmEventInput[]; today: string; now?: number;
 }): PmBoardSummary {
   const { today } = input;
   const soonEnd = addDays(today, PM_SOON_DAYS);
@@ -141,8 +156,17 @@ export function summarizePmBoard(input: {
 
   // Changes only when something on the lists changes, so n8n can skip the model
   // call on a quiet day.
-  const fingerprint = createHash("sha256").update(JSON.stringify([overdue, dueSoon, needsAction, aiStuck].map((list) =>
-    list.map((item) => [item.ref_type, item.id, item.status, item.due_date, item.reason])))).digest("hex").slice(0, 16);
+  const events: PmEventBoard[] = (input.events ?? []).map((event) => ({
+    plan_id: event.plan_id, title: event.title, slack_target: event.slack_target, start_date: event.start_date, end_date: event.end_date,
+    days_to_start: event.days_to_start, stage: event.stage, progress: event.progress,
+    blocked: event.blocked.slice(0, PM_LIST_LIMIT).map(eventItem), waiting: event.waiting.slice(0, PM_LIST_LIMIT).map(eventItem),
+    overdue: event.overdue.slice(0, PM_LIST_LIMIT).map(eventItem), due_soon: event.due_soon.slice(0, PM_LIST_LIMIT).map(eventItem),
+  }));
+  const fingerprint = createHash("sha256").update(JSON.stringify([
+    ...[overdue, dueSoon, needsAction, aiStuck].map((list) => list.map((item) => [item.ref_type, item.id, item.status, item.due_date, item.reason])),
+    events.map((event) => [event.plan_id, event.progress.done, event.progress.total,
+      ...[event.blocked, event.waiting, event.overdue, event.due_soon].map((list) => list.map((item) => [item.id, item.status, item.due_date]))]),
+  ])).digest("hex").slice(0, 16);
 
   return {
     today,
@@ -152,6 +176,7 @@ export function summarizePmBoard(input: {
     needs_action: needsAction.slice(0, PM_LIST_LIMIT),
     ai_stuck: aiStuck.slice(0, PM_LIST_LIMIT),
     by_owner: byOwner,
+    events,
     fingerprint,
   };
 }
@@ -161,7 +186,7 @@ type PmToolTask = { id: string; client_id: string | null } | null;
 type PmToolConfig = { allowed_tools: string[] | null; permitted_client_ids: string[] | null } | null;
 
 export type PmToolAuthorization =
-  | { ok: true; clientIds: string[] | null }
+  | { ok: true; clientIds: string[] | null; eventsAllowed: boolean }
   | { ok: false; reason: "task_or_run_not_found" | "tool_not_allowed" | "client_scope_conflict" };
 
 // Scope: the task's client, else the agent's permitted clients, else every
@@ -171,12 +196,13 @@ export function authorizePmBoardRequest(input: { request: { task_id: string; fil
   if (!run || run.task_id !== request.task_id || !task || task.id !== request.task_id) return { ok: false, reason: "task_or_run_not_found" };
   if (!config?.allowed_tools?.includes("pm_board")) return { ok: false, reason: "tool_not_allowed" };
   const permitted = config.permitted_client_ids ?? [];
+  const eventsAllowed = config.allowed_tools.includes("events");
   const requested = request.filters.client_id ?? null;
   if (task.client_id && requested && requested !== task.client_id) return { ok: false, reason: "client_scope_conflict" };
   const clientId = task.client_id ?? requested;
   if (clientId) {
     if (permitted.length && !permitted.includes(clientId)) return { ok: false, reason: "client_scope_conflict" };
-    return { ok: true, clientIds: [clientId] };
+    return { ok: true, clientIds: [clientId], eventsAllowed };
   }
-  return { ok: true, clientIds: permitted.length ? permitted : null };
+  return { ok: true, clientIds: permitted.length ? permitted : null, eventsAllowed };
 }

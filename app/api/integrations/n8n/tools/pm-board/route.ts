@@ -8,6 +8,7 @@ import {
   PM_AI_TASK_SELECT, PM_POST_SELECT, PM_PROJECT_SELECT, authorizePmBoardRequest, summarizePmBoard,
   type PmAiTaskRecord, type PmPostRecord, type PmProjectRecord,
 } from "@/lib/ai-workspace/pm-board";
+import { loadPmEvents } from "@/lib/ai-workspace/pm-events";
 
 export const runtime = "nodejs";
 
@@ -62,11 +63,18 @@ export async function POST(request: NextRequest) {
     projectQuery, postQuery, input.filters.include_ai_tasks ? aiQuery : Promise.resolve({ data: [], error: null }),
   ]);
   if (projects.error || posts.error || aiTasks.error) return aiError("Could not read the project board.", 500);
+  // Event plans ride along in the same brief (the Event Planner's daily check is
+  // folded in here) when the PM is allowed the events tool.
+  let events: Awaited<ReturnType<typeof loadPmEvents>> = [];
+  if (authorization.eventsAllowed) {
+    try { events = await loadPmEvents(authorization.clientIds); } catch { return aiError("Could not read event plans.", 500); }
+  }
 
   const board = summarizePmBoard({
     projects: (projects.data ?? []) as unknown as PmProjectRecord[],
     posts: (posts.data ?? []) as unknown as PmPostRecord[],
     aiTasks: (aiTasks.data ?? []) as unknown as PmAiTaskRecord[],
+    events,
     today: todayIn(PM_TIME_ZONE),
   });
   return Response.json({ schema_version: 1, tool: "pm_board", time_zone: PM_TIME_ZONE, board });
