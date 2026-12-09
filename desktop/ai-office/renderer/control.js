@@ -104,7 +104,8 @@
   async function renderTask(info, task) {
     section("手頭嘅 task");
     const card = el("div", "console-card");
-    card.append(el("strong", "", task.title), el("small", `pill ${task.status}`, `${STATUS_TEXT[task.status] ?? task.status}${task.current_stage ? ` · ${task.current_stage.replace(/_/g, " ")}` : ""}`));
+    const sentBack = task.status === "waiting_for_input" && task.approval_status === "changes_requested";
+    card.append(el("strong", "", task.title), el("small", `pill ${task.status}`, sentBack ? "收到你嘅 comment，等開工改" : `${STATUS_TEXT[task.status] ?? task.status}${task.current_stage ? ` · ${task.current_stage.replace(/_/g, " ")}` : ""}`));
     body.append(card);
     if (!canControl()) return;
     const loading = note("讀緊詳情…", "muted");
@@ -139,7 +140,7 @@
       const last = (detail.approvals ?? []).filter((approval) => approval.decision_comment).sort((a, b) => String(b.decision_at).localeCompare(String(a.decision_at)))[0];
       section("你嘅 comment");
       if (last) body.append(el("p", "console-summary", last.decision_comment));
-      note(full.input_payload?.session ? "佢會照呢個 comment 剪下一 round，剪好會再拎嚟俾你批。" : "佢會照呢個 comment 改，改好會再拎嚟俾你批。", "muted");
+      note(full.input_payload?.session ? "剪片對話下一次行嘅時候會讀呢個 comment，照住剪下一 round（佢一開工，呢度就會變「剪緊片」），剪好再拎嚟俾你批。" : "佢會照呢個 comment 改，改好會再拎嚟俾你批。", "muted");
     } else if (["completed", "waiting_for_input"].includes(full.status) && info.enabled !== false && !full.input_payload?.session) {
       section("要改？");
       actions.append(button("✏️ 叫佢改", "warn", async () => {
