@@ -12,6 +12,12 @@ export type AiWorkspaceActor = {
   fullName: string;
 };
 
+// The AI Office (Team Hub page, or the bare page the desktop app opens) is
+// where the team is run from, so sign-in may return there.
+export function isAiOfficePath(pathname: string) {
+  return pathname === "/team-hub/ai-office" || pathname === "/ai-office/index.html";
+}
+
 export function getSafeAiWorkspaceNext(value: string | null | undefined) {
   if (!value || !value.startsWith("/") || value.startsWith("//") || value.includes("\\")) {
     return AI_WORKSPACE_PATH;
@@ -21,7 +27,7 @@ export function getSafeAiWorkspaceNext(value: string | null | undefined) {
     const parsed = new URL(value, "https://understory.invalid");
     const isWorkspacePath =
       parsed.origin === "https://understory.invalid" &&
-      (parsed.pathname === AI_WORKSPACE_PATH || parsed.pathname.startsWith(`${AI_WORKSPACE_PATH}/`)) &&
+      (parsed.pathname === AI_WORKSPACE_PATH || parsed.pathname.startsWith(`${AI_WORKSPACE_PATH}/`) || isAiOfficePath(parsed.pathname)) &&
       parsed.pathname !== AI_WORKSPACE_CALLBACK_PATH;
     return isWorkspacePath
       ? `${parsed.pathname}${parsed.search}${parsed.hash}`

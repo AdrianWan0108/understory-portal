@@ -106,3 +106,12 @@ Karen and Adrian sit at desks in Understory HQ, Gary at MVP and Sarah at Boardwa
 approval walks to whoever asked for the task (Karen by default) and stands at their desk with its hand up; an
 agent waiting for a comment on a client task walks to that client's person. Their tag counts what is waiting.
 Only working agents sit; queued and failed agents stand by their own desk.
+
+## Running the team from the office
+
+The AI Office is now where the team is run from; the AI Workspace is the backend (data, history, usage, settings).
+Click an agent to see its task, open what it made, approve / ask for changes / reject, retry or cancel, or hand it a
+new task. Click Karen, Adrian, Gary or Sarah (or the yellow "等你批" button) to see what is waiting for them. Every
+action calls the portal's own `/api/ai/*` endpoints with the person's AI Workspace sign-in, so the same owner checks
+apply; without a sign-in the office is read-only and shows a sign-in button. The desktop app opens the portal's
+`/ai-office/index.html` directly (menu: Office ▸ Back to the office / Open the AI Workspace backend).

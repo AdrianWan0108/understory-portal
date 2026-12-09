@@ -775,6 +775,7 @@ function syncHumans(visits) {
     if (!person) {
       person = { ...makePerson(human.look, "human", false), key: human.key, path: [], target: { ...spot(human.x, HUMAN_SEAT_Z, 0, "sit"), key: `human:${human.key}` } };
       person.root.position.copy(person.target.position); person.root.rotation.y = 0;
+      person.root.traverse((node) => { node.userData.human = human.key; });
       scene.add(person.root);
       person.tag = document.createElement("div"); person.tag.className = "tag human"; tagLayer.append(person.tag);
       humans.set(human.key, person);
@@ -1234,15 +1235,23 @@ function personAt(event) {
   const rect = renderer.domElement.getBoundingClientRect();
   pointer.set((event.clientX - rect.left) / rect.width * 2 - 1, -((event.clientY - rect.top) / rect.height) * 2 + 1);
   raycaster.setFromCamera(pointer, camera);
-  const hits = raycaster.intersectObjects([...people.values()].filter((person) => person.root.visible).map((person) => person.root), true);
-  return hits.length ? people.get(hits[0].object.userData.key) ?? null : null;
+  const hits = raycaster.intersectObjects([...people.values(), ...humans.values()].filter((person) => person.root.visible).map((person) => person.root), true);
+  if (!hits.length) return null;
+  const data = hits[0].object.userData;
+  return data.human ? { human: data.human } : people.get(data.key) ?? null;
 }
-function openAgent(key) {
+// Clicking an agent opens its console (task, approve / ask for changes, new
+// task); clicking a person lists what is waiting for them.
+function openAgent(key, taskId) {
   const info = office.find((item) => item.key === key);
   if (!info || info.planned) return;
-  selectedKey = key; renderDrawer();
-  void window.office.open(info.current?.portal_deep_link ?? `/team-hub/ai-workspace/tasks?agent=${encodeURIComponent(info.key)}`);
+  selectedKey = key; renderDrawer(); closeDrawer();
+  void window.OfficeControl.openAgent(info, snapshot?.tasks ?? [], taskId);
 }
+function openHuman(key) { closeDrawer(); window.OfficeControl.openHuman(key, office); }
+window.addEventListener("office-open-agent", (event) => openAgent(event.detail.key, event.detail.taskId));
+window.addEventListener("office-refresh", () => { setTimeout(() => void refresh(), 600); });
+window.addEventListener("office-console-closed", () => { selectedKey = null; });
 const zoneName = Object.fromEntries(ZONES.map((zone) => [zone.key, zone.name]));
 function describe(info) {
   if (info.planned) return "呢個崗位未有 AI 員工。";
@@ -1268,7 +1277,7 @@ renderer.domElement.addEventListener("mousemove", (event) => {
   if (person?.info) showTooltip(person.info, event.clientX, event.clientY); else tooltip.hidden = true;
 });
 renderer.domElement.addEventListener("mouseleave", () => { hoveredKey = null; tooltip.hidden = true; });
-renderer.domElement.addEventListener("click", (event) => { if (dragged >= 4) return; const person = personAt(event); if (person) openAgent(person.key); });
+renderer.domElement.addEventListener("click", (event) => { if (dragged >= 4) return; const person = personAt(event); if (person?.human) openHuman(person.human); else if (person) openAgent(person.key); });
 
 // ---------- HUD and drawer ----------
 const drawer = document.getElementById("drawer");
@@ -1321,7 +1330,7 @@ function renderDrawer() {
   document.getElementById("feed").replaceChildren(...(events.length ? events.map((event) => {
     const task = tasks.get(event.task_id);
     const item = el("li"); const button = el("button", "", event.summary);
-    button.type = "button"; button.addEventListener("click", () => void window.office.open(task?.portal_deep_link ?? `/team-hub/ai-workspace/tasks/${event.task_id}`));
+    button.type = "button"; button.addEventListener("click", () => (task ? openAgent(task.assigned_agent, task.id) : undefined));
     item.append(button, el("small", "", [names.get(task?.assigned_agent) ?? "AI", task?.title, ago(event.created_at)].filter(Boolean).join(" · ")));
     return item;
   }) : [el("li", "", "未有 activity。")]));
@@ -1347,7 +1356,7 @@ function renderEventBoards() {
     return card;
   }));
 }
-document.getElementById("approvals").addEventListener("click", () => void window.office.open("/team-hub/ai-workspace/approvals"));
+document.getElementById("approvals").addEventListener("click", () => openHuman(null));
 
 // ---------- data ----------
 function setStatus(kind, message) {
@@ -1358,6 +1367,7 @@ async function refresh() {
   const result = await window.office.snapshot();
   if (result.error === "not_configured") { setStatus("bad", "未連接"); void showSettings(); return; }
   if (result.error === "bad_token") { setStatus("bad", "Token 唔啱"); void showSettings("Token 唔啱，請再貼一次。"); return; }
+  if (result.error === "signed_out") { setStatus("bad", "請先登入"); window.OfficeControl.signInPrompt(); return; }
   if (result.error) { setStatus("bad", `連唔到 portal（${result.error}）`); return; }
   snapshot = result.data;
   office = deriveOffice(snapshot);

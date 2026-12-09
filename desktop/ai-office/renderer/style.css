@@ -106,3 +106,41 @@ h2 { margin: 8px 0 0; font-size: 14px; }
 .view-controls { position: absolute; right: 18px; bottom: 18px; z-index: 6; display: flex; flex-direction: column; gap: 6px; padding: 6px; border-radius: 14px; background: rgba(255, 255, 255, 0.92); box-shadow: 0 6px 20px rgba(0, 0, 0, 0.25); }
 .view-controls button { width: 36px; height: 36px; border: 0; border-radius: 10px; background: #f3f0f7; color: #321d4b; font-size: 17px; line-height: 1; cursor: pointer; }
 .view-controls button:hover { background: #e6dcf0; }
+
+/* ---------- console: run the AI team from the office ---------- */
+.console { position: absolute; top: 0; left: 0; bottom: 0; z-index: 6; display: flex; flex-direction: column; gap: 10px; width: min(400px, 94vw); padding: 18px; overflow-y: auto; border-right: 1px solid var(--line); background: var(--panel); box-shadow: 12px 0 40px rgb(0 0 0 / .3); animation: slide-left .18s ease-out; }
+.console[hidden] { display: none; }
+@keyframes slide-left { from { transform: translateX(-30px); opacity: 0; } }
+.console-body { display: flex; flex-direction: column; gap: 9px; }
+.console-h { margin: 8px 0 0; color: var(--muted); font-size: 11px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
+.console-card { display: grid; gap: 4px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; background: #fff; }
+.console-card strong { font-size: 14px; }
+.console-note { margin: 0; font-size: 13px; line-height: 1.45; }
+.console-note.muted { color: var(--muted); }
+.console-note.bad { color: #b42318; font-weight: 600; }
+.console-summary { margin: 0; padding: 9px 11px; border-radius: 8px; background: #f6f4f8; font-size: 12.5px; line-height: 1.5; white-space: pre-wrap; }
+.console-brief summary { cursor: pointer; color: var(--muted); font-size: 12px; font-weight: 700; }
+.console-brief p { margin: 6px 0 0; font-size: 12.5px; line-height: 1.5; white-space: pre-wrap; }
+.console-links { display: flex; flex-wrap: wrap; gap: 6px; }
+.console-link { padding: 5px 10px; border-radius: 999px; background: #eef1fb; color: #2f55a4; font-size: 12px; font-weight: 700; text-decoration: none; }
+.console-qs { margin: 0; padding-left: 18px; font-size: 13px; line-height: 1.5; }
+.console-input { width: 100%; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; background: #fff; color: var(--text); font: inherit; font-size: 13px; resize: vertical; }
+.console-input:focus { outline: 2px solid var(--accent); border-color: transparent; }
+.console-form { display: grid; gap: 7px; }
+.console-actions { display: flex; flex-wrap: wrap; gap: 7px; }
+.console-btn { padding: 8px 13px; border: 0; border-radius: 8px; background: #eceef2; color: var(--text); font-size: 13px; font-weight: 700; }
+.console-btn.ok { background: #1d7a4a; color: #fff; }
+.console-btn.warn { background: #f2c14e; color: #3b2a04; }
+.console-btn.bad { background: #fde2e1; color: #b42318; }
+.console-btn.ghost { background: transparent; color: var(--muted); text-decoration: underline; padding-left: 0; }
+.console-btn:disabled { opacity: .5; cursor: default; }
+.console-list { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.console-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; width: 100%; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; background: #fff; color: var(--text); font-size: 12.5px; text-align: left; }
+.console-row:hover { border-color: var(--accent); }
+.console-done { margin: 30px 0; font-size: 16px; font-weight: 700; text-align: center; }
+.pill { flex: none; padding: 2px 8px; border-radius: 999px; background: #eceef2; color: var(--muted); font-size: 11px; font-weight: 700; }
+.pill.waiting_for_approval, .pill.waiting_for_input { background: #fdf0c8; color: #7a5400; }
+.pill.running { background: #dff3e7; color: #1d7a4a; }
+.pill.failed { background: #fde2e1; color: #b42318; }
+.tag.human .name { padding: 1px 7px; border-radius: 6px; background: #321d4b; color: #fff; text-shadow: none; }
+.tag.human { pointer-events: none; }
