@@ -147,13 +147,13 @@ export default function WeeklySummary({
   }
 
   return (
-    <section className="overflow-hidden rounded-[24px] border border-[#D7CBE0] bg-white shadow-[0_8px_28px_rgba(40,21,79,0.055)]">
+    <section className="overflow-hidden rounded-2xl border border-[#D7CBE0] bg-white">
       <header className="border-b border-[#E5DBEA] bg-[#FFFDF8] px-5 py-5 sm:px-6">
         <div className="flex flex-wrap items-start justify-between gap-3">
-          <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-[#7D4698]">
+          <p className="text-xs font-bold text-[#7D4698]">
             Selected week
           </p>
-          <label className="text-[9px] font-bold uppercase tracking-[0.12em] text-[#75647F]">
+          <label className="text-xs font-bold text-[#75647F]">
             Week containing
             <input
               type="date"
@@ -188,7 +188,7 @@ export default function WeeklySummary({
           {Array.from({ length: 3 }).map((_, index) => (
             <div
               key={index}
-              className="h-24 animate-pulse rounded-[18px] bg-[#EEE3FA]"
+              className="h-24 animate-pulse rounded-xl bg-[#EEE3FA]"
             />
           ))}
         </div>
@@ -202,24 +202,24 @@ export default function WeeklySummary({
       ) : summary ? (
         <>
           <div className="grid gap-3 p-5 sm:grid-cols-3 sm:p-6">
-            <div className="rounded-[18px] bg-[#F7F1FA] p-4">
-              <p className="text-[9px] font-bold uppercase tracking-[0.14em] text-[#8B7895]">
+            <div className="rounded-xl bg-[#F7F1FA] p-4">
+              <p className="text-xs font-bold text-[#8B7895]">
                 Logged
               </p>
               <p className="mt-2 text-2xl font-semibold text-[#341F60]">
                 {hours(summary.loggedHours)}h
               </p>
             </div>
-            <div className="rounded-[18px] bg-[#F7F1FA] p-4">
-              <p className="text-[9px] font-bold uppercase tracking-[0.14em] text-[#8B7895]">
+            <div className="rounded-xl bg-[#F7F1FA] p-4">
+              <p className="text-xs font-bold text-[#8B7895]">
                 Weekly cap
               </p>
               <p className="mt-2 text-2xl font-semibold text-[#341F60]">
                 {hours(summary.weeklyCap)}h
               </p>
             </div>
-            <div className="rounded-[18px] bg-[#F7F1FA] p-4">
-              <p className="text-[9px] font-bold uppercase tracking-[0.14em] text-[#8B7895]">
+            <div className="rounded-xl bg-[#F7F1FA] p-4">
+              <p className="text-xs font-bold text-[#8B7895]">
                 Estimated pay
               </p>
               <p className="mt-2 text-2xl font-semibold text-[#341F60]">
@@ -276,7 +276,7 @@ export default function WeeklySummary({
                           type="button"
                           disabled={Boolean(deletingId)}
                           onClick={() => void deleteEntry(entry)}
-                          className="rounded-full border border-[#E2BABA] bg-white px-3 py-1.5 text-[10px] font-semibold text-[#9A4040] transition hover:bg-[#FFF0F0] disabled:cursor-not-allowed disabled:opacity-45"
+                          className="rounded-full border border-[#E2BABA] bg-white px-3 py-1.5 text-xs font-semibold text-[#9A4040] transition hover:bg-[#FFF0F0] disabled:cursor-not-allowed disabled:opacity-45"
                         >
                           {deletingId === entry.id
                             ? "Deleting…"

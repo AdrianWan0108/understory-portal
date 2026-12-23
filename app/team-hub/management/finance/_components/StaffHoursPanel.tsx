@@ -282,11 +282,11 @@ export function StaffHoursPanel() {
 
   return (
     <>
-      <section className="mt-8 overflow-hidden rounded-[26px] border border-[#D7CBE0] bg-white shadow-[0_10px_34px_rgba(40,21,79,0.065)]">
+      <section className="mt-8 overflow-hidden rounded-2xl border border-[#D7CBE0] bg-white">
         <header className="border-b border-[#E7DDEB] bg-[#FFFDF8] px-5 py-5 sm:px-6">
           <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
             <div>
-              <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-[#7D4698]">
+              <p className="text-xs font-bold text-[#7D4698]">
                 Priority workspace
               </p>
               <h2 className="mt-1 text-xl font-semibold text-[#341F60]">
@@ -298,7 +298,7 @@ export function StaffHoursPanel() {
               </p>
             </div>
             <div className="flex flex-wrap items-end gap-2">
-              <label className="text-[10px] font-bold uppercase tracking-[0.12em] text-[#75647F]">
+              <label className="text-xs font-bold text-[#75647F]">
                 Month
                 <input
                   type="month"
@@ -332,7 +332,7 @@ export function StaffHoursPanel() {
             {Array.from({ length: 4 }).map((_, index) => (
               <div
                 key={index}
-                className="h-28 animate-pulse rounded-[20px] bg-[#EEE3FA]"
+                className="h-28 animate-pulse rounded-xl bg-[#EEE3FA]"
               />
             ))}
           </div>
@@ -369,13 +369,13 @@ export function StaffHoursPanel() {
               ].map(([label, value], index) => (
                 <article
                   key={label}
-                  className={`rounded-[20px] border p-4 ${
+                  className={`rounded-xl border p-4 ${
                     index === 4 && remainingBudget < 0
                       ? "border-[#E4B9B9] bg-[#FFF0F0]"
                       : "border-[#E2D7E8] bg-[#FBF8FC]"
                   }`}
                 >
-                  <p className="text-[10px] font-bold uppercase tracking-[0.11em] text-[#8B7895]">
+                  <p className="text-xs font-bold text-[#8B7895]">
                     {label}
                   </p>
                   <p
@@ -416,7 +416,7 @@ export function StaffHoursPanel() {
                 return (
                   <article
                     key={row.id}
-                    className="rounded-[22px] border border-[#E2D7E8] p-5"
+                    className="rounded-2xl border border-[#E2D7E8] p-5"
                   >
                     <div className="flex items-start justify-between gap-4">
                       <div className="flex min-w-0 items-center gap-3">
@@ -443,7 +443,7 @@ export function StaffHoursPanel() {
 
                     <dl className="mt-5 grid grid-cols-2 gap-x-4 gap-y-3 text-sm">
                       <div>
-                        <dt className="text-[10px] uppercase tracking-[0.1em] text-[#8B7895]">
+                        <dt className="text-xs text-[#8B7895]">
                           Monthly budget
                         </dt>
                         <dd className="mt-1 font-semibold text-[#341F60]">
@@ -451,7 +451,7 @@ export function StaffHoursPanel() {
                         </dd>
                       </div>
                       <div>
-                        <dt className="text-[10px] uppercase tracking-[0.1em] text-[#8B7895]">
+                        <dt className="text-xs text-[#8B7895]">
                           Hourly rate
                         </dt>
                         <dd className="mt-1 font-semibold text-[#341F60]">
@@ -459,7 +459,7 @@ export function StaffHoursPanel() {
                         </dd>
                       </div>
                       <div>
-                        <dt className="text-[10px] uppercase tracking-[0.1em] text-[#8B7895]">
+                        <dt className="text-xs text-[#8B7895]">
                           Hours
                         </dt>
                         <dd
@@ -472,7 +472,7 @@ export function StaffHoursPanel() {
                         </dd>
                       </div>
                       <div>
-                        <dt className="text-[10px] uppercase tracking-[0.1em] text-[#8B7895]">
+                        <dt className="text-xs text-[#8B7895]">
                           Estimated cost
                         </dt>
                         <dd
@@ -531,7 +531,7 @@ export function StaffHoursPanel() {
               {snapshot.entries.length ? (
                 <div className="overflow-x-auto">
                   <table className="w-full min-w-[760px] text-left text-sm">
-                    <thead className="bg-[#F8F4FA] text-[10px] uppercase tracking-[0.11em] text-[#8B7895]">
+                    <thead className="bg-[#F8F4FA] text-xs text-[#8B7895]">
                       <tr>
                         <th className="px-5 py-3 font-bold sm:px-6">Date</th>
                         <th className="px-5 py-3 font-bold">Staff</th>

@@ -6,8 +6,8 @@ export default function AnalyticsReportLoading() {
         <div className="mt-8 h-10 w-72 rounded-xl bg-muted" />
         <div className="mt-3 h-5 w-40 rounded-lg bg-muted" />
         <div className="mt-8 grid gap-6 xl:grid-cols-[minmax(0,1fr)_340px]">
-          <div className="aspect-video rounded-[24px] bg-muted" />
-          <div className="h-96 rounded-[24px] bg-muted" />
+          <div className="aspect-video rounded-2xl bg-muted" />
+          <div className="h-96 rounded-2xl bg-muted" />
         </div>
       </div>
     </main>

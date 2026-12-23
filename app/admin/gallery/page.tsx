@@ -144,14 +144,14 @@ export default function AdminGalleryPage() {
           books.map((book, index) => (
             <article
               key={book.id}
-              className="rounded-[22px] border border-[#D7CBE0] bg-white p-5"
+              className="rounded-2xl border border-[#D7CBE0] bg-white p-5"
             >
               <div
                 className={`aspect-[3/2] rounded-2xl p-5 text-white ${
                   index % 2 ? "bg-[#7D4698]" : "bg-[#341F60]"
                 }`}
               >
-                <p className="text-[10px] uppercase tracking-[0.16em] text-[#F4CE45]">
+                <p className="text-xs text-[#F4CE45]">
                   Gallery book
                 </p>
                 <h2 className="mt-3 text-xl font-semibold">{book.title}</h2>

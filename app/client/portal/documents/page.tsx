@@ -130,7 +130,7 @@ function GoogleDocumentPreview({ document }: { document: ClientDocument }) {
 
   if (!embedUrl || timedOut) {
     return (
-      <div className="flex min-h-[360px] flex-col items-center justify-center rounded-[22px] border border-dashed border-border bg-card px-6 text-center sm:min-h-[520px]">
+      <div className="flex min-h-[360px] flex-col items-center justify-center rounded-2xl border border-dashed border-border bg-card px-6 text-center sm:min-h-[520px]">
         <span className="flex size-12 items-center justify-center rounded-2xl bg-muted text-primary">
           <DocumentIcon sourceType={document.source_type} />
         </span>
@@ -153,7 +153,7 @@ function GoogleDocumentPreview({ document }: { document: ClientDocument }) {
   }
 
   return (
-    <div className="relative min-h-[360px] overflow-hidden rounded-[22px] border border-border bg-card sm:min-h-[520px]">
+    <div className="relative min-h-[360px] overflow-hidden rounded-2xl border border-border bg-card sm:min-h-[520px]">
       {!didLoad && (
         <div className="absolute inset-0 z-10 flex items-center justify-center bg-card text-sm font-medium text-muted-foreground">
           Loading preview…
@@ -183,12 +183,12 @@ function DocumentPreviewModal({
       aria-modal="true"
       aria-labelledby="document-preview-title"
     >
-      <div className="mx-auto max-w-6xl rounded-[28px] border border-white/60 bg-background p-4 shadow-[0_28px_90px_rgba(52,31,96,0.24)] sm:p-7">
+      <div className="mx-auto max-w-6xl rounded-2xl border border-white/60 bg-background p-4 shadow-xl sm:p-7">
         <div className="flex items-start justify-between gap-5 pb-5">
           <div className="flex min-w-0 items-center gap-3">
             <DocumentIcon sourceType={document.source_type} />
             <div className="min-w-0">
-              <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-primary">
+              <p className="text-xs font-semibold text-primary">
                 {sourceLabel(document.source_type)} · {document.category}
               </p>
               <h2
@@ -214,10 +214,10 @@ function DocumentPreviewModal({
             <iframe
               src={document.file_url}
               title={`Preview of ${document.file_name ?? "PDF document"}`}
-              className="h-[70vh] min-h-[360px] w-full rounded-[22px] border border-border bg-card sm:min-h-[520px] sm:max-h-[720px]"
+              className="h-[70vh] min-h-[360px] w-full rounded-2xl border border-border bg-card sm:min-h-[520px] sm:max-h-[720px]"
             />
           ) : (
-            <div className="flex min-h-[360px] items-center justify-center rounded-[22px] border border-dashed border-border bg-card px-6 text-center text-sm text-muted-foreground sm:min-h-[520px]">
+            <div className="flex min-h-[360px] items-center justify-center rounded-2xl border border-dashed border-border bg-card px-6 text-center text-sm text-muted-foreground sm:min-h-[520px]">
               This PDF no longer has a file attached.
             </div>
           )
@@ -323,7 +323,7 @@ export default function DocumentsPage() {
       <div className="mx-auto max-w-6xl">
         <header>
           <div>
-            <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-primary">
+            <p className="text-xs font-semibold text-primary">
               Client portal · {clientName ?? "Client"}
             </p>
             <h1 className="mt-2 text-3xl font-semibold tracking-[-0.04em] text-foreground sm:text-4xl">
@@ -347,7 +347,7 @@ export default function DocumentsPage() {
         <section className="mt-10" aria-labelledby="document-library-heading">
           <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
             <div>
-              <p className="text-[10px] font-semibold uppercase tracking-[0.17em] text-muted-foreground">
+              <p className="text-xs font-semibold text-muted-foreground">
                 Shared library
               </p>
               <h2
@@ -381,17 +381,17 @@ export default function DocumentsPage() {
               ? Array.from({ length: 3 }, (_, index) => (
                   <div
                     key={index}
-                    className="h-44 animate-pulse rounded-[22px] border border-border bg-card"
+                    className="h-44 animate-pulse rounded-2xl border border-border bg-card"
                   />
                 ))
               : filteredDocuments.map((document) => (
                   <article
                     key={document.id}
-                    className="rounded-[22px] border border-border bg-card p-5 shadow-[0_8px_28px_rgba(52,31,96,0.055)] transition hover:-translate-y-0.5 hover:border-input hover:shadow-[0_12px_30px_rgba(52,31,96,0.09)]"
+                    className="rounded-2xl border border-border bg-card p-5 transition hover:border-input hover:shadow-sm"
                   >
                     <div className="flex items-start justify-between gap-4">
                       <DocumentIcon sourceType={document.source_type} />
-                      <span className="rounded-full bg-muted px-2.5 py-1 text-[9px] font-semibold uppercase tracking-[0.12em] text-secondary-foreground">
+                      <span className="rounded-full bg-muted px-2.5 py-1 text-xs font-semibold text-secondary-foreground">
                         {sourceLabel(document.source_type)}
                       </span>
                     </div>
@@ -425,7 +425,7 @@ export default function DocumentsPage() {
           </div>
 
           {!isLoading && filteredDocuments.length === 0 && (
-            <div className="mt-6 rounded-[24px] border border-dashed border-border bg-card px-6 py-12 text-center">
+            <div className="mt-6 rounded-2xl border border-dashed border-border bg-card px-6 py-12 text-center">
               <p className="text-sm font-semibold text-foreground">
                 {categoryFilter === "All"
                   ? "No documents have been added yet."

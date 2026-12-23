@@ -293,7 +293,7 @@ export default function AdminGalleryBookPage() {
           photos.map((photo) => (
             <article
               key={photo.id}
-              className="mb-4 break-inside-avoid overflow-hidden rounded-[20px] border border-[#D7CBE0] bg-white"
+              className="mb-4 break-inside-avoid overflow-hidden rounded-xl border border-[#D7CBE0] bg-white"
             >
               {previewUrl(photo.drive_link) ? (
                 <img
@@ -471,7 +471,7 @@ export default function AdminGalleryBookPage() {
                         key={file.id}
                         className="flex items-center gap-3 px-3.5 py-3"
                       >
-                        <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-[#EEE3FA] text-[10px] font-semibold text-[#5F3378]">
+                        <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-[#EEE3FA] text-xs font-semibold text-[#5F3378]">
                           {index + 1}
                         </span>
                         <span className="min-w-0 flex-1">

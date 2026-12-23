@@ -168,18 +168,15 @@ export default function TeamHubProfilePage() {
     <main className="px-5 py-10 sm:px-8 sm:py-14 lg:px-12">
       <div className="mx-auto max-w-3xl">
         <header>
-          <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#7D4698]">
-            Team Hub
-          </p>
-          <h1 className="mt-2 text-3xl font-semibold tracking-[-0.04em] text-[#28154F] sm:text-4xl">
+          <h1 className="text-2xl font-semibold tracking-tight text-[#28154F]">
             Profile
           </h1>
-          <p className="mt-3 max-w-2xl text-sm leading-6 text-[#75647F] sm:text-base">
+          <p className="mt-1 max-w-2xl text-sm text-[#75647F]">
             Update the details other Understory teammates see for you.
           </p>
         </header>
 
-        <section className="mt-8 rounded-[24px] border border-[#D7CBE0] bg-white p-5 shadow-[0_8px_28px_rgba(40,21,79,0.055)] sm:p-6">
+        <section className="mt-8 rounded-2xl border border-[#D7CBE0] bg-white p-5 sm:p-6">
           <div className="flex items-center gap-3">
             {avatarUrl ? (
               <Image
@@ -224,8 +221,8 @@ export default function TeamHubProfilePage() {
         <PrivateProfileCard />
 
         {isOwner && (
-          <section className="mt-8 rounded-[24px] border border-[#D7CBE0] bg-white p-5 shadow-[0_8px_28px_rgba(40,21,79,0.055)] sm:p-6">
-            <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-[#7D4698]">
+          <section className="mt-8 rounded-2xl border border-[#D7CBE0] bg-white p-5 sm:p-6">
+            <p className="text-xs font-bold text-[#7D4698]">
               Owner access
             </p>
             <h2 className="mt-2 text-lg font-semibold text-[#341F60]">
@@ -297,11 +294,11 @@ export default function TeamHubProfilePage() {
             role="dialog"
             aria-modal="true"
             aria-labelledby="edit-profile-title"
-            className="relative z-10 w-full max-w-lg overflow-hidden rounded-[24px] border border-white/70 bg-[#FFFDF8] shadow-[0_28px_90px_rgba(40,21,79,0.28)]"
+            className="relative z-10 w-full max-w-lg overflow-hidden rounded-2xl border border-white/70 bg-[#FFFDF8] shadow-xl"
           >
             <div className="flex items-start justify-between gap-4 border-b border-[#E2D7E8] px-5 py-5 sm:px-6">
               <div>
-                <p className="text-[9px] font-bold uppercase tracking-[0.18em] text-[#7D4698]">
+                <p className="text-xs font-bold text-[#7D4698]">
                   Owner access
                 </p>
                 <h2

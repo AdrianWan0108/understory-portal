@@ -49,7 +49,7 @@ function TeamLoginForm() {
         <div className="absolute -bottom-36 -left-24 size-[30rem] rounded-full bg-[#FFF1B7]/75 blur-3xl" />
       </div>
 
-      <section className="relative w-full max-w-xl rounded-[28px] border border-white/80 bg-[#FFFDF8] p-6 shadow-[0_28px_90px_rgba(40,21,79,0.18)] sm:p-10">
+      <section className="relative w-full max-w-xl rounded-2xl border border-white/80 bg-[#FFFDF8] p-6 shadow-xl sm:p-10">
         <Image
           src={understoryLogo}
           alt="Understory"
@@ -57,7 +57,7 @@ function TeamLoginForm() {
           priority
         />
         <div className="mt-6 text-center">
-          <p className="text-[10px] font-bold uppercase tracking-[0.22em] text-[#7D4698]">
+          <p className="text-xs font-bold text-[#7D4698]">
             Understory team portal
           </p>
           <h1 className="mt-2 text-3xl font-semibold tracking-[-0.04em] text-[#28154F] sm:text-4xl">
@@ -105,7 +105,7 @@ function TeamLoginForm() {
           <button
             type="submit"
             disabled={!username.trim()}
-            className="mt-5 w-full rounded-full bg-[#341F60] px-5 py-3 text-sm font-semibold text-white shadow-[0_8px_20px_rgba(40,21,79,0.16)] transition hover:bg-[#28154F] disabled:cursor-not-allowed disabled:opacity-45 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#7D4698]"
+            className="mt-5 w-full rounded-full bg-[#341F60] px-5 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-[#28154F] disabled:cursor-not-allowed disabled:opacity-45 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#7D4698]"
           >
             Continue
           </button>

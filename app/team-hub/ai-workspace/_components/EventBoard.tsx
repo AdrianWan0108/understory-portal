@@ -120,9 +120,9 @@ export function EventBoard({ api }: { api: Api }) {
       const phases = [...new Set(items.map((item) => item.phase))];
       const newItem = adding[plan.id] ?? {};
       return <article key={plan.id} className="space-y-4">
-        <section className="rounded-2xl border border-[#DED2E5] bg-[#FFFDFB] p-5 shadow-[0_3px_14px_rgba(42,22,69,0.04)]">
+        <section className="rounded-2xl border border-[#DED2E5] bg-[#FFFDFB] p-5">
           <div className="flex flex-wrap items-start justify-between gap-4">
-            <div><p className="text-[11px] font-bold uppercase tracking-[0.18em] text-[#8A5DA3]">Event plan</p>
+            <div><p className="text-[11px] font-bold text-[#8A5DA3]">Event plan</p>
               <h2 className="mt-1 text-2xl font-semibold text-[#301A49]">{plan.title}</h2>
               <p className="mt-1 text-sm text-[#766682]">{shortDate(plan.start_date)}（{weekday(plan.start_date)}）至 {shortDate(plan.end_date)}（{weekday(plan.end_date)}）· 今日 {shortDate(summary.today)}</p></div>
             <div className="text-right"><p className="text-4xl font-semibold tabular-nums text-[#432560]">{count.value}</p><p className="text-xs text-[#766682]">{count.note}</p></div>
@@ -154,7 +154,7 @@ export function EventBoard({ api }: { api: Api }) {
 
         <section className="rounded-2xl border border-[#DED2E5] bg-[#FFFDFB] p-5">
           <h3 className="mb-3 text-lg font-semibold text-[#321D4B]">全部 timeline</h3>
-          <div className="space-y-5">{phases.map((phase) => <div key={phase}><h4 className="mb-1 text-xs font-bold uppercase tracking-[0.12em] text-[#8A5DA3]">{phase}</h4>
+          <div className="space-y-5">{phases.map((phase) => <div key={phase}><h4 className="mb-1 text-xs font-bold text-[#8A5DA3]">{phase}</h4>
             <ul className="divide-y divide-[#EEE7F1]">{items.filter((item) => item.phase === phase).map((item) => <li key={item.id} className="py-2.5">
               {editing === item.id ? <div className="grid gap-2 md:grid-cols-[2fr_1fr_1fr]">
                 <input aria-label="Title" className={inputClass} value={draft.title ?? ""} onChange={(event) => setDraft({ ...draft, title: event.target.value })} />

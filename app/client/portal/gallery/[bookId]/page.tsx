@@ -51,9 +51,9 @@ function PhotoPreview({
   const aspectClass = photoAspectClasses[index % photoAspectClasses.length];
 
   return (
-    <figure className="group mb-4 break-inside-avoid overflow-hidden rounded-[20px] border border-border bg-card shadow-[0_7px_24px_rgba(52,31,96,0.065)]">
+    <figure className="group mb-4 break-inside-avoid overflow-hidden rounded-xl border border-border bg-card">
       <div
-        className={`relative overflow-hidden bg-[linear-gradient(135deg,var(--muted),var(--background))] ${aspectClass}`}
+        className={`relative overflow-hidden bg-[var(--muted)] ${aspectClass}`}
       >
         {previewUrl && !hasFailed ? (
           <>
@@ -242,7 +242,7 @@ export default function GalleryAlbumPage() {
                 (height, index) => (
                   <div
                     key={index}
-                    className={`mb-4 break-inside-avoid animate-pulse rounded-[20px] border border-border bg-card ${height}`}
+                    className={`mb-4 break-inside-avoid animate-pulse rounded-xl border border-border bg-card ${height}`}
                   />
                 ),
               )}
@@ -251,7 +251,7 @@ export default function GalleryAlbumPage() {
         ) : (
           <>
             <header className="mt-8 border-b border-border pb-7">
-              <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-primary">
+              <p className="text-xs font-semibold text-primary">
                 Gallery album
               </p>
               <h1 className="mt-2 text-3xl font-semibold tracking-[-0.04em] text-foreground sm:text-4xl">
@@ -285,7 +285,7 @@ export default function GalleryAlbumPage() {
             ) : (
               book &&
               !errorMessage && (
-                <section className="mt-8 rounded-[28px] border border-dashed border-border bg-card px-6 py-16 text-center shadow-[0_8px_28px_rgba(52,31,96,0.035)]">
+                <section className="mt-8 rounded-2xl border border-dashed border-border bg-card px-6 py-16 text-center">
                   <span className="mx-auto flex size-12 items-center justify-center rounded-2xl bg-muted text-primary">
                     <svg
                       aria-hidden="true"

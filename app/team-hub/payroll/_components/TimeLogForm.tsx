@@ -61,9 +61,9 @@ export default function TimeLogForm({ onSaved }: TimeLogFormProps) {
   }
 
   return (
-    <section className="rounded-[24px] border border-[#D7CBE0] bg-white p-5 shadow-[0_8px_28px_rgba(40,21,79,0.055)] sm:p-6">
+    <section className="rounded-2xl border border-[#D7CBE0] bg-white p-5 sm:p-6">
       <div>
-        <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-[#7D4698]">
+        <p className="text-xs font-bold text-[#7D4698]">
           Your time
         </p>
         <h2 className="mt-1 text-xl font-semibold text-[#341F60]">

@@ -108,7 +108,7 @@ export function ProjectThemeProvider({
     <ProjectThemeContext.Provider value={value}>
       <div
         data-theme={projectClientTheme(client)}
-        className="client-portal-theme project-theme-surface min-h-[calc(100vh-65px)] bg-[var(--background)] text-[var(--foreground)] transition-colors"
+        className="client-portal-theme project-theme-surface min-h-screen bg-[var(--background)] text-[var(--foreground)] transition-colors"
       >
         {children}
       </div>

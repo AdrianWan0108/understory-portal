@@ -231,7 +231,7 @@ export default function DivisionTaskDetailPage() {
     return (
       <main className="px-5 py-10 sm:px-8 sm:py-14 lg:px-12">
         <div className="mx-auto max-w-5xl">
-          <div className="h-80 animate-pulse rounded-[26px] border border-[var(--border)] bg-[var(--card)]" />
+          <div className="h-80 animate-pulse rounded-2xl border border-[var(--border)] bg-[var(--card)]" />
         </div>
       </main>
     );
@@ -240,7 +240,7 @@ export default function DivisionTaskDetailPage() {
   if (!task || !clientSlug || !clientName) {
     return (
       <main className="px-5 py-10 sm:px-8 sm:py-14 lg:px-12">
-        <div className="mx-auto max-w-5xl rounded-[24px] border border-[#E4B9B9] bg-[#FFF0F0] p-6 text-[#8B3E3E]">
+        <div className="mx-auto max-w-5xl rounded-2xl border border-[#E4B9B9] bg-[#FFF0F0] p-6 text-[#8B3E3E]">
           <p className="text-sm">{error ?? "Task not found."}</p>
           <Link
             href="/team-hub/projects"
@@ -267,8 +267,8 @@ export default function DivisionTaskDetailPage() {
           Back to Projects
         </Link>
 
-        <section className="mt-5 overflow-hidden rounded-[26px] border border-[var(--border)] bg-[var(--card)] shadow-[0_10px_34px_rgba(40,50,55,0.06)]">
-          <div className="bg-[linear-gradient(135deg,var(--muted),var(--background),var(--accent))] p-6 sm:p-8">
+        <section className="mt-5 overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--card)]">
+          <div className="bg-[var(--muted)] p-6 sm:p-8">
             <div className="flex flex-col gap-6 sm:flex-row sm:items-start sm:justify-between">
               <div className="flex items-start gap-4">
                 <span
@@ -278,11 +278,11 @@ export default function DivisionTaskDetailPage() {
                   {projectClientInitial(clientSlug, clientName)}
                 </span>
                 <div>
-                  <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-[var(--primary)]">
+                  <p className="text-xs font-bold text-[var(--primary)]">
                     {clientName} ·{" "}
                     {DIVISION_LABELS[task.division]}
                   </p>
-                  <h1 className="mt-3 text-3xl font-semibold tracking-[-0.04em] text-[var(--foreground)]">
+                  <h1 className="mt-3 text-2xl font-semibold tracking-tight text-[var(--foreground)]">
                     {task.title}
                   </h1>
                   {accessLevel === "owner" && (
@@ -354,7 +354,7 @@ export default function DivisionTaskDetailPage() {
 
               {task.template_type !== "analytics_results_hub" && (
                 <span
-                  className={`inline-flex w-fit items-center gap-1.5 rounded-full border px-3 py-1.5 text-[10px] font-bold uppercase tracking-[0.08em] ${statusDetails.className}`}
+                  className={`inline-flex w-fit items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-bold ${statusDetails.className}`}
                 >
                   <span
                     className={`size-1.5 rounded-full ${statusDetails.dot}`}

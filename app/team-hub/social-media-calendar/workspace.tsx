@@ -125,7 +125,7 @@ export function GuestSocialMediaCalendar() {
     <>
       <div className="border-b border-[var(--border)] bg-[var(--card)] px-5 py-3 sm:px-8 lg:px-10">
         <div className="mx-auto flex max-w-[1500px] items-center justify-between gap-4">
-          <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-[var(--primary)]">
+          <p className="text-xs font-bold text-[var(--primary)]">
             Calendar workspace
           </p>
           <p className="text-xs font-semibold text-[var(--foreground)]">

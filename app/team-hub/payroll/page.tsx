@@ -36,13 +36,10 @@ export default function TeamHubPayrollPage() {
     <main className="px-5 py-10 sm:px-8 sm:py-14 lg:px-12">
       <div className="mx-auto max-w-6xl">
         <section>
-          <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#7D4698]">
-            Team Hub · Finance
-          </p>
-          <h1 className="mt-2 text-3xl font-semibold tracking-[-0.04em] text-[#28154F] sm:text-4xl">
+          <h1 className="text-2xl font-semibold tracking-tight text-[#28154F]">
             Payroll
           </h1>
-          <p className="mt-3 max-w-2xl text-sm leading-6 text-[#75647F] sm:text-base">
+          <p className="mt-1 max-w-2xl text-sm text-[#75647F]">
             {accessLevel === "owner"
               ? "Review staff hours and invoice files in the secure Finance workspace."
               : `${name ?? "Your"} hours and invoice history are private to your session.`}

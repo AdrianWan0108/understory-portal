@@ -40,7 +40,7 @@ function LoginScreen() {
             setError("The admin username or password is incorrect.");
           }
         }}
-        className="w-full max-w-md rounded-[28px] border border-white bg-white p-8 shadow-[0_24px_80px_rgba(40,21,79,0.18)]"
+        className="w-full max-w-md rounded-2xl border border-white bg-white p-8 shadow-xl"
       >
         <Image
           src={understoryLogo}
@@ -48,7 +48,7 @@ function LoginScreen() {
           className="size-12 rounded-xl"
           priority
         />
-        <span className="mt-5 inline-flex rounded-full bg-[#341F60] px-3 py-1 text-[10px] font-bold uppercase tracking-[0.18em] text-[#F4CE45]">
+        <span className="mt-5 inline-flex rounded-full bg-[#341F60] px-3 py-1 text-xs font-bold text-[#F4CE45]">
           Admin
         </span>
         <h1 className="mt-4 text-3xl font-semibold tracking-[-0.04em] text-[#28154F]">
@@ -112,8 +112,8 @@ function ClientChooser() {
 
   return (
     <main className="flex min-h-screen items-center justify-center bg-[#E9E0EF] px-5 py-10">
-      <section className="w-full max-w-2xl rounded-[28px] border border-white bg-white p-8 shadow-[0_24px_80px_rgba(40,21,79,0.16)]">
-        <span className="inline-flex rounded-full bg-[#341F60] px-3 py-1 text-[10px] font-bold uppercase tracking-[0.18em] text-[#F4CE45]">
+      <section className="w-full max-w-2xl rounded-2xl border border-white bg-white p-8 shadow-xl">
+        <span className="inline-flex rounded-full bg-[#341F60] px-3 py-1 text-xs font-bold text-[#F4CE45]">
           Admin
         </span>
         <h1 className="mt-4 text-3xl font-semibold text-[#28154F]">
@@ -193,7 +193,7 @@ function AdminShellContent({ children }: { children: React.ReactNode }) {
               priority
             />
             <span className="font-semibold">Understory</span>
-            <span className="rounded-full bg-[#F4CE45] px-2.5 py-1 text-[9px] font-bold uppercase tracking-[0.16em] text-[#28154F]">
+            <span className="rounded-full bg-[#F4CE45] px-2.5 py-1 text-xs font-bold text-[#28154F]">
               Admin
             </span>
           </div>
@@ -225,7 +225,7 @@ function AdminShellContent({ children }: { children: React.ReactNode }) {
 
       <div className="mx-auto grid max-w-[1500px] md:grid-cols-[210px_1fr]">
         <aside className="border-r border-[#D7CBE0] bg-[#EEE3FA] p-4 md:min-h-[calc(100vh-64px)]">
-          <p className="px-3 pb-3 text-[10px] font-bold uppercase tracking-[0.16em] text-[#7D4698]">
+          <p className="px-3 pb-3 text-xs font-bold text-[#7D4698]">
             {clientName}
           </p>
           <nav className="grid grid-cols-2 gap-1 md:grid-cols-1">
@@ -254,7 +254,7 @@ function AdminShellContent({ children }: { children: React.ReactNode }) {
               {clientError}
             </div>
           ) : !clientId ? (
-            <div className="m-6 h-52 animate-pulse rounded-[22px] border border-[#D7CBE0] bg-white" />
+            <div className="m-6 h-52 animate-pulse rounded-2xl border border-[#D7CBE0] bg-white" />
           ) : (
             children
           )}

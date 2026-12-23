@@ -112,10 +112,10 @@ export function ReceivedInvoicesPanel({
   }
 
   return (
-    <section className="mt-8 overflow-hidden rounded-[26px] border border-[#D7CBE0] bg-white shadow-[0_10px_34px_rgba(40,21,79,0.065)]">
+    <section className="mt-8 overflow-hidden rounded-2xl border border-[#D7CBE0] bg-white">
       <header className="flex flex-wrap items-end justify-between gap-4 border-b border-[#E7DDEB] bg-[#FFFDF8] px-5 py-5 sm:px-6">
         <div>
-          <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-[#7D4698]">
+          <p className="text-xs font-bold text-[#7D4698]">
             Karen &amp; Adrian
           </p>
           <h2 className="mt-1 text-xl font-semibold text-[#341F60]">
@@ -154,7 +154,7 @@ export function ReceivedInvoicesPanel({
               key={invoice.id}
               className="flex flex-col gap-4 px-5 py-5 sm:flex-row sm:items-center sm:px-6"
             >
-              <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-[#EEE3FA] text-[10px] font-bold text-[#7D4698]">
+              <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-[#EEE3FA] text-xs font-bold text-[#7D4698]">
                 PDF
               </span>
               <div className="min-w-0 flex-1">
@@ -173,7 +173,7 @@ export function ReceivedInvoicesPanel({
               <p className="font-semibold text-[#341F60]">
                 {money(invoice.totalAmount)}
               </p>
-              <span className={`w-fit rounded-full border px-3 py-1.5 text-[9px] font-bold uppercase ${
+              <span className={`w-fit rounded-full border px-3 py-1.5 text-xs font-bold uppercase ${
                 invoice.status === "paid"
                   ? "border-[#BFD8C7] bg-[#EDF7EF] text-[#356346]"
                   : "border-[#E8D4A2] bg-[#FFF8E7] text-[#806020]"

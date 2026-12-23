@@ -162,12 +162,12 @@ export default function AnalyticsReportPage() {
             <div className="h-10 w-72 animate-pulse rounded-xl bg-muted" />
             <div className="mt-3 h-5 w-40 animate-pulse rounded-lg bg-muted" />
             <div className="mt-8 grid gap-6 xl:grid-cols-[minmax(0,1fr)_340px]">
-              <div className="aspect-video animate-pulse rounded-[24px] bg-muted" />
-              <div className="h-96 animate-pulse rounded-[24px] bg-muted" />
+              <div className="aspect-video animate-pulse rounded-2xl bg-muted" />
+              <div className="h-96 animate-pulse rounded-2xl bg-muted" />
             </div>
           </div>
         ) : errorMessage || !report ? (
-          <section className="mt-8 rounded-[24px] border border-accent bg-card p-8 text-center sm:p-12">
+          <section className="mt-8 rounded-2xl border border-accent bg-card p-8 text-center sm:p-12">
             <h1 className="text-2xl font-semibold text-foreground">
               Report unavailable
             </h1>
@@ -179,7 +179,7 @@ export default function AnalyticsReportPage() {
           <>
             <header className="mt-8 flex flex-col gap-4 border-b border-border pb-7 sm:flex-row sm:items-end sm:justify-between">
               <div>
-                <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-primary">
+                <p className="text-xs font-semibold text-primary">
                   Analytics · {formatMonth(report.report_month)}
                 </p>
                 <h1 className="mt-2 text-3xl font-semibold tracking-[-0.04em] text-foreground sm:text-4xl">
@@ -202,11 +202,11 @@ export default function AnalyticsReportPage() {
             <div className="mt-8 grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_340px]">
               <section
                 aria-labelledby="slide-deck-heading"
-                className="overflow-hidden rounded-[24px] border border-border bg-card shadow-[0_10px_34px_rgba(52,31,96,0.08)]"
+                className="overflow-hidden rounded-2xl border border-border bg-card shadow-md"
               >
                 <div className="flex items-center justify-between border-b border-border px-4 py-3 sm:px-5">
                   <div>
-                    <p className="text-[9px] font-semibold uppercase tracking-[0.17em] text-muted-foreground">
+                    <p className="text-xs font-semibold text-muted-foreground">
                       Monthly deck
                     </p>
                     <h2
@@ -216,7 +216,7 @@ export default function AnalyticsReportPage() {
                       Google Slides
                     </h2>
                   </div>
-                  <span className="rounded-full bg-muted px-3 py-1.5 text-[10px] font-semibold text-secondary-foreground">
+                  <span className="rounded-full bg-muted px-3 py-1.5 text-xs font-semibold text-secondary-foreground">
                     Page-by-page view
                   </span>
                 </div>
@@ -235,13 +235,13 @@ export default function AnalyticsReportPage() {
               </section>
 
               <aside className="grid gap-5">
-                <section className="overflow-hidden rounded-[24px] border border-border bg-card shadow-[0_8px_28px_rgba(52,31,96,0.055)]">
+                <section className="overflow-hidden rounded-2xl border border-border bg-card">
                   <div className="flex items-center gap-3 border-b border-border px-5 py-4">
                     <span className="flex size-9 items-center justify-center rounded-xl bg-muted text-primary">
                       <PlayIcon />
                     </span>
                     <div>
-                      <p className="text-[9px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">
+                      <p className="text-xs font-semibold text-muted-foreground">
                         Video walkthrough
                       </p>
                       <h2 className="mt-0.5 text-sm font-semibold text-foreground">
@@ -265,13 +265,13 @@ export default function AnalyticsReportPage() {
                   )}
                 </section>
 
-                <section className="rounded-[24px] border border-border bg-card p-5 shadow-[0_8px_28px_rgba(52,31,96,0.055)]">
+                <section className="rounded-2xl border border-border bg-card p-5">
                   <div className="flex items-center gap-3">
                     <span className="flex size-9 items-center justify-center rounded-xl bg-accent/40 text-accent-foreground">
                       <MessageIcon />
                     </span>
                     <div>
-                      <p className="text-[9px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">
+                      <p className="text-xs font-semibold text-muted-foreground">
                         From Understory
                       </p>
                       <h2 className="mt-0.5 text-sm font-semibold text-foreground">

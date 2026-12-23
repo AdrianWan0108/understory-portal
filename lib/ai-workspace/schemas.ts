@@ -272,7 +272,7 @@ export const tasksToolRequestSchema = z.object({
 }).strict();
 
 // Mirrors DIVISIONS and DIVISION_TASK_STATUSES in lib/division-tasks.ts; tests assert they stay in sync.
-export const projectsToolDivisionSchema = z.enum(["social-media", "website", "ads", "branding", "event"]);
+export const projectsToolDivisionSchema = z.enum(["social-media", "website", "ads", "branding", "event", "strategy"]);
 export const projectsToolStatusSchema = z.enum(["planning", "production", "review", "approved"]);
 
 export const projectsToolRequestSchema = z.object({

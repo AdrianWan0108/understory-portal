@@ -116,7 +116,7 @@ function AssetPreview({ asset }: { asset: ClientAsset }) {
       target="_blank"
       rel="noreferrer"
       aria-label={`Open ${asset.file_name ?? "uploaded asset"} in a new tab`}
-      className="group relative block aspect-[4/3] overflow-hidden bg-[linear-gradient(135deg,var(--muted),var(--background))] focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-ring"
+      className="group relative block aspect-[4/3] overflow-hidden bg-[var(--muted)] focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-ring"
     >
       {isImage ? (
         <img
@@ -135,7 +135,7 @@ function AssetPreview({ asset }: { asset: ClientAsset }) {
             className="size-full object-cover"
           />
           <span className="absolute inset-0 bg-foreground/10 transition group-hover:bg-foreground/20" />
-          <span className="absolute left-1/2 top-1/2 flex size-12 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-card/92 text-primary shadow-[0_8px_24px_rgba(52,31,96,0.18)] backdrop-blur-sm">
+          <span className="absolute left-1/2 top-1/2 flex size-12 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-card/92 text-primary shadow-sm backdrop-blur-sm">
             <PlayIcon />
           </span>
         </>
@@ -145,7 +145,7 @@ function AssetPreview({ asset }: { asset: ClientAsset }) {
         </div>
       )}
 
-      <span className="absolute bottom-3 right-3 rounded-full bg-foreground/75 px-2.5 py-1 text-[9px] font-semibold uppercase tracking-[0.12em] text-white backdrop-blur-sm">
+      <span className="absolute bottom-3 right-3 rounded-full bg-foreground/75 px-2.5 py-1 text-xs font-semibold text-white backdrop-blur-sm">
         {isVideo ? "Video" : isImage ? "Image" : "File"}
       </span>
     </a>
@@ -336,7 +336,7 @@ export default function AssetUploadPage() {
     <main className="min-h-screen px-5 py-10 sm:px-8 sm:py-14 lg:px-12">
       <div className="mx-auto max-w-6xl">
         <header>
-          <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-primary">
+          <p className="text-xs font-semibold text-primary">
             Client portal · {clientName ?? "Client"}
           </p>
           <h1 className="mt-2 text-3xl font-semibold tracking-[-0.04em] text-foreground sm:text-4xl">
@@ -349,7 +349,7 @@ export default function AssetUploadPage() {
 
         <section className="mt-10" aria-labelledby="upload-heading">
           <div>
-            <p className="text-[10px] font-semibold uppercase tracking-[0.17em] text-muted-foreground">
+            <p className="text-xs font-semibold text-muted-foreground">
               New asset
             </p>
             <h2
@@ -381,9 +381,9 @@ export default function AssetUploadPage() {
               setIsDragging(false);
               handleFileSelection(event.dataTransfer.files);
             }}
-            className={`mt-5 rounded-[28px] border-2 border-dashed px-6 py-12 text-center transition sm:px-10 sm:py-14 ${
+            className={`mt-5 rounded-2xl border-2 border-dashed px-6 py-12 text-center transition sm:px-10 sm:py-14 ${
               isDragging
-                ? "border-primary bg-muted shadow-[0_12px_32px_rgba(52,31,96,0.08)]"
+                ? "border-primary bg-muted shadow-md"
                 : "border-border bg-card"
             }`}
           >
@@ -410,7 +410,7 @@ export default function AssetUploadPage() {
               type="button"
               disabled={!clientId || Boolean(uploadPhase)}
               onClick={() => fileInputRef.current?.click()}
-              className="mt-6 rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground shadow-[0_8px_20px_rgba(52,31,96,0.15)] transition hover:bg-primary/90 disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+              className="mt-6 rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground shadow-sm transition hover:bg-primary/90 disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
             >
               {uploadPhase ? "Uploading…" : "Choose file"}
             </button>
@@ -460,7 +460,7 @@ export default function AssetUploadPage() {
         <section className="mt-12" aria-labelledby="uploaded-assets-heading">
           <div className="flex items-end justify-between gap-4">
             <div>
-              <p className="text-[10px] font-semibold uppercase tracking-[0.17em] text-muted-foreground">
+              <p className="text-xs font-semibold text-muted-foreground">
                 Shared files
               </p>
               <h2
@@ -482,13 +482,13 @@ export default function AssetUploadPage() {
               ? Array.from({ length: 3 }, (_, index) => (
                   <div
                     key={index}
-                    className="h-72 animate-pulse rounded-[22px] border border-border bg-card"
+                    className="h-72 animate-pulse rounded-2xl border border-border bg-card"
                   />
                 ))
               : assets.map((asset) => (
                   <article
                     key={asset.id}
-                    className="overflow-hidden rounded-[22px] border border-border bg-card shadow-[0_8px_28px_rgba(52,31,96,0.055)]"
+                    className="overflow-hidden rounded-2xl border border-border bg-card"
                   >
                     <AssetPreview asset={asset} />
                     <div className="flex items-start justify-between gap-3 p-4">
@@ -520,7 +520,7 @@ export default function AssetUploadPage() {
           </div>
 
           {!isLoading && assets.length === 0 && !errorMessage && (
-            <div className="mt-5 rounded-[24px] border border-dashed border-border bg-card px-6 py-12 text-center">
+            <div className="mt-5 rounded-2xl border border-dashed border-border bg-card px-6 py-12 text-center">
               <p className="text-sm font-semibold text-foreground">
                 No assets have been uploaded yet.
               </p>

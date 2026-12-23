@@ -136,13 +136,10 @@ export default function TeamHubClientInfoPage() {
       <div className="mx-auto max-w-6xl">
         <header className="flex flex-col justify-between gap-6 sm:flex-row sm:items-end">
           <div>
-            <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#7D4698]">
-              Team Hub · Client info
-            </p>
-            <h1 className="mt-2 text-3xl font-semibold tracking-[-0.04em] text-[#28154F] sm:text-4xl">
+            <h1 className="text-2xl font-semibold tracking-tight text-[#28154F]">
               Client info
             </h1>
-            <p className="mt-3 max-w-2xl text-sm leading-6 text-[#75647F] sm:text-base">
+            <p className="mt-1 max-w-2xl text-sm text-[#75647F]">
               Deep-dive research on each client: who they are, who runs the
               business, marketing and business insights, and photos — so
               everyone on the team can understand the business before doing
@@ -175,16 +172,16 @@ export default function TeamHubClientInfoPage() {
         <section className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {isLoading ? (
             <>
-              <div className="h-64 animate-pulse rounded-[24px] bg-[#EEE3FA]" />
-              <div className="h-64 animate-pulse rounded-[24px] bg-[#EEE3FA]" />
-              <div className="h-64 animate-pulse rounded-[24px] bg-[#EEE3FA]" />
+              <div className="h-64 animate-pulse rounded-2xl bg-[#EEE3FA]" />
+              <div className="h-64 animate-pulse rounded-2xl bg-[#EEE3FA]" />
+              <div className="h-64 animate-pulse rounded-2xl bg-[#EEE3FA]" />
             </>
           ) : (
             cards.map((client) => (
               <Link
                 key={client.id}
                 href={`/team-hub/client-info/${client.slug}`}
-                className="group overflow-hidden rounded-[24px] border border-[#D7CBE0] bg-white shadow-[0_8px_28px_rgba(40,21,79,0.055)] transition hover:-translate-y-1 hover:border-[#7D4698] hover:shadow-[0_14px_34px_rgba(40,21,79,0.11)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#7D4698]"
+                className="group overflow-hidden rounded-2xl border border-[#D7CBE0] bg-white transition hover:border-[#7D4698] hover:shadow-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#7D4698]"
               >
                 {client.photoUrl || client.resolvedLogoUrl ? (
                   <img
@@ -210,7 +207,7 @@ export default function TeamHubClientInfoPage() {
                       {client.name}
                     </h2>
                   </div>
-                  <p className="mt-1 text-xs font-semibold uppercase tracking-[0.08em] text-[#8B7895]">
+                  <p className="mt-1 text-xs font-semibold text-[#8B7895]">
                     {client.industry || "Industry not set"}
                   </p>
                   <p className="mt-3 line-clamp-3 text-sm leading-6 text-[#75647F]">

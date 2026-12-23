@@ -68,19 +68,19 @@ export default async function StaffInvoicePage({
             href={invoice.pdfHref}
             target="_blank"
             rel="noreferrer"
-            className="rounded-full bg-[#341F60] px-5 py-2.5 text-sm font-semibold text-white shadow-[0_8px_20px_rgba(40,21,79,0.16)] transition hover:bg-[#28154F]"
+            className="rounded-full bg-[#341F60] px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-[#28154F]"
           >
             Open saved PDF
           </a>
         </div>
 
-        <article className="overflow-hidden rounded-[26px] border border-[#D7CBE0] bg-white shadow-[0_16px_50px_rgba(40,21,79,0.09)] print:rounded-none print:border-0 print:shadow-none">
+        <article className="overflow-hidden rounded-2xl border border-[#D7CBE0] bg-white shadow-md print:rounded-none print:border-0 print:shadow-none">
           <header className="flex flex-col gap-8 border-b border-[#D7CBE0] bg-[#FFFDF8] px-7 py-8 sm:flex-row sm:items-start sm:justify-between sm:px-10 print:bg-white print:px-0 print:pt-0">
             <div>
-              <p className="text-[11px] font-bold uppercase tracking-[0.22em] text-[#7D4698]">
+              <p className="text-[11px] font-bold text-[#7D4698]">
                 Understory
               </p>
-              <h1 className="mt-3 text-4xl font-semibold tracking-[-0.05em] text-[#28154F]">
+              <h1 className="mt-3 text-2xl font-semibold tracking-tight text-[#28154F]">
                 Invoice
               </h1>
               <p className="mt-3 text-sm text-[#75647F]">
@@ -109,7 +109,7 @@ export default async function StaffInvoicePage({
 
           <section className="grid gap-8 px-7 py-8 sm:grid-cols-2 sm:px-10 print:px-0">
             <div>
-              <p className="text-[9px] font-bold uppercase tracking-[0.16em] text-[#8B7895]">
+              <p className="text-xs font-bold text-[#8B7895]">
                 From
               </p>
               <p className="mt-2 font-semibold text-[#341F60]">
@@ -125,7 +125,7 @@ export default async function StaffInvoicePage({
               </address>
             </div>
             <div>
-              <p className="text-[9px] font-bold uppercase tracking-[0.16em] text-[#8B7895]">
+              <p className="text-xs font-bold text-[#8B7895]">
                 Bill to
               </p>
               <p className="mt-2 font-semibold text-[#341F60]">
@@ -145,7 +145,7 @@ export default async function StaffInvoicePage({
 
           <section className="overflow-x-auto border-y border-[#D7CBE0]">
             <table className="w-full min-w-[720px] text-left text-sm">
-              <thead className="bg-[#F7F1FA] text-[9px] font-bold uppercase tracking-[0.14em] text-[#8B7895] print:bg-white">
+              <thead className="bg-[#F7F1FA] text-xs font-bold text-[#8B7895] print:bg-white">
                 <tr>
                   <th className="px-7 py-3 sm:px-10 print:pl-0">Date</th>
                   <th className="px-5 py-3">Description</th>
@@ -188,7 +188,7 @@ export default async function StaffInvoicePage({
           <footer className="flex flex-col gap-8 px-7 py-8 sm:flex-row sm:items-end sm:justify-between sm:px-10 print:px-0">
             {bankDetails ? (
               <div className="max-w-md">
-                <p className="text-[9px] font-bold uppercase tracking-[0.16em] text-[#8B7895]">
+                <p className="text-xs font-bold text-[#8B7895]">
                   Payment details
                 </p>
                 <dl className="mt-3 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-xs leading-5">

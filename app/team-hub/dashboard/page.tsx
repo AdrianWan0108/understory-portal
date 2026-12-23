@@ -1,5 +1,6 @@
 "use client";
 
+import { MyWorkPanel } from "@/app/team-hub/_components/MyWorkPanel";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { supabase } from "@/lib/supabase";
@@ -217,57 +218,34 @@ function isToday(value: string) {
 function Card({
   id,
   title,
-  eyebrow,
   children,
 }: {
   id?: string;
   title: string;
-  eyebrow: string;
+  /** Kept for call sites; section titles carry the meaning on their own. */
+  eyebrow?: string;
   children: React.ReactNode;
 }) {
   return (
     <section
       id={id}
-      className="scroll-mt-24 overflow-hidden rounded-[24px] border border-[#D7CBE0] bg-white shadow-[0_8px_28px_rgba(40,21,79,0.055)]"
+      className="scroll-mt-6 rounded-xl border border-[#E6DFEB] bg-white"
     >
-      <header className="border-b border-[#E7DDEA] bg-[linear-gradient(135deg,#FFFDF8,#F7F0FB)] px-5 py-5 sm:px-6">
-        <p className="text-[9px] font-bold uppercase tracking-[0.18em] text-[#8B7895]">
-          {eyebrow}
-        </p>
-        <h2 className="mt-1 text-lg font-semibold tracking-[-0.02em] text-[#341F60]">
-          {title}
-        </h2>
+      <header className="border-b border-[#EFEAF2] px-5 py-3.5">
+        <h2 className="text-base font-semibold text-[#28154F]">{title}</h2>
       </header>
-      <div className="p-5 sm:p-6">{children}</div>
+      <div className="p-3">{children}</div>
     </section>
   );
 }
 
-function SecondaryCard({
-  id,
-  title,
-  eyebrow,
-  children,
-}: {
+function SecondaryCard(props: {
   id?: string;
   title: string;
-  eyebrow: string;
+  eyebrow?: string;
   children: React.ReactNode;
 }) {
-  return (
-    <section
-      id={id}
-      className="scroll-mt-24 rounded-[20px] border border-[#E1D7E6] bg-white/70 p-5"
-    >
-      <p className="text-[9px] font-bold uppercase tracking-[0.17em] text-[#9A88A4]">
-        {eyebrow}
-      </p>
-      <h2 className="mt-1 text-base font-semibold tracking-[-0.02em] text-[#4B3765]">
-        {title}
-      </h2>
-      <div className="mt-4">{children}</div>
-    </section>
-  );
+  return <Card {...props} />;
 }
 
 function DecisionPriorityPanel({
@@ -286,84 +264,56 @@ function DecisionPriorityPanel({
   return (
     <section
       aria-labelledby="today-priority-title"
-      className={`mt-8 overflow-hidden rounded-[28px] border shadow-[0_16px_48px_rgba(40,21,79,0.13)] ${
-        hasDecisions
-          ? "border-[#5A377A] bg-[#341F60] text-white"
-          : "border-[#D7CBE0] bg-[linear-gradient(135deg,#FFFDF8,#F7F0FB)] text-[#341F60]"
-      }`}
+      className="mt-6 rounded-xl border border-[#E6DFEB] bg-white"
+      style={hasDecisions ? { boxShadow: "inset 3px 0 0 var(--status-review)" } : undefined}
     >
-      <div className="grid gap-6 p-6 sm:p-7 lg:grid-cols-[minmax(0,0.8fr)_minmax(360px,1.2fr)] lg:items-center">
-        <div>
-          <p
-            className={`text-[10px] font-bold uppercase tracking-[0.2em] ${
-              hasDecisions ? "text-[#F4CE45]" : "text-[#7D4698]"
-            }`}
-          >
-            Today&rsquo;s priority
-          </p>
-          <div className="mt-3 flex items-end gap-4">
-            <span className="text-5xl font-semibold leading-none tracking-[-0.06em] sm:text-6xl">
-              {isLoading ? "—" : decisions.length}
-            </span>
-            <h2
-              id="today-priority-title"
-              className="pb-1 text-xl font-semibold tracking-[-0.03em] sm:text-2xl"
-            >
-              Needs your decision
-            </h2>
-          </div>
-          <p
-            className={`mt-4 max-w-xl text-sm leading-6 ${
-              hasDecisions ? "text-white/68" : "text-[#75647F]"
-            }`}
-          >
-            {hasDecisions
-              ? "Start here: these reviews and approvals are waiting on you before work can move forward."
-              : isLoading
-                ? "Loading your decision queue."
-                : "Nothing is blocked on your decision right now."}
-          </p>
+      <header className="flex flex-wrap items-center justify-between gap-3 border-b border-[#EFEAF2] px-5 py-3.5">
+        <div className="flex items-baseline gap-3">
+          <h2 id="today-priority-title" className="text-base font-semibold text-[#28154F]">
+            Needs your decision
+          </h2>
+          <span className="text-sm text-[#7A6B85]">
+            {isLoading
+              ? "Loading…"
+              : hasDecisions
+                ? `${decisions.length} waiting on you`
+                : "Nothing is blocked on you"}
+          </span>
+        </div>
+        {hasDecisions && (
           <button
             type="button"
             onClick={onOpen}
             aria-expanded={expanded}
-            className={`mt-5 inline-flex items-center gap-2 rounded-full px-4 py-2.5 text-xs font-bold transition focus-visible:outline-2 focus-visible:outline-offset-2 ${
-              hasDecisions
-                ? "bg-[#F4CE45] text-[#341F60] hover:bg-[#FFE57C] focus-visible:outline-[#F4CE45]"
-                : "bg-[#341F60] text-white hover:bg-[#4B2A74] focus-visible:outline-[#7D4698]"
-            }`}
+            className="rounded-md px-2.5 py-1 text-sm font-medium text-[#5F3378] hover:bg-[#F1ECF5] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#7D4698]"
           >
-            Open full queue <span aria-hidden="true">→</span>
+            See all {decisions.length} →
           </button>
-        </div>
+        )}
+      </header>
 
-        {hasDecisions && (
-          <div className="divide-y divide-white/10 rounded-2xl border border-white/12 bg-white/7 px-4">
-            {decisions.slice(0, 3).map((decision) => (
+      {hasDecisions && (
+        <ul className="py-1.5">
+          {decisions.slice(0, 3).map((decision) => (
+            <li key={decision.id}>
               <Link
-                key={decision.id}
                 href={decision.href}
-                className="group flex items-center gap-3 py-3.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F4CE45]"
+                className="flex items-center gap-3 px-5 py-1.5 hover:bg-[#FAF8FB] focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[#7D4698]"
               >
-                <span className="hidden w-16 shrink-0 rounded-full bg-white/10 px-2 py-1 text-center text-[8px] font-bold uppercase tracking-[0.1em] text-[#F4CE45] sm:inline">
+                <span className="w-16 shrink-0 text-xs font-medium text-[var(--status-review-ink)]">
                   {decisionLabels[decision.kind]}
                 </span>
-                <span className="min-w-0 flex-1">
-                  <span className="block truncate text-sm font-semibold text-white">
-                    {decision.description}
-                  </span>
-                  <span className="mt-1 block text-[11px] text-white/55">
-                    {decision.clientName} · {relativeDate(decision.createdAt)}
-                  </span>
+                <span className="min-w-0 flex-1 truncate text-sm text-[#28154F]">
+                  {decision.description}
                 </span>
-                <span className="text-white/35 transition group-hover:translate-x-1 group-hover:text-[#F4CE45]">
-                  →
+                <span className="hidden shrink-0 text-xs text-[#7A6B85] sm:block">
+                  {decision.clientName} · {relativeDate(decision.createdAt)}
                 </span>
               </Link>
-            ))}
-          </div>
-        )}
-      </div>
+            </li>
+          ))}
+        </ul>
+      )}
     </section>
   );
 }
@@ -381,26 +331,23 @@ function PassiveSummary({
   return (
     <a
       href={href}
-      className={`flex items-center gap-3 rounded-2xl border px-4 py-3 transition hover:border-[#BFA9CC] hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#7D4698] ${
-        isEmpty
-          ? "border-[#E7DDEA] bg-white/45 text-[#9A88A4]"
-          : "border-[#D7CBE0] bg-[#FFFDF8] text-[#341F60]"
-      }`}
+      className="flex items-baseline gap-2 rounded-xl border border-[#E6DFEB] bg-white px-4 py-3 transition hover:bg-[#FAF8FB] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#7D4698]"
     >
-      <span className={`text-xl font-semibold ${isEmpty ? "opacity-55" : ""}`}>
+      <span
+        className={`text-xl font-semibold tabular-nums ${
+          isEmpty ? "text-[#B9AEC0]" : "text-[#28154F]"
+        }`}
+      >
         {value}
       </span>
-      <span className="text-xs font-medium">{label}</span>
-      <span aria-hidden="true" className="ml-auto text-[#AA98B4]">
-        →
-      </span>
+      <span className="text-sm text-[#7A6B85]">{label}</span>
     </a>
   );
 }
 
 function EmptyState({ children }: { children: React.ReactNode }) {
   return (
-    <div className="rounded-2xl border border-dashed border-[#D7CBE0] bg-[#FFFDF8] px-5 py-8 text-center text-sm leading-6 text-[#75647F]">
+    <div className="px-3 py-6 text-center text-sm text-[#7A6B85]">
       {children}
     </div>
   );
@@ -408,7 +355,7 @@ function EmptyState({ children }: { children: React.ReactNode }) {
 
 function QuietEmptyState({ children }: { children: React.ReactNode }) {
   return (
-    <p className="rounded-xl border border-dashed border-[#E1D7E6] bg-[#FFFDF8]/60 px-4 py-4 text-xs leading-5 text-[#9A88A4]">
+    <p className="px-3 py-4 text-sm text-[#7A6B85]">
       {children}
     </p>
   );
@@ -420,7 +367,7 @@ function LoadingRows({ count = 3 }: { count?: number }) {
       {Array.from({ length: count }, (_, index) => (
         <div
           key={index}
-          className="h-[72px] animate-pulse rounded-2xl bg-[#F1EAF5]"
+          className="h-10 animate-pulse rounded-md bg-[#F4F0F6]"
         />
       ))}
     </div>
@@ -428,7 +375,7 @@ function LoadingRows({ count = 3 }: { count?: number }) {
 }
 
 export default function TeamHubDashboardPage() {
-  const { username, name, title, accessLevel, isReady } = useTeamIdentity();
+  const { username, name, accessLevel, isReady } = useTeamIdentity();
   const [assignedTasks, setAssignedTasks] = useState<AssignedTask[]>([]);
   const [mentionedTasks, setMentionedTasks] = useState<AssignedTask[]>([]);
   const [activities, setActivities] = useState<ActivityRow[]>([]);
@@ -966,26 +913,16 @@ export default function TeamHubDashboardPage() {
   return (
     <main className="px-5 py-10 sm:px-8 sm:py-12 lg:px-12">
       <div className="mx-auto max-w-[1500px]">
-        <header className="flex flex-col justify-between gap-5 sm:flex-row sm:items-end">
-          <div>
-            <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#7D4698]">
-              Team Hub · Your overview
-            </p>
-            <h1 className="mt-2 text-3xl font-semibold tracking-[-0.04em] text-[#28154F] sm:text-4xl">
-              Welcome back, {name ?? "team member"}.
-            </h1>
-            <p className="mt-3 max-w-2xl text-sm leading-6 text-[#75647F] sm:text-base">
-              Your current priorities, updates, and company schedule in one
-              place.
-            </p>
-          </div>
-          <div className="self-start rounded-2xl border border-[#D7CBE0] bg-white px-4 py-3 shadow-[0_6px_20px_rgba(40,21,79,0.05)] sm:self-auto">
-            <p className="text-sm font-semibold text-[#341F60]">{name}</p>
-            <p className="mt-0.5 text-xs text-[#8B7895]">
-              {title} · {isOwner ? "Owner access" : "Staff access"}
-            </p>
-          </div>
+        <header>
+          <h1 className="text-2xl font-semibold tracking-tight text-[#28154F]">
+            Welcome back, {name ?? "team member"}
+          </h1>
         </header>
+        {username && (
+          <div className="mt-6">
+            <MyWorkPanel username={username} canSeeTeam={isOwner} />
+          </div>
+        )}
 
         {loadWarnings.length > 0 && (
           <div
@@ -1040,14 +977,14 @@ export default function TeamHubDashboardPage() {
             {isLoading ? (
               <LoadingRows />
             ) : mentionedTasks.length > 0 ? (
-              <div className="space-y-3">
+              <div className="space-y-0.5">
                 {mentionedTasks.map((task) => (
                   <Link
                     key={task.id}
                     href={task.href}
-                    className="group flex items-center gap-3 rounded-2xl border border-[#E5DBEA] bg-[#FFFDF8] px-4 py-3.5 transition hover:border-[#BFA9CC] hover:bg-[#FAF5FC] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#7D4698]"
+                    className="group flex items-center gap-3 rounded-lg px-2 py-2 transition hover:bg-[#FAF8FB] focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[#7D4698]"
                   >
-                    <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-[#FFF1B7] text-sm font-bold text-[#725A00]">
+                    <span className="flex size-7 shrink-0 items-center justify-center rounded-md bg-[#FDF4E2] text-xs font-semibold text-[#7A5208]">
                       @
                     </span>
                     <span className="min-w-0 flex-1">
@@ -1081,14 +1018,14 @@ export default function TeamHubDashboardPage() {
             {isLoading ? (
               <LoadingRows />
             ) : assignedTasks.length > 0 ? (
-              <div className="space-y-3">
+              <div className="space-y-0.5">
                 {assignedTasks.map((task) => (
                   <Link
                     key={task.id}
                     href={task.href}
-                    className="group flex items-center gap-3 rounded-2xl border border-[#E5DBEA] bg-[#FFFDF8] px-4 py-3.5 transition hover:border-[#BFA9CC] hover:bg-[#FAF5FC] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#7D4698]"
+                    className="group flex items-center gap-3 rounded-lg px-2 py-2 transition hover:bg-[#FAF8FB] focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[#7D4698]"
                   >
-                    <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-[#EEE3FA] text-sm font-semibold text-[#7D4698]">
+                    <span className="flex size-7 shrink-0 items-center justify-center rounded-md bg-[#F1ECF5] text-xs font-semibold text-[#5F3378]">
                       {task.source === "project"
                         ? "P"
                         : task.source === "item"
@@ -1190,7 +1127,7 @@ export default function TeamHubDashboardPage() {
                           {meeting.clientName}
                         </p>
                       </div>
-                      <span className="shrink-0 rounded-full bg-[#FFF1B7] px-2.5 py-1 text-[10px] font-semibold text-[#725A00]">
+                      <span className="shrink-0 rounded-full bg-[#FFF1B7] px-2.5 py-1 text-xs font-semibold text-[#725A00]">
                         {relativeDate(meeting.meetingDate)}
                       </span>
                     </div>
@@ -1225,11 +1162,11 @@ export default function TeamHubDashboardPage() {
             role="dialog"
             aria-modal="true"
             aria-labelledby="decision-queue-title"
-            className="relative z-10 w-full max-w-4xl overflow-hidden rounded-[28px] border border-white/30 bg-[#341F60] text-white shadow-[0_28px_90px_rgba(40,21,79,0.36)]"
+            className="relative z-10 w-full max-w-4xl overflow-hidden rounded-2xl border border-white/30 bg-[#341F60] text-white shadow-xl"
           >
             <header className="flex items-start justify-between gap-4 border-b border-white/10 px-5 py-6 sm:px-7">
               <div>
-                <p className="text-[9px] font-bold uppercase tracking-[0.2em] text-[#F4CE45]">
+                <p className="text-xs font-bold text-[#F4CE45]">
                   Owner queue
                 </p>
                 <h2
@@ -1265,7 +1202,7 @@ export default function TeamHubDashboardPage() {
                       onClick={() => setIsDecisionModalOpen(false)}
                       className="group flex items-center gap-4 rounded-xl px-3 py-4 transition hover:bg-white/8 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F4CE45]"
                     >
-                      <span className="hidden w-20 shrink-0 rounded-full bg-white/10 px-2.5 py-1 text-center text-[9px] font-bold uppercase tracking-[0.12em] text-[#F4CE45] sm:inline">
+                      <span className="hidden w-20 shrink-0 rounded-full bg-white/10 px-2.5 py-1 text-center text-xs font-bold text-[#F4CE45] sm:inline">
                         {decisionLabels[decision.kind]}
                       </span>
                       <span className="min-w-0 flex-1">

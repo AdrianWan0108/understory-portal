@@ -193,13 +193,13 @@ export default function AdminClientInfoPage() {
         <AdminMessage error={error} success={success} />
 
         {isLoading ? (
-          <div className="mt-7 h-96 animate-pulse rounded-[24px] border border-[#D7CBE0] bg-white" />
+          <div className="mt-7 h-96 animate-pulse rounded-2xl border border-[#D7CBE0] bg-white" />
         ) : (
           <form onSubmit={saveProfile} className="mt-7 space-y-6">
             {GROUPS.map((group) => (
               <section
                 key={group.title}
-                className="rounded-[24px] border border-[#D7CBE0] bg-white p-5 shadow-[0_8px_28px_rgba(40,21,79,0.055)] sm:p-6"
+                className="rounded-2xl border border-[#D7CBE0] bg-white p-5 sm:p-6"
               >
                 <h2 className="text-lg font-semibold text-[#341F60]">
                   {group.title}
@@ -248,7 +248,7 @@ export default function AdminClientInfoPage() {
               </section>
             ))}
 
-            <div className="sticky bottom-4 flex justify-end rounded-2xl border border-[#D7CBE0] bg-white/95 p-3 shadow-[0_12px_35px_rgba(40,21,79,0.14)] backdrop-blur">
+            <div className="sticky bottom-4 flex justify-end rounded-2xl border border-[#D7CBE0] bg-white/95 p-3 shadow-md backdrop-blur">
               <AdminButton type="submit" disabled={isSaving}>
                 {isSaving ? "Saving…" : "Save client info"}
               </AdminButton>

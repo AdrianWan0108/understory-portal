@@ -225,7 +225,7 @@ export function FilmingDetailsEditor({
 
   if (!hasFilmingDetails) {
     return (
-      <section className="mt-6 rounded-[20px] border border-dashed border-[var(--border)] bg-[var(--background)] p-5">
+      <section className="mt-6 rounded-xl border border-dashed border-[var(--border)] bg-[var(--background)] p-5">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <h3 className="text-base font-semibold text-[var(--foreground)]">
@@ -253,7 +253,7 @@ export function FilmingDetailsEditor({
 
   if (!isExpanded) {
     return (
-      <section className="mt-6 rounded-[20px] border border-[var(--border)] bg-[var(--background)] p-5">
+      <section className="mt-6 rounded-xl border border-[var(--border)] bg-[var(--background)] p-5">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <h3 className="text-base font-semibold text-[var(--foreground)]">
@@ -281,10 +281,10 @@ export function FilmingDetailsEditor({
   }
 
   return (
-    <section className="mt-6 rounded-[20px] border border-[var(--border)] bg-[var(--background)] p-5">
+    <section className="mt-6 rounded-xl border border-[var(--border)] bg-[var(--background)] p-5">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
         <div>
-          <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-[var(--primary)]">
+          <p className="text-xs font-bold text-[var(--primary)]">
             Optional production details
           </p>
           <h3 className="mt-2 text-lg font-semibold text-[var(--foreground)]">
@@ -329,8 +329,8 @@ export function FilmingDetailsEditor({
       )}
 
       {sourceUrl && (
-        <div className="mt-6 rounded-[20px] border border-[var(--border)] bg-[var(--background)] p-4">
-          <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-[var(--primary)]">
+        <div className="mt-6 rounded-xl border border-[var(--border)] bg-[var(--background)] p-4">
+          <p className="text-xs font-bold text-[var(--primary)]">
             Planned from research reference
           </p>
           <div className="mt-3 grid gap-4 lg:grid-cols-[280px_minmax(0,1fr)]">

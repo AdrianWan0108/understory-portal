@@ -92,7 +92,7 @@ export function TeamModal({
       <section
         role="dialog"
         aria-modal="true"
-        className={`relative z-10 w-full max-w-xl overflow-hidden rounded-[24px] border shadow-[0_28px_90px_rgba(40,21,79,0.28)] ${
+        className={`relative z-10 w-full max-w-xl overflow-hidden rounded-2xl border shadow-xl ${
           themed
             ? "border-[var(--border)] bg-[var(--background)] text-[var(--foreground)]"
             : "border-white/70 bg-[#FFFDF8]"
@@ -105,7 +105,7 @@ export function TeamModal({
         >
           <div>
             <p
-              className={`text-[9px] font-bold uppercase tracking-[0.18em] ${
+              className={`text-xs font-bold ${
                 themed ? "text-[var(--primary)]" : "text-[#7D4698]"
               }`}
             >

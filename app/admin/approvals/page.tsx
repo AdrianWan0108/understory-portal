@@ -200,7 +200,7 @@ export default function AdminApprovalsPage() {
         </span>
       </div>
 
-      <div className="mt-5 overflow-hidden rounded-[22px] border border-[#D7CBE0] bg-white">
+      <div className="mt-5 overflow-hidden rounded-2xl border border-[#D7CBE0] bg-white">
         {approvals.length > 0 ? (
           <div className="divide-y divide-[#E4D9EA]">
             {approvals.map((approval) => (
@@ -209,7 +209,7 @@ export default function AdminApprovalsPage() {
                 className="flex flex-col gap-4 px-5 py-5 lg:flex-row lg:items-center"
               >
                 <div className="min-w-0 flex-1">
-                  <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-[#7D4698]">
+                  <p className="text-xs font-bold text-[#7D4698]">
                     {approval.category}
                   </p>
                   <h2 className="mt-1 text-base font-semibold text-[#341F60]">

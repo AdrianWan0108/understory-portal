@@ -265,7 +265,7 @@ function Icon({
 function PriorityBadge({ priority }: { priority: Priority }) {
   return (
     <span
-      className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.08em] ${
+      className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-semibold ${
         priority === "high"
           ? "border-[#E6C4B8] bg-[#FFF0EA] text-[#A1533A]"
           : "border-[#E0D4E8] bg-[#F7F1FB] text-[#75647F]"
@@ -323,7 +323,7 @@ function TaskListRow({
           <h3 className="truncate text-sm font-semibold leading-5 text-[#341F60]">
             {task.title}
           </h3>
-          <p className="mt-1 truncate text-[10px] text-[#8B7895]">
+          <p className="mt-1 truncate text-xs text-[#8B7895]">
             Added {formatTaskDate(task.created_at)}
           </p>
         </div>
@@ -335,7 +335,7 @@ function TaskListRow({
       </div>
       <div className="mt-2 flex items-center justify-between gap-2">
         <span
-          className="truncate text-[9px] font-semibold uppercase tracking-[0.08em]"
+          className="truncate text-xs font-semibold"
           style={{ color: column?.text }}
         >
           {column?.label}
@@ -395,10 +395,10 @@ function AddTaskModal({
         if (event.target === event.currentTarget) onClose();
       }}
     >
-      <div className="w-full max-w-lg rounded-[24px] border border-[#E0D4E8] bg-white p-5 shadow-[0_24px_80px_rgba(52,31,96,0.22)] sm:p-7">
+      <div className="w-full max-w-lg rounded-2xl border border-[#E0D4E8] bg-white p-5 shadow-xl sm:p-7">
         <div className="flex items-start justify-between gap-4">
           <div>
-            <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-[#8B7895]">
+            <p className="text-xs font-semibold text-[#8B7895]">
               {clientName} · {column.label}
             </p>
             <h2
@@ -516,7 +516,7 @@ function CommentPinAvatar({
   }
 
   return (
-    <span className="flex size-full items-center justify-center rounded-full bg-[#7D4698] text-[10px] font-bold uppercase text-white">
+    <span className="flex size-full items-center justify-center rounded-full bg-[#7D4698] text-xs font-bold uppercase text-white">
       {name.trim().charAt(0) || "T"}
     </span>
   );
@@ -1015,7 +1015,7 @@ function LiveWebsitePreview({
 
   if (previewState === "failed") {
     return (
-      <div className="mx-auto flex min-h-72 w-full max-w-[960px] flex-col items-center justify-center rounded-2xl border border-[#DED0E7] bg-[#F5EEFA] px-7 text-center shadow-[0_18px_45px_rgba(52,31,96,0.12)]">
+      <div className="mx-auto flex min-h-72 w-full max-w-[960px] flex-col items-center justify-center rounded-2xl border border-[#DED0E7] bg-[#F5EEFA] px-7 text-center shadow-md">
         <p className="text-sm font-semibold leading-6 text-[#4F3D69]">
           This site can&apos;t be previewed here — open it directly instead.
         </p>
@@ -1037,7 +1037,7 @@ function LiveWebsitePreview({
       <div className="mx-auto mb-3 flex w-full max-w-[960px] flex-wrap items-center justify-between gap-3">
         <div>
           <p className="text-xs font-semibold text-[#4F3D69]">Live preview</p>
-          <p className="mt-0.5 text-[10px] text-[#8B7895]">
+          <p className="mt-0.5 text-xs text-[#8B7895]">
             {isLoadingPins
               ? "Loading comment pins…"
               : `${pins.length} comment pin${pins.length === 1 ? "" : "s"}`}
@@ -1068,12 +1068,12 @@ function LiveWebsitePreview({
         </div>
       </div>
 
-      <div className="relative mx-auto w-full max-w-[960px] overflow-hidden rounded-2xl border border-[#CDBAD9] bg-white shadow-[0_18px_45px_rgba(52,31,96,0.14)]">
+      <div className="relative mx-auto w-full max-w-[960px] overflow-hidden rounded-2xl border border-[#CDBAD9] bg-white shadow-md">
         <div className="flex h-10 items-center gap-2 border-b border-[#DED0E7] bg-[#F5EEFA] px-4">
           <span className="size-2.5 rounded-full bg-[#D9A4C5]" />
           <span className="size-2.5 rounded-full bg-[#F4CE45]" />
           <span className="size-2.5 rounded-full bg-[#B9A2D5]" />
-          <span className="ml-3 min-w-0 flex-1 truncate rounded-full border border-[#E0D4E8] bg-white px-3 py-1 text-[10px] text-[#8B7895]">
+          <span className="ml-3 min-w-0 flex-1 truncate rounded-full border border-[#E0D4E8] bg-white px-3 py-1 text-xs text-[#8B7895]">
             {url}
           </span>
         </div>
@@ -1144,7 +1144,7 @@ function LiveWebsitePreview({
                   setPendingPin(null);
                   setConfirmDeletePinId(null);
                 }}
-                className={`absolute z-30 flex size-8 touch-none -translate-x-1/2 -translate-y-1/2 items-center justify-center overflow-hidden rounded-full border-2 border-white shadow-[0_4px_14px_rgba(52,31,96,0.28)] transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F4CE45] ${
+                className={`absolute z-30 flex size-8 touch-none -translate-x-1/2 -translate-y-1/2 items-center justify-center overflow-hidden rounded-full border-2 border-white shadow-xs transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F4CE45] ${
                   canManage ? "cursor-grab active:cursor-grabbing" : "cursor-pointer"
                 } ${
                   draggingPinId === pin.id ? "scale-110 ring-2 ring-[#F4CE45]" : "hover:scale-110"
@@ -1164,7 +1164,7 @@ function LiveWebsitePreview({
             {pendingPin && (
               <>
                 <span
-                  className="pointer-events-none absolute z-30 flex size-8 -translate-x-1/2 -translate-y-1/2 items-center justify-center overflow-hidden rounded-full border-2 border-white shadow-[0_4px_14px_rgba(52,31,96,0.28)]"
+                  className="pointer-events-none absolute z-30 flex size-8 -translate-x-1/2 -translate-y-1/2 items-center justify-center overflow-hidden rounded-full border-2 border-white shadow-xs"
                   style={{
                     left: `${pendingPin.xPercent}%`,
                     top: `${pinViewportY(pendingPin.yPercent)}px`,
@@ -1178,7 +1178,7 @@ function LiveWebsitePreview({
                 <form
                   onSubmit={savePin}
                   onClick={(event) => event.stopPropagation()}
-                  className="absolute z-40 w-[min(300px,calc(100%_-_24px))] rounded-2xl border border-[#D8C6E4] bg-white p-4 shadow-[0_16px_45px_rgba(52,31,96,0.2)]"
+                  className="absolute z-40 w-[min(300px,calc(100%_-_24px))] rounded-2xl border border-[#D8C6E4] bg-white p-4 shadow-md"
                   style={getPopoverStyle(
                     pendingPin.xPercent,
                     pendingPin.yPercent,
@@ -1229,7 +1229,7 @@ function LiveWebsitePreview({
               selectedPinId === pin.id ? (
                 <div
                   key={`popover-${pin.id}`}
-                  className="absolute z-40 w-[min(300px,calc(100%_-_24px))] rounded-2xl border border-[#D8C6E4] bg-white p-4 shadow-[0_16px_45px_rgba(52,31,96,0.2)]"
+                  className="absolute z-40 w-[min(300px,calc(100%_-_24px))] rounded-2xl border border-[#D8C6E4] bg-white p-4 shadow-md"
                   style={getPopoverStyle(pin.x_percent, pin.y_percent)}
                 >
                   <div className="flex items-start justify-between gap-3">
@@ -1237,7 +1237,7 @@ function LiveWebsitePreview({
                       <p className="text-xs font-semibold text-[#341F60]">
                         {pin.author}
                       </p>
-                      <time className="mt-0.5 block text-[10px] text-[#8B7895]">
+                      <time className="mt-0.5 block text-xs text-[#8B7895]">
                         {formatCommentDate(pin.created_at)}
                       </time>
                     </div>
@@ -1281,7 +1281,7 @@ function LiveWebsitePreview({
                     )}
                   </div>
                   {confirmDeletePinId === pin.id && (
-                    <p className="mt-2 text-right text-[9px] font-semibold text-[#A1533A]">
+                    <p className="mt-2 text-right text-xs font-semibold text-[#A1533A]">
                       Click the red X again to confirm delete
                     </p>
                   )}
@@ -1581,14 +1581,14 @@ function TaskDetailPanel({
       <aside
         className={
           embedded
-            ? "w-full rounded-[24px] border border-[#E0D4E8] bg-white p-5 shadow-[0_8px_30px_rgba(52,31,96,0.07)] sm:p-7 lg:p-8"
-            : "h-full w-full max-w-[1100px] overflow-y-auto border-l border-[#E0D4E8] bg-white p-5 shadow-[-18px_0_60px_rgba(52,31,96,0.16)] sm:p-8 lg:p-10"
+            ? "w-full rounded-2xl border border-[#E0D4E8] bg-white p-5 sm:p-7 lg:p-8"
+            : "h-full w-full max-w-[1100px] overflow-y-auto border-l border-[#E0D4E8] bg-white p-5 shadow-xl sm:p-8 lg:p-10"
         }
       >
         <div className="flex items-start justify-between gap-4">
           <div className="min-w-0">
             <span
-              className="inline-flex items-center gap-2 rounded-full px-3 py-1.5 text-[10px] font-semibold uppercase tracking-[0.12em] text-[#695677]"
+              className="inline-flex items-center gap-2 rounded-full px-3 py-1.5 text-xs font-semibold text-[#695677]"
               style={{ backgroundColor: column?.tint, color: column?.text }}
             >
               <span
@@ -1622,7 +1622,7 @@ function TaskDetailPanel({
               <span className="block text-xs font-semibold text-[#4F3D69]">
                 Page status
               </span>
-              <span className="mt-0.5 block text-[10px] text-[#8B7895]">
+              <span className="mt-0.5 block text-xs text-[#8B7895]">
                 Update where this page is in the website workflow.
               </span>
             </span>
@@ -1780,13 +1780,13 @@ function TaskDetailPanel({
                           {feedback.author}
                         </p>
                         {item.kind === "pin" && (
-                          <span className="rounded-full bg-[#EEE3FA] px-2 py-1 text-[9px] font-bold uppercase tracking-[0.08em] text-[#5F3378]">
+                          <span className="rounded-full bg-[#EEE3FA] px-2 py-1 text-xs font-bold text-[#5F3378]">
                             {item.pin.resolved ? "Resolved pin" : "Pinned feedback"}
                           </span>
                         )}
                       </div>
                       <div className="flex items-center gap-2">
-                        <time className="text-[10px] text-[#8B7895]">
+                        <time className="text-xs text-[#8B7895]">
                           {formatCommentDate(feedback.created_at)}
                         </time>
                         {item.kind === "pin" && (
@@ -1796,7 +1796,7 @@ function TaskDetailPanel({
                               event.stopPropagation();
                               jumpToPin(item.pin.id);
                             }}
-                            className="inline-flex items-center gap-1 rounded-full border border-[#D8C6E4] bg-white px-2.5 py-1.5 text-[10px] font-semibold text-[#5F3378] transition hover:bg-[#EEE3FA]"
+                            className="inline-flex items-center gap-1 rounded-full border border-[#D8C6E4] bg-white px-2.5 py-1.5 text-xs font-semibold text-[#5F3378] transition hover:bg-[#EEE3FA]"
                           >
                             <Icon name="pin" className="size-3" />
                             View pin
@@ -1850,7 +1850,7 @@ function TaskDetailPanel({
               />
             </label>
             <div className="mt-2 flex items-center justify-between gap-3">
-              <p className="text-[10px] text-[#8B7895]">
+              <p className="text-xs text-[#8B7895]">
                 Posting as {actorName}
               </p>
               <button
@@ -2301,7 +2301,7 @@ function WebsiteDevelopmentDashboard() {
       <main className="mx-auto max-w-[1500px] px-5 py-8 sm:px-8 sm:py-11">
         <section className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
           <div>
-            <p className="mb-2 text-[10px] font-semibold uppercase tracking-[0.2em] text-[#7D4698]">
+            <p className="mb-2 text-xs font-semibold text-[#7D4698]">
               Team · Digital projects
             </p>
             <h1 className="text-3xl font-semibold tracking-[-0.04em] text-[#341F60] sm:text-4xl lg:text-[42px]">
@@ -2313,7 +2313,7 @@ function WebsiteDevelopmentDashboard() {
           </div>
 
           <div>
-            <p className="mb-2 text-[10px] font-semibold uppercase tracking-[0.15em] text-[#8B7895] md:text-right">
+            <p className="mb-2 text-xs font-semibold text-[#8B7895] md:text-right">
               Client
             </p>
             <ClientSelect
@@ -2347,7 +2347,7 @@ function WebsiteDevelopmentDashboard() {
           {summaryMetrics.map((metric) => (
             <article
               key={metric.id}
-              className="rounded-[20px] border border-[#E3D8EA] bg-white p-5 shadow-[0_5px_18px_rgba(52,31,96,0.04)]"
+              className="rounded-xl border border-[#E3D8EA] bg-white p-5"
             >
               <div className="flex items-center justify-between gap-4">
                 <p className="text-xs font-semibold text-[#695677]">
@@ -2400,7 +2400,7 @@ function WebsiteDevelopmentDashboard() {
                 embedded
               />
             ) : (
-              <div className="flex min-h-80 items-center justify-center rounded-[24px] border border-dashed border-[#D8CBE1] bg-white px-6 text-center shadow-[0_8px_30px_rgba(52,31,96,0.04)]">
+              <div className="flex min-h-80 items-center justify-center rounded-2xl border border-dashed border-[#D8CBE1] bg-white px-6 text-center">
                 <div>
                   <p className="text-sm font-semibold text-[#5F4D70]">
                     Select a page to review
@@ -2413,12 +2413,12 @@ function WebsiteDevelopmentDashboard() {
             )}
           </div>
 
-          <aside className="order-1 overflow-hidden rounded-[22px] border border-[#E3D8EA] bg-white shadow-[0_7px_24px_rgba(52,31,96,0.05)] xl:order-2 xl:sticky xl:top-20">
+          <aside className="order-1 overflow-hidden rounded-2xl border border-[#E3D8EA] bg-white xl:order-2 xl:sticky xl:top-20">
             <div className="border-b border-[#E9E0EF] p-4">
               <div className="flex items-center justify-between gap-3">
                 <div>
                   <h2 className="text-sm font-semibold text-[#341F60]">Pages</h2>
-                  <p className="mt-0.5 text-[10px] text-[#8B7895]">
+                  <p className="mt-0.5 text-xs text-[#8B7895]">
                     Choose a page to review
                   </p>
                 </div>
@@ -2483,7 +2483,7 @@ function WebsiteDevelopmentDashboard() {
                       ? "No website pages yet."
                       : "No pages match this status."}
                   </p>
-                  <p className="mt-1 text-[10px] leading-4 text-[#8B7895]">
+                  <p className="mt-1 text-xs leading-4 text-[#8B7895]">
                     Choose another status or add a page.
                   </p>
                 </div>
@@ -2521,7 +2521,7 @@ export default function WebsiteDevelopmentPage() {
     <Suspense
       fallback={
         <div className="min-h-screen bg-[#FFF9EF] px-5 py-12 text-[#341F60]">
-          <div className="mx-auto h-52 max-w-[1500px] animate-pulse rounded-[24px] border border-[#E3D8EA] bg-white" />
+          <div className="mx-auto h-52 max-w-[1500px] animate-pulse rounded-2xl border border-[#E3D8EA] bg-white" />
         </div>
       }
     >

@@ -212,7 +212,7 @@ export default function AdminDocumentsPage() {
       />
       <AdminMessage error={error} success={success} />
 
-      <section className="mt-7 rounded-[22px] border border-[#D7CBE0] bg-white p-5">
+      <section className="mt-7 rounded-2xl border border-[#D7CBE0] bg-white p-5">
         <h2 className="text-lg font-semibold">Add document</h2>
         <div className="mt-4 flex gap-2">
           {(["pdf", "google"] as const).map((value) => (
@@ -290,9 +290,9 @@ export default function AdminDocumentsPage() {
           documents.map((document) => (
             <article
               key={document.id}
-              className="rounded-[20px] border border-[#D7CBE0] bg-white p-5"
+              className="rounded-xl border border-[#D7CBE0] bg-white p-5"
             >
-              <span className="rounded-full bg-[#EEE3FA] px-2.5 py-1 text-[9px] font-bold uppercase text-[#5F3378]">
+              <span className="rounded-full bg-[#EEE3FA] px-2.5 py-1 text-xs font-bold uppercase text-[#5F3378]">
                 {document.source_type.replace("_", " ")}
               </span>
               <h2 className="mt-4 font-semibold">

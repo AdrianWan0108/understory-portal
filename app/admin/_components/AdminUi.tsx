@@ -16,7 +16,7 @@ export function AdminPageHeader({
   return (
     <header className="flex flex-col gap-5 border-b border-[#D7CBE0] pb-7 sm:flex-row sm:items-end sm:justify-between">
       <div>
-        <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#7D4698]">
+        <p className="text-xs font-bold text-[#7D4698]">
           {eyebrow ?? "Understory admin"}
         </p>
         <h1 className="mt-2 text-3xl font-semibold tracking-[-0.04em] text-[#28154F] sm:text-4xl">
@@ -58,7 +58,7 @@ export function AdminButton({
 
 export function AdminEmpty({ children }: { children: React.ReactNode }) {
   return (
-    <div className="rounded-[22px] border border-dashed border-[#CDBAD9] bg-white px-6 py-12 text-center text-sm text-[#75647F]">
+    <div className="rounded-2xl border border-dashed border-[#CDBAD9] bg-white px-6 py-12 text-center text-sm text-[#75647F]">
       {children}
     </div>
   );
@@ -145,11 +145,11 @@ export function AdminModal({
         role="dialog"
         aria-modal="true"
         aria-labelledby="admin-modal-title"
-        className={`relative z-10 w-full ${widths[maxWidth]} overflow-hidden rounded-[24px] border border-white/70 bg-[#FFFDF8] shadow-[0_28px_90px_rgba(40,21,79,0.28)]`}
+        className={`relative z-10 w-full ${widths[maxWidth]} overflow-hidden rounded-2xl border border-white/70 bg-[#FFFDF8] shadow-xl`}
       >
         <div className="flex items-start justify-between gap-4 border-b border-[#E2D7E8] px-5 py-5 sm:px-6">
           <div>
-            <p className="text-[9px] font-bold uppercase tracking-[0.18em] text-[#7D4698]">
+            <p className="text-xs font-bold text-[#7D4698]">
               Understory admin
             </p>
             <h2
@@ -244,7 +244,7 @@ export function AdminConfirmDialog({
         aria-modal="true"
         aria-labelledby="admin-confirm-title"
         aria-describedby="admin-confirm-description"
-        className="relative z-10 w-full max-w-md rounded-[24px] border border-white/70 bg-[#FFFDF8] p-6 shadow-[0_28px_90px_rgba(40,21,79,0.28)]"
+        className="relative z-10 w-full max-w-md rounded-2xl border border-white/70 bg-[#FFFDF8] p-6 shadow-xl"
       >
         <span className="flex size-11 items-center justify-center rounded-2xl bg-[#FFF0F0] text-xl text-[#9A4040]">
           !

@@ -564,7 +564,7 @@ function TeamAvatar({
   return (
     <span
       aria-hidden="true"
-      className={`flex ${sizeClass} shrink-0 items-center justify-center rounded-full bg-[var(--primary)] text-[8px] font-bold text-[var(--primary-foreground)] ring-1 ring-[var(--background)]`}
+      className={`flex ${sizeClass} shrink-0 items-center justify-center rounded-full bg-[var(--primary)] text-xs font-bold text-[var(--primary-foreground)] ring-1 ring-[var(--background)]`}
     >
       {member.full_name.trim().charAt(0).toUpperCase() || "?"}
     </span>
@@ -593,7 +593,7 @@ function AssigneeAvatars({
       {members.length > 3 && (
         <span
           className={`flex items-center justify-center rounded-full bg-[var(--muted)] font-bold ring-1 ring-[var(--background)] ${
-            size === "detail" ? "size-6 text-[8px]" : "size-[18px] text-[7px]"
+            size === "detail" ? "size-6 text-xs" : "size-[18px] text-xs"
           }`}
         >
           +{members.length - 3}
@@ -932,7 +932,7 @@ function statusIcon(status: ReviewStatus) {
 function PostedStamp({ className = "" }: { className?: string }) {
   return (
     <span
-      className={`pointer-events-none inline-flex -rotate-6 items-center justify-center rounded-md border-2 border-[#2F8A57]/80 bg-[#EAF7EF]/75 px-2 py-1 text-[9px] font-black uppercase tracking-[0.16em] text-[#267149] shadow-sm backdrop-blur-[1px] ${className}`}
+      className={`pointer-events-none inline-flex -rotate-6 items-center justify-center rounded-md border-2 border-[#2F8A57]/80 bg-[#EAF7EF]/75 px-2 py-1 text-xs font-black text-[#267149] shadow-sm backdrop-blur-[1px] ${className}`}
     >
       Posted
     </span>
@@ -1144,8 +1144,8 @@ function SocialChannelBadge({
           key={`${label}-${index}`}
           className={`inline-flex max-w-full items-center rounded-full border border-[var(--border)] bg-[var(--card)]/92 font-semibold text-[var(--foreground)] shadow-sm backdrop-blur ${
             compact
-              ? "gap-1 px-1.5 py-0.5 text-[8px]"
-              : "gap-1.5 px-2 py-1 text-[10px]"
+              ? "gap-1 px-1.5 py-0.5 text-xs"
+              : "gap-1.5 px-2 py-1 text-xs"
           }`}
         >
           <SocialChannelIcon
@@ -3479,7 +3479,7 @@ export function SocialApprovalCalendar({
               />
             )}
             <div>
-              <p className="mb-2 text-[11px] font-semibold uppercase tracking-[0.2em] text-[var(--primary)]">
+              <p className="mb-2 text-[11px] font-semibold text-[var(--primary)]">
                 {mode === "internal"
                   ? "Social media · Content planning"
                   : "Projects · Social media"}
@@ -3587,7 +3587,7 @@ export function SocialApprovalCalendar({
                     </p>
                   </div>
                   <div className="flex items-center gap-1.5">
-                    <span className="mr-1 text-[10px] font-semibold text-[var(--foreground)]/40">
+                    <span className="mr-1 text-xs font-semibold text-[var(--foreground)]/40">
                       {storyPosts.length}
                     </span>
                     <button
@@ -3657,7 +3657,7 @@ export function SocialApprovalCalendar({
                             className="absolute left-2 top-2 z-10 max-w-[calc(100%-1rem)]"
                           />
                           {post.story_interaction.type !== "none" && (
-                            <span className="absolute bottom-2 left-2 right-2 truncate rounded-full bg-[var(--card)]/90 px-2 py-1 text-center text-[8px] font-semibold shadow-sm backdrop-blur">
+                            <span className="absolute bottom-2 left-2 right-2 truncate rounded-full bg-[var(--card)]/90 px-2 py-1 text-center text-xs font-semibold shadow-sm backdrop-blur">
                               {
                                 STORY_INTERACTION_TYPE_LABELS[
                                   post.story_interaction.type
@@ -3672,7 +3672,7 @@ export function SocialApprovalCalendar({
                         <span className="mt-2 block truncate text-xs font-semibold">
                           {post.title}
                         </span>
-                        <span className="mt-0.5 block text-[10px] text-[var(--foreground)]/45">
+                        <span className="mt-0.5 block text-xs text-[var(--foreground)]/45">
                           {formatDate(collectionDate(post), true)}
                         </span>
                       </button>
@@ -3731,7 +3731,7 @@ export function SocialApprovalCalendar({
               </div>
             </div>
             {previewPosts.length === 0 ? (
-              <p className="rounded-[24px] border border-dashed border-[var(--border)] bg-[var(--card)] px-6 py-14 text-center text-sm text-[var(--foreground)]/45">
+              <p className="rounded-2xl border border-dashed border-[var(--border)] bg-[var(--card)] px-6 py-14 text-center text-sm text-[var(--foreground)]/45">
                 {socialPreviewMode === "reels"
                   ? `No ${activeReelPreviewChannel} Reels are available yet.`
                   : "Schedule an Image, Carousel, or a Reel shown in Feed to see it here."}
@@ -3820,7 +3820,7 @@ export function SocialApprovalCalendar({
                         className="absolute bottom-1.5 left-1.5 z-10 max-w-[calc(100%-0.75rem)]"
                       />
                       {post.posted_at && (
-                        <PostedStamp className="absolute left-1/2 top-1/2 z-10 -translate-x-1/2 -translate-y-1/2 px-3 py-1.5 text-[10px]" />
+                        <PostedStamp className="absolute left-1/2 top-1/2 z-10 -translate-x-1/2 -translate-y-1/2 px-3 py-1.5 text-xs" />
                       )}
                       </button>
                     );
@@ -3890,7 +3890,7 @@ export function SocialApprovalCalendar({
                 >
                   <span>{isSending ? "Sending…" : "Send for client review"}</span>
                   {!isSending && readyUnsentForMonth.length > 0 && (
-                    <span className="flex size-5 items-center justify-center rounded-md bg-[var(--background)]/15 text-[10px]">
+                    <span className="flex size-5 items-center justify-center rounded-md bg-[var(--background)]/15 text-xs">
                       {readyUnsentForMonth.length}
                     </span>
                   )}
@@ -3899,13 +3899,13 @@ export function SocialApprovalCalendar({
             </div>
           </div>
 
-          <div className="overflow-x-auto rounded-xl border border-[var(--border)] bg-[var(--card)] shadow-[0_1px_2px_rgba(30,50,40,0.04)]">
+          <div className="overflow-x-auto rounded-xl border border-[var(--border)] bg-[var(--card)]">
             <div className="min-w-[900px] xl:min-w-0">
               <div className="grid grid-cols-7 border-b border-[var(--border)] bg-[var(--card)]">
                 {WEEKDAYS.map((day) => (
                   <div
                     key={day}
-                    className="px-3 py-3 text-center text-[10px] font-semibold uppercase tracking-[0.12em] text-[var(--foreground)]/40"
+                    className="px-3 py-3 text-center text-xs font-semibold text-[var(--foreground)]/40"
                   >
                     {day}
                   </div>
@@ -4077,7 +4077,7 @@ export function SocialApprovalCalendar({
                                 }
                               >
                                 {!previewUrl && (
-                                  <div className="flex h-full items-center justify-center px-2 text-center text-[8px] leading-tight text-[var(--foreground)]/40">
+                                  <div className="flex h-full items-center justify-center px-2 text-center text-xs leading-tight text-[var(--foreground)]/40">
                                     No visual yet
                                   </div>
                                 )}
@@ -4086,7 +4086,7 @@ export function SocialApprovalCalendar({
                                 <PostedStamp className="absolute right-1.5 top-1.5 z-10" />
                               )}
                               <div className="p-2">
-                                <span className="line-clamp-2 text-[10px] font-semibold leading-[1.25]">
+                                <span className="line-clamp-2 text-xs font-semibold leading-[1.25]">
                                   {post.title}
                                 </span>
                                 <span className="mt-2 flex min-w-0 items-center justify-between gap-2">
@@ -4099,12 +4099,12 @@ export function SocialApprovalCalendar({
                                       />
                                     ))}
                                     {channels.length > 3 && (
-                                      <span className="text-[8px] font-semibold text-[var(--foreground)]/45">
+                                      <span className="text-xs font-semibold text-[var(--foreground)]/45">
                                         +{channels.length - 3}
                                       </span>
                                     )}
                                     {postingSchedules[0] && (
-                                      <span className="ml-1 truncate text-[9px] text-[var(--foreground)]/50">
+                                      <span className="ml-1 truncate text-xs text-[var(--foreground)]/50">
                                         {formatTime(postingSchedules[0].scheduledAt)}
                                       </span>
                                     )}
@@ -4113,13 +4113,13 @@ export function SocialApprovalCalendar({
                                     (assignees.length > 0 ? (
                                       <AssigneeAvatars members={assignees} />
                                     ) : (
-                                      <span className="text-[8px] text-[var(--foreground)]/35">
+                                      <span className="text-xs text-[var(--foreground)]/35">
                                         Unassigned
                                       </span>
                                     ))}
                                 </span>
                                 <span
-                                  className={`mt-2 inline-flex max-w-full items-center rounded-full border px-2 py-0.5 text-[8px] font-semibold ${primaryStatusClass}`}
+                                  className={`mt-2 inline-flex max-w-full items-center rounded-full border px-2 py-0.5 text-xs font-semibold ${primaryStatusClass}`}
                                 >
                                   <span className="truncate">{primaryStatusLabel}</span>
                                 </span>
@@ -4139,7 +4139,7 @@ export function SocialApprovalCalendar({
 
         {mode === "internal" && unscheduledPosts.length > 0 && (
           <section className="mt-8">
-            <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-[var(--primary)]">
+            <p className="text-xs font-semibold text-[var(--primary)]">
               Needs scheduling
             </p>
             <p className="mt-1 text-xs text-[var(--foreground)]/45">
@@ -4209,7 +4209,7 @@ export function SocialApprovalCalendar({
         )}
 
         {!isLoading && visiblePosts.length === 0 && (
-          <section className="mt-8 rounded-[24px] border border-dashed border-[var(--border)] bg-[var(--card)] px-6 py-14 text-center">
+          <section className="mt-8 rounded-2xl border border-dashed border-[var(--border)] bg-[var(--card)] px-6 py-14 text-center">
             <p className="text-sm font-semibold">
               {mode === "internal"
                 ? "No posts match this calendar view."
@@ -4236,7 +4236,7 @@ export function SocialApprovalCalendar({
             role="dialog"
             aria-modal="true"
             aria-labelledby="content-import-title"
-            className="relative z-10 max-h-[94vh] w-full max-w-3xl overflow-y-auto rounded-[24px] bg-[var(--card)] p-5 shadow-2xl sm:p-7"
+            className="relative z-10 max-h-[94vh] w-full max-w-3xl overflow-y-auto rounded-2xl bg-[var(--card)] p-5 shadow-2xl sm:p-7"
           >
             <button
               type="button"
@@ -4247,7 +4247,7 @@ export function SocialApprovalCalendar({
             >
               ×
             </button>
-            <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-[var(--primary)]">
+            <p className="text-xs font-semibold text-[var(--primary)]">
               ChatGPT → Content Calendar
             </p>
             <h2
@@ -4312,13 +4312,13 @@ export function SocialApprovalCalendar({
                   {importPreview.result.posts.slice(0, 8).map((post, index) => (
                     <span
                       key={`${post.title}-${index}`}
-                      className="rounded-full bg-white/70 px-2.5 py-1 text-[10px] font-semibold"
+                      className="rounded-full bg-white/70 px-2.5 py-1 text-xs font-semibold"
                     >
                       {formatLabel(post.format)} · {post.title}
                     </span>
                   ))}
                   {importPreview.result.posts.length > 8 && (
-                    <span className="px-2 py-1 text-[10px] font-semibold">
+                    <span className="px-2 py-1 text-xs font-semibold">
                       +{importPreview.result.posts.length - 8} more
                     </span>
                   )}
@@ -4366,7 +4366,7 @@ export function SocialApprovalCalendar({
             role="dialog"
             aria-modal="true"
             aria-labelledby="approval-post-title"
-            className="relative z-10 grid max-h-[96vh] w-full max-w-[1600px] overflow-y-auto rounded-[24px] bg-[var(--card)] shadow-2xl lg:h-[96vh] lg:grid-cols-[minmax(380px,0.85fr)_minmax(560px,1.15fr)] lg:overflow-hidden"
+            className="relative z-10 grid max-h-[96vh] w-full max-w-[1600px] overflow-y-auto rounded-2xl bg-[var(--card)] shadow-2xl lg:h-[96vh] lg:grid-cols-[minmax(380px,0.85fr)_minmax(560px,1.15fr)] lg:overflow-hidden"
           >
             <button
               type="button"
@@ -4395,7 +4395,7 @@ export function SocialApprovalCalendar({
                     allowFullScreen
                     className="h-full w-full"
                   />
-                  <span className="pointer-events-none absolute left-3 top-3 rounded-full bg-[var(--foreground)]/75 px-2.5 py-1 text-[10px] font-semibold text-white">
+                  <span className="pointer-events-none absolute left-3 top-3 rounded-full bg-[var(--foreground)]/75 px-2.5 py-1 text-xs font-semibold text-white">
                     Reel · Video
                   </span>
                 </div>
@@ -4419,7 +4419,7 @@ export function SocialApprovalCalendar({
                     <div className="max-w-sm p-8 text-center">
                       {selectedReelMedia?.provider === "frame-io" ? (
                         <>
-                          <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-[var(--primary)]">
+                          <p className="text-xs font-semibold text-[var(--primary)]">
                             Frame.io review asset
                           </p>
                           <p
@@ -4447,7 +4447,7 @@ export function SocialApprovalCalendar({
                       )}
                     </div>
                   )}
-                  <span className="absolute left-3 top-3 rounded-full bg-[var(--foreground)]/75 px-2.5 py-1 text-[10px] font-semibold text-white">
+                  <span className="absolute left-3 top-3 rounded-full bg-[var(--foreground)]/75 px-2.5 py-1 text-xs font-semibold text-white">
                     {formatLabel(selectedPost.format)}
                     {selectedPost.task_slides.length > 0
                       ? ` · Slide ${selectedSlide + 1} of ${
@@ -4465,7 +4465,7 @@ export function SocialApprovalCalendar({
                       key={slide.id}
                       type="button"
                       onClick={() => setSelectedSlide(index)}
-                      className={`rounded-xl border p-2 text-left text-[10px] ${
+                      className={`rounded-xl border p-2 text-left text-xs ${
                         selectedSlide === index
                           ? "border-[var(--primary)] bg-[var(--card)]"
                           : "border-transparent bg-[var(--card)]/60"
@@ -4482,7 +4482,7 @@ export function SocialApprovalCalendar({
                     type="button"
                     disabled={selectedSlide === 0 || isSaving}
                     onClick={() => void moveSlide(selectedPost, -1)}
-                    className="rounded-full border border-[var(--border)] bg-[var(--card)] px-3 py-1.5 text-[10px] font-semibold disabled:opacity-40"
+                    className="rounded-full border border-[var(--border)] bg-[var(--card)] px-3 py-1.5 text-xs font-semibold disabled:opacity-40"
                   >
                     Move left
                   </button>
@@ -4493,7 +4493,7 @@ export function SocialApprovalCalendar({
                       isSaving
                     }
                     onClick={() => void moveSlide(selectedPost, 1)}
-                    className="rounded-full border border-[var(--border)] bg-[var(--card)] px-3 py-1.5 text-[10px] font-semibold disabled:opacity-40"
+                    className="rounded-full border border-[var(--border)] bg-[var(--card)] px-3 py-1.5 text-xs font-semibold disabled:opacity-40"
                   >
                     Move right
                   </button>
@@ -4501,7 +4501,7 @@ export function SocialApprovalCalendar({
                     type="button"
                     disabled={isSaving}
                     onClick={() => void addSlide(selectedPost)}
-                    className="rounded-full border border-[var(--border)] bg-[var(--card)] px-3 py-1.5 text-[10px] font-semibold disabled:opacity-40"
+                    className="rounded-full border border-[var(--border)] bg-[var(--card)] px-3 py-1.5 text-xs font-semibold disabled:opacity-40"
                   >
                     + Add slide
                   </button>
@@ -4520,7 +4520,7 @@ export function SocialApprovalCalendar({
                         onChange={(event) =>
                           setReelCoverChannel(event.target.value)
                         }
-                        className="rounded-full border border-[var(--border)] bg-[var(--card)] px-3 py-2 text-[10px] font-semibold"
+                        className="rounded-full border border-[var(--border)] bg-[var(--card)] px-3 py-2 text-xs font-semibold"
                       >
                         {selectedDraftChannels.map((channel) => (
                           <option key={channel} value={channel}>
@@ -4534,7 +4534,7 @@ export function SocialApprovalCalendar({
                       href={selectedCreativeLink}
                       target="_blank"
                       rel="noreferrer"
-                      className="inline-flex rounded-full border border-[var(--border)] bg-[var(--card)] px-3 py-2 text-[10px] font-semibold underline underline-offset-2"
+                      className="inline-flex rounded-full border border-[var(--border)] bg-[var(--card)] px-3 py-2 text-xs font-semibold underline underline-offset-2"
                     >
                       {selectedPost.format !== "reel" &&
                       selectedPost.task_slides.length > 1
@@ -4551,7 +4551,7 @@ export function SocialApprovalCalendar({
                       href={selectedReelCoverLink}
                       target="_blank"
                       rel="noreferrer"
-                      className="inline-flex rounded-full border border-[var(--border)] bg-[var(--card)] px-3 py-2 text-[10px] font-semibold underline underline-offset-2"
+                      className="inline-flex rounded-full border border-[var(--border)] bg-[var(--card)] px-3 py-2 text-xs font-semibold underline underline-offset-2"
                     >
                       Open {activeReelCoverChannel} Reel cover in Google Drive ↗
                     </a>
@@ -4619,7 +4619,7 @@ export function SocialApprovalCalendar({
                           onClick={() =>
                             setShowOtherDetailSections((current) => !current)
                           }
-                          className="text-[10px] font-semibold text-[var(--primary)] underline underline-offset-2"
+                          className="text-xs font-semibold text-[var(--primary)] underline underline-offset-2"
                         >
                           {showOtherDetailSections
                             ? "Hide other sections"
@@ -4664,18 +4664,18 @@ export function SocialApprovalCalendar({
                       : selectedPost.platform
                   }
                 />
-                <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-[var(--foreground)]/45">
+                <p className="text-xs font-semibold text-[var(--foreground)]/45">
                   {formatLabel(selectedPost.format)} ·{" "}
                   {formatDate(selectedPost.scheduled_at, true)}
                 </p>
                 {selectedPost.posted_at && mode === "client" ? (
-                  <span className="inline-flex items-center gap-1.5 rounded-full bg-[#EAF5ED] px-2.5 py-1 text-[10px] font-semibold text-[#267149]">
+                  <span className="inline-flex items-center gap-1.5 rounded-full bg-[#EAF5ED] px-2.5 py-1 text-xs font-semibold text-[#267149]">
                     <span className="size-1.5 rounded-full bg-[#3A9B63]" />
                     Posted
                   </span>
                 ) : (
                   <span
-                    className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[10px] font-semibold ${approvalDisplayStyle(selectedPost, mode, requiredReviewers, clientReviewerKeys).pill}`}
+                    className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold ${approvalDisplayStyle(selectedPost, mode, requiredReviewers, clientReviewerKeys).pill}`}
                   >
                     {
                       approvalDisplayStyle(
@@ -4690,7 +4690,7 @@ export function SocialApprovalCalendar({
                 {selectedPost.sent_to_client_at &&
                   !selectedPost.posted_at &&
                   mode === "internal" && (
-                  <span className="rounded-full bg-[#EDF2FF] px-2.5 py-1 text-[10px] font-semibold text-[#405A91]">
+                  <span className="rounded-full bg-[#EDF2FF] px-2.5 py-1 text-xs font-semibold text-[#405A91]">
                     Sent to client
                   </span>
                 )}
@@ -4718,7 +4718,7 @@ export function SocialApprovalCalendar({
                         setError("Could not copy the post link."),
                       );
                   }}
-                  className="mt-2 inline-flex items-center gap-1.5 rounded-full border border-[var(--border)] px-3 py-1.5 text-[10px] font-semibold text-[var(--foreground)]/65 transition hover:border-[var(--primary)] hover:text-[var(--primary)]"
+                  className="mt-2 inline-flex items-center gap-1.5 rounded-full border border-[var(--border)] px-3 py-1.5 text-xs font-semibold text-[var(--foreground)]/65 transition hover:border-[var(--primary)] hover:text-[var(--primary)]"
                 >
                   <span aria-hidden="true">↗</span>
                   Copy post link
@@ -4737,7 +4737,7 @@ export function SocialApprovalCalendar({
                     ["Analyze Performance", "strategist", "performance_analysis"],
                   ] as const).map(([title, agent, action]) => (
                     <a key={action} href={`/team-hub/ai-workspace/tasks?agent=${agent}&action=${action}&client=${selectedPost.client_id}&project=${selectedPost.division_task_id ?? ""}&content=${selectedPost.id}`}
-                      className="rounded-full border border-[var(--border)] px-2.5 py-1.5 text-[10px] font-semibold text-[var(--primary)] hover:bg-[var(--muted)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--primary)]">
+                      className="rounded-full border border-[var(--border)] px-2.5 py-1.5 text-xs font-semibold text-[var(--primary)] hover:bg-[var(--muted)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--primary)]">
                       {title}
                     </a>
                   ))}
@@ -4769,7 +4769,7 @@ export function SocialApprovalCalendar({
                           activeModalPhase === "planning" ? "" : "hidden"
                         }`}
                       >
-                        <h3 className="text-xs font-semibold uppercase tracking-[0.14em] text-[var(--primary)]">
+                        <h3 className="text-xs font-semibold text-[var(--primary)]">
                           Planning
                         </h3>
                         <label className="text-xs font-semibold">
@@ -4846,7 +4846,7 @@ export function SocialApprovalCalendar({
                                     </span>
                                     <span
                                       aria-hidden="true"
-                                      className={`ml-auto flex size-4 shrink-0 items-center justify-center rounded-full border text-[9px] ${
+                                      className={`ml-auto flex size-4 shrink-0 items-center justify-center rounded-full border text-xs ${
                                         isSelected
                                           ? "border-[var(--primary)] bg-[var(--primary)] text-[var(--primary-foreground)]"
                                           : "border-[var(--border)]"
@@ -4922,7 +4922,7 @@ export function SocialApprovalCalendar({
                           activeModalPhase === "creative" ? "" : "hidden"
                         }`}
                       >
-                        <h3 className="text-xs font-semibold uppercase tracking-[0.14em] text-[var(--primary)]">
+                        <h3 className="text-xs font-semibold text-[var(--primary)]">
                           Creative
                         </h3>
                         <label className="text-xs font-semibold">
@@ -5136,7 +5136,7 @@ export function SocialApprovalCalendar({
                       <section
                         className="hidden"
                       >
-                        <h3 className="text-xs font-semibold uppercase tracking-[0.14em] text-[var(--primary)]">
+                        <h3 className="text-xs font-semibold text-[var(--primary)]">
                           Creative direction
                         </h3>
                         <label className="text-xs font-semibold">
@@ -5504,7 +5504,7 @@ export function SocialApprovalCalendar({
                                 href={reference.url}
                                 target="_blank"
                                 rel="noreferrer"
-                                className="rounded-full bg-[var(--background)] px-3 py-1.5 text-[10px] font-semibold underline"
+                                className="rounded-full bg-[var(--background)] px-3 py-1.5 text-xs font-semibold underline"
                               >
                                 {reference.platform}
                               </a>
@@ -5780,7 +5780,7 @@ export function SocialApprovalCalendar({
                           activeModalPhase === "scheduling" ? "" : "hidden"
                         }`}
                       >
-                        <h3 className="text-xs font-semibold uppercase tracking-[0.14em] text-[var(--primary)]">
+                        <h3 className="text-xs font-semibold text-[var(--primary)]">
                           Scheduling
                         </h3>
                         <fieldset>
@@ -5945,7 +5945,7 @@ export function SocialApprovalCalendar({
                           activeModalPhase === "production" ? "" : "hidden"
                         }`}
                       >
-                        <h3 className="text-xs font-semibold uppercase tracking-[0.14em] text-[var(--primary)]">
+                        <h3 className="text-xs font-semibold text-[var(--primary)]">
                           Production and assignment
                         </h3>
                         <label className="text-xs font-semibold">
@@ -5978,7 +5978,7 @@ export function SocialApprovalCalendar({
                             </label>
                             {isProductionDeadlineAutomatic &&
                               productionDeadlineEstimate?.date && (
-                                <span className="rounded-full bg-[#E8F4F7] px-2 py-1 text-[10px] font-semibold text-[#2F6470]">
+                                <span className="rounded-full bg-[#E8F4F7] px-2 py-1 text-xs font-semibold text-[#2F6470]">
                                   Auto-estimated
                                 </span>
                               )}
@@ -6110,7 +6110,7 @@ export function SocialApprovalCalendar({
                           activeModalPhase === "publishing" ? "" : "hidden"
                         }`}
                       >
-                        <h3 className="text-xs font-semibold uppercase tracking-[0.14em] text-[var(--primary)]">
+                        <h3 className="text-xs font-semibold text-[var(--primary)]">
                           Publishing
                         </h3>
                         <p className="text-xs">
@@ -6198,7 +6198,7 @@ export function SocialApprovalCalendar({
                   {selectedPost.format === "carousel" &&
                     selectedPost.task_slides[selectedSlide] && (
                       <div className="rounded-2xl border border-[var(--border)] bg-[var(--muted)]/50 p-4">
-                        <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-[var(--foreground)]/40">
+                        <p className="text-xs font-semibold text-[var(--foreground)]/40">
                           Slide {selectedSlide + 1} caption
                         </p>
                         <p className="mt-2 whitespace-pre-line text-sm leading-6 text-[var(--foreground)]/75">
@@ -6208,7 +6208,7 @@ export function SocialApprovalCalendar({
                       </div>
                     )}
                   <div>
-                    <label className="text-[10px] font-semibold uppercase tracking-[0.16em] text-[var(--foreground)]/40">
+                    <label className="text-xs font-semibold text-[var(--foreground)]/40">
                       Caption channel
                       <select
                         value={activeCaptionChannel}
@@ -6232,7 +6232,7 @@ export function SocialApprovalCalendar({
                   {selectedPost.format === "story" &&
                     selectedPost.story_interaction.type !== "none" && (
                       <div className="rounded-2xl border border-[var(--primary)]/25 bg-[var(--muted)]/50 p-4">
-                        <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-[var(--foreground)]/40">
+                        <p className="text-xs font-semibold text-[var(--foreground)]/40">
                           Story interaction ·{" "}
                           {
                             STORY_INTERACTION_TYPE_LABELS[
@@ -6286,10 +6286,10 @@ export function SocialApprovalCalendar({
               {(mode === "client" || activeModalPhase === "approval") && (
                 <div className="mt-7">
                   <div className="flex items-center justify-between gap-3">
-                  <h3 className="text-xs font-semibold uppercase tracking-[0.14em] text-[var(--foreground)]/55">
+                  <h3 className="text-xs font-semibold text-[var(--foreground)]/55">
                     Review and approval
                   </h3>
-                  <span className="text-[10px] text-[var(--foreground)]/40">
+                  <span className="text-xs text-[var(--foreground)]/40">
                     {requiredReviewers.length}{" "}
                     {requiredReviewers.length === 1 ? "person" : "people"} required
                   </span>
@@ -6348,7 +6348,7 @@ export function SocialApprovalCalendar({
                             </div>
                           </div>
                           <span
-                            className={`rounded-full px-2.5 py-1 text-[10px] font-semibold ${reviewStyles[review.status].pill}`}
+                            className={`rounded-full px-2.5 py-1 text-xs font-semibold ${reviewStyles[review.status].pill}`}
                           >
                             {statusIcon(review.status)}{" "}
                             {reviewStyles[review.status].label}
@@ -6375,7 +6375,7 @@ export function SocialApprovalCalendar({
                 activeModalPhase === "approval" &&
                 Object.keys(selectedPost.client_approvals).length > 0 && (
                   <div className="mt-7 border-t border-[var(--border)] pt-6">
-                    <h3 className="text-xs font-semibold uppercase tracking-[0.14em] text-[var(--foreground)]/55">
+                    <h3 className="text-xs font-semibold text-[var(--foreground)]/55">
                       Client feedback
                     </h3>
                     <div className="mt-3 grid gap-3">
@@ -6390,7 +6390,7 @@ export function SocialApprovalCalendar({
                                 {review.reviewer_name ?? key}
                               </p>
                               <span
-                                className={`rounded-full px-2.5 py-1 text-[10px] font-semibold ${reviewStyles[review.status].pill}`}
+                                className={`rounded-full px-2.5 py-1 text-xs font-semibold ${reviewStyles[review.status].pill}`}
                               >
                                 {statusIcon(review.status)}{" "}
                                 {reviewStyles[review.status].label}
@@ -6416,7 +6416,7 @@ export function SocialApprovalCalendar({
               {selectedApprovalHistory.length > 0 &&
                 (mode === "client" || activeModalPhase === "approval") && (
                 <div className="mt-7 border-t border-[var(--border)] pt-6">
-                  <h3 className="text-xs font-semibold uppercase tracking-[0.14em] text-[var(--foreground)]/55">
+                  <h3 className="text-xs font-semibold text-[var(--foreground)]/55">
                     Approval history
                   </h3>
                   <ol className="mt-3 space-y-2">
@@ -6434,7 +6434,7 @@ export function SocialApprovalCalendar({
                                 ? "approved"
                                 : "requested changes"}
                             </p>
-                            <span className="text-[10px] uppercase tracking-[0.12em] text-[var(--foreground)]/40">
+                            <span className="text-xs text-[var(--foreground)]/40">
                               {entry.stage} · {formatDate(entry.at, true)}
                             </span>
                           </div>
@@ -6667,7 +6667,7 @@ export function SocialApprovalCalendar({
             aria-modal="true"
             aria-labelledby="delete-card-title"
             aria-describedby="delete-card-description"
-            className="relative z-10 w-full max-w-md rounded-[24px] border border-white/70 bg-[var(--card)] p-6 shadow-2xl"
+            className="relative z-10 w-full max-w-md rounded-2xl border border-white/70 bg-[var(--card)] p-6 shadow-2xl"
           >
             <span className="flex size-11 items-center justify-center rounded-2xl bg-[#FFF0F0] text-xl font-semibold text-[#9A4040]">
               !

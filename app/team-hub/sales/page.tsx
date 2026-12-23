@@ -205,7 +205,7 @@ export default function TeamHubSalesPage() {
   if (!isReady || accessLevel !== "owner") {
     return (
       <main className="px-5 py-10 sm:px-8 lg:px-12">
-        <div className="mx-auto h-40 max-w-6xl animate-pulse rounded-[24px] bg-[#EEE3FA]" />
+        <div className="mx-auto h-40 max-w-6xl animate-pulse rounded-2xl bg-[#EEE3FA]" />
       </main>
     );
   }
@@ -320,21 +320,18 @@ export default function TeamHubSalesPage() {
       <div className="mx-auto max-w-6xl">
         <section className="flex flex-col justify-between gap-6 sm:flex-row sm:items-end">
           <div>
-            <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#7D4698]">
-              Owner access
-            </p>
-            <h1 className="mt-2 text-3xl font-semibold tracking-[-0.04em] text-[#28154F] sm:text-4xl">
+            <h1 className="text-2xl font-semibold tracking-tight text-[#28154F]">
               Sales
             </h1>
-            <p className="mt-3 max-w-2xl text-sm leading-6 text-[#75647F] sm:text-base">
+            <p className="mt-1 max-w-2xl text-sm text-[#75647F]">
               Track prospecting clients, what stage they&apos;re at, the
               service they need, and quote status.
             </p>
           </div>
           <div className="flex items-end gap-3">
             {!isLoading && (
-              <div className="rounded-[20px] border border-[#D7CBE0] bg-white px-5 py-4 shadow-[0_6px_20px_rgba(40,21,79,0.05)]">
-                <p className="text-[9px] font-bold uppercase tracking-[0.16em] text-[#8B7895]">
+              <div className="rounded-xl border border-[#D7CBE0] bg-white px-5 py-4">
+                <p className="text-xs font-bold text-[#8B7895]">
                   Active pipeline
                 </p>
                 <p className="mt-1 text-2xl font-semibold text-[#341F60]">
@@ -362,13 +359,13 @@ export default function TeamHubSalesPage() {
 
         <section className="mt-9 space-y-8">
           {isLoading ? (
-            <div className="h-52 animate-pulse rounded-[24px] border border-[#D7CBE0] bg-white" />
+            <div className="h-52 animate-pulse rounded-2xl border border-[#D7CBE0] bg-white" />
           ) : groups.length ? (
             groups.map((group) => (
               <div key={group.stage}>
                 <div className="flex items-center gap-3">
                   <span
-                    className={`w-fit rounded-full border px-3 py-1.5 text-[10px] font-bold uppercase tracking-[0.08em] ${STAGE_STYLES[group.stage]}`}
+                    className={`w-fit rounded-full border px-3 py-1.5 text-xs font-bold ${STAGE_STYLES[group.stage]}`}
                   >
                     {STAGE_LABELS[group.stage]}
                   </span>
@@ -381,7 +378,7 @@ export default function TeamHubSalesPage() {
                   {group.rows.map((prospect) => (
                     <article
                       key={prospect.id}
-                      className="overflow-hidden rounded-[24px] border border-[#D7CBE0] bg-white shadow-[0_8px_28px_rgba(40,21,79,0.055)]"
+                      className="overflow-hidden rounded-2xl border border-[#D7CBE0] bg-white"
                     >
                       {prospect.preview_image_url ? (
                         <img
@@ -451,7 +448,7 @@ export default function TeamHubSalesPage() {
                             {prospect.notes}
                           </p>
                         )}
-                        <p className="mt-4 text-[10px] uppercase tracking-[0.08em] text-[#8B7895]">
+                        <p className="mt-4 text-xs text-[#8B7895]">
                           Added{" "}
                           {new Date(prospect.created_at).toLocaleDateString(
                             "en-CA",
@@ -482,7 +479,7 @@ export default function TeamHubSalesPage() {
               </div>
             ))
           ) : (
-            <div className="rounded-[24px] border border-dashed border-[#CDBAD9] bg-white px-6 py-14 text-center">
+            <div className="rounded-2xl border border-dashed border-[#CDBAD9] bg-white px-6 py-14 text-center">
               <p className="text-sm font-semibold text-[#5F4D70]">
                 No prospects yet.
               </p>

@@ -140,7 +140,7 @@ export default function GalleryPage() {
     <main className="min-h-screen overflow-hidden px-5 py-10 sm:px-8 sm:py-14 lg:px-12">
       <div className="mx-auto max-w-6xl">
         <header>
-          <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-primary">
+          <p className="text-xs font-semibold text-primary">
             Client portal · {clientName ?? "Client"}
           </p>
           <h1 className="mt-2 text-3xl font-semibold tracking-[-0.04em] text-foreground sm:text-4xl">
@@ -163,7 +163,7 @@ export default function GalleryPage() {
         <section className="mt-10" aria-labelledby="gallery-books-heading">
           <div className="flex items-end justify-between gap-4">
             <div>
-              <p className="text-[10px] font-semibold uppercase tracking-[0.17em] text-muted-foreground">
+              <p className="text-xs font-semibold text-muted-foreground">
                 Photo library
               </p>
               <h2
@@ -198,14 +198,14 @@ export default function GalleryPage() {
                           key={book.id}
                           href={`/client-portal/gallery/${book.id}`}
                           aria-label={`Open ${book.title} album`}
-                          className={`group relative aspect-[2/3] w-40 shrink-0 overflow-hidden rounded-r-xl rounded-l-sm border border-foreground/10 shadow-[8px_10px_24px_rgba(52,31,96,0.12)] transition duration-300 hover:-translate-y-2 hover:shadow-[10px_18px_32px_rgba(52,31,96,0.18)] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring sm:w-44 ${style.cover}`}
+                          className={`group relative aspect-[2/3] w-40 shrink-0 overflow-hidden rounded-r-xl rounded-l-sm border border-foreground/10 shadow-sm transition duration-300 hover:-translate-y-2 hover:shadow-md focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring sm:w-44 ${style.cover}`}
                         >
                           <span
-                            className={`absolute inset-y-0 left-0 w-8 border-r border-black/10 shadow-[4px_0_10px_rgba(0,0,0,0.08)] ${style.spine}`}
+                            className={`absolute inset-y-0 left-0 w-8 border-r border-black/10 shadow-xs ${style.spine}`}
                           />
                           <span className="absolute inset-y-5 left-1.5 flex w-5 items-center justify-center">
                             <span
-                              className="whitespace-nowrap text-[9px] font-semibold uppercase tracking-[0.18em] opacity-70"
+                              className="whitespace-nowrap text-xs font-semibold opacity-70"
                               style={{
                                 writingMode: "vertical-rl",
                                 transform: "rotate(180deg)",
@@ -219,7 +219,7 @@ export default function GalleryPage() {
                           <span className="absolute bottom-0 right-0 top-0 w-px bg-black/10" />
 
                           <span className="flex h-full flex-col justify-between py-6 pl-12 pr-5">
-                            <span className="flex size-8 items-center justify-center rounded-full border border-current/25 text-[10px] font-semibold opacity-80">
+                            <span className="flex size-8 items-center justify-center rounded-full border border-current/25 text-xs font-semibold opacity-80">
                               {String(index + 1).padStart(2, "0")}
                             </span>
                             <span>
@@ -227,7 +227,7 @@ export default function GalleryPage() {
                                 {book.title}
                               </span>
                               <span
-                                className={`mt-4 flex items-center justify-between gap-2 border-t pt-3 text-[10px] font-semibold uppercase tracking-[0.12em] ${style.detail}`}
+                                className={`mt-4 flex items-center justify-between gap-2 border-t pt-3 text-xs font-semibold ${style.detail}`}
                               >
                                 {book.photoCount}{" "}
                                 {book.photoCount === 1 ? "photo" : "photos"}
@@ -241,11 +241,11 @@ export default function GalleryPage() {
               </div>
             </div>
 
-            <div className="pointer-events-none absolute inset-x-0 bottom-5 h-3 rounded-full bg-[linear-gradient(180deg,var(--muted)_0%,var(--secondary)_45%,var(--primary)_46%,var(--border)_100%)] shadow-[0_7px_14px_rgba(52,31,96,0.12)]" />
+            <div className="pointer-events-none absolute inset-x-0 bottom-5 h-3 rounded-full bg-[linear-gradient(180deg,var(--muted)_0%,var(--secondary)_45%,var(--primary)_46%,var(--border)_100%)] shadow-xs" />
           </div>
 
           {!isLoading && books.length === 0 && !errorMessage && (
-            <div className="mt-6 rounded-[24px] border border-dashed border-border bg-card px-6 py-12 text-center">
+            <div className="mt-6 rounded-2xl border border-dashed border-border bg-card px-6 py-12 text-center">
               <p className="text-sm font-semibold text-foreground">
                 No gallery books yet.
               </p>

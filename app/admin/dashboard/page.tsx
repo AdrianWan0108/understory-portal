@@ -219,7 +219,7 @@ export default function AdminDashboardPage() {
                       <p className="mt-1 text-xs text-[#75647F]">
                         {item.description || "No description"}
                       </p>
-                      <p className="mt-2 text-[10px] uppercase text-[#8B7895]">
+                      <p className="mt-2 text-xs uppercase text-[#8B7895]">
                         {item.due_date ? `Due ${item.due_date}` : "No due date"}
                       </p>
                     </div>

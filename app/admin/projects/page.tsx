@@ -174,13 +174,13 @@ export default function AdminProjectsPage() {
           return (
             <section
               key={division}
-              className="overflow-hidden rounded-[22px] border border-[#D7CBE0] bg-white"
+              className="overflow-hidden rounded-2xl border border-[#D7CBE0] bg-white"
             >
               <div className="flex items-center justify-between border-b border-[#E4D9EA] bg-[#F8F3FB] px-5 py-4">
                 <h2 className="text-base font-semibold text-[#341F60]">
                   {DIVISION_LABELS[division]}
                 </h2>
-                <span className="rounded-full bg-[#EEE3FA] px-3 py-1 text-[10px] font-semibold text-[#5F3378]">
+                <span className="rounded-full bg-[#EEE3FA] px-3 py-1 text-xs font-semibold text-[#5F3378]">
                   {divisionProjects.length} projects
                 </span>
               </div>
@@ -199,7 +199,7 @@ export default function AdminProjectsPage() {
                         <p className="mt-1 text-xs leading-5 text-[#75647F]">
                           {project.description || "No description"}
                         </p>
-                        <p className="mt-2 text-[10px] font-semibold uppercase tracking-[0.1em] text-[#8B7895]">
+                        <p className="mt-2 text-xs font-semibold text-[#8B7895]">
                           {project.division_task_items?.length ?? 0} items · {project.template_type.replaceAll("_", " ")}
                         </p>
                       </div>

@@ -6,7 +6,6 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { ClientSelect } from "@/app/_components/ClientSelect";
 import { galleryImagePreviewUrl } from "@/lib/gallery-links";
-import { projectClientInitial } from "@/lib/project-client-theme";
 import { supabase } from "@/lib/supabase";
 import { useProjectTheme } from "../projects/_components/ProjectThemeProvider";
 
@@ -34,17 +33,6 @@ type GalleryClient = {
   name: string;
   slug: string;
 };
-
-function ClientMark({ client, name }: { client: string; name: string }) {
-  return (
-    <span
-      aria-hidden="true"
-      className="flex size-10 shrink-0 items-center justify-center rounded-full bg-[var(--primary)] text-sm font-bold text-[var(--primary-foreground)] shadow-sm"
-    >
-      {projectClientInitial(client, name)}
-    </span>
-  );
-}
 
 function GalleryIcon() {
   return (
@@ -199,34 +187,23 @@ export default function TeamHubGalleryPage() {
       <div className="mx-auto max-w-6xl">
         <header className="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
           <div>
-            <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-[var(--primary)]">
-              Team Hub · Client assets
-            </p>
-            <h1 className="mt-2 text-3xl font-semibold tracking-[-0.04em] text-[var(--foreground)] sm:text-4xl">
+            <h1 className="text-2xl font-semibold tracking-tight text-[var(--foreground)]">
               Gallery
             </h1>
-            <p className="mt-3 max-w-2xl text-sm leading-6 text-[var(--muted-foreground)] sm:text-base">
+            <p className="mt-1 max-w-2xl text-sm text-[var(--muted-foreground)]">
               Choose a client to view the same photo books available in their
               client portal.
             </p>
           </div>
 
-          <div>
-            <p className="mb-2 text-[10px] font-bold uppercase tracking-[0.15em] text-[var(--muted-foreground)] lg:text-right">
-              Client
-            </p>
-            <div className="flex items-center gap-3">
-              <ClientMark client={client} name={clientName} />
-              <ClientSelect
-                value={client}
-                onChange={setClient}
-                options={clientOptions}
-                ariaLabel="Select gallery client"
-                tone="themed"
-                disabled={areClientsLoading || clientOptions.length === 0}
-              />
-            </div>
-          </div>
+          <ClientSelect
+            value={client}
+            onChange={setClient}
+            options={clientOptions}
+            ariaLabel="Select gallery client"
+            tone="themed"
+            disabled={areClientsLoading || clientOptions.length === 0}
+          />
         </header>
 
         {error && (
@@ -241,7 +218,7 @@ export default function TeamHubGalleryPage() {
         <section className="mt-10" aria-labelledby="team-gallery-books">
           <div className="flex items-end justify-between gap-4 border-b border-[var(--border)] pb-5">
             <div>
-              <p className="text-[10px] font-bold uppercase tracking-[0.17em] text-[var(--primary)]">
+              <p className="text-xs font-bold text-[var(--primary)]">
                 {clientName}
               </p>
               <h2
@@ -263,7 +240,7 @@ export default function TeamHubGalleryPage() {
               {Array.from({ length: 3 }, (_, index) => (
                 <div
                   key={index}
-                  className="h-80 animate-pulse rounded-[24px] border border-[var(--border)] bg-[var(--card)]"
+                  className="h-80 animate-pulse rounded-2xl border border-[var(--border)] bg-[var(--card)]"
                 />
               ))}
             </div>
@@ -275,7 +252,7 @@ export default function TeamHubGalleryPage() {
                   <Link
                     key={book.id}
                     href={`/team-hub/gallery/${book.id}?client=${client}`}
-                    className="group overflow-hidden rounded-[24px] border border-[var(--border)] bg-[var(--card)] shadow-[0_8px_28px_rgba(52,31,96,0.06)] transition hover:-translate-y-1 hover:border-[var(--primary)] hover:shadow-[0_14px_34px_rgba(52,31,96,0.12)] focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[var(--ring)]"
+                    className="group overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--card)] transition hover:border-[var(--primary)] hover:shadow-md focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[var(--ring)]"
                   >
                     <span className="relative flex aspect-[4/3] items-center justify-center overflow-hidden bg-[var(--muted)] text-[var(--primary)]">
                       {coverUrl ? (
@@ -306,7 +283,7 @@ export default function TeamHubGalleryPage() {
             </div>
           ) : (
             !error && (
-              <div className="mt-6 rounded-[24px] border border-dashed border-[var(--border)] bg-[var(--card)] px-6 py-14 text-center">
+              <div className="mt-6 rounded-2xl border border-dashed border-[var(--border)] bg-[var(--card)] px-6 py-14 text-center">
                 <span className="mx-auto flex size-12 items-center justify-center rounded-2xl bg-[var(--muted)] text-[var(--primary)]">
                   <GalleryIcon />
                 </span>

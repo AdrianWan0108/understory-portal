@@ -565,7 +565,7 @@ export default function ApprovalsPage() {
     <main className="min-h-screen px-5 py-10 sm:px-8 sm:py-14 lg:px-12">
       <div className="mx-auto max-w-[1500px]">
         <header>
-          <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-primary">
+          <p className="text-xs font-semibold text-primary">
             Client portal · {clientName ?? "Client"}
           </p>
           <h1 className="mt-2 text-3xl font-semibold tracking-[-0.04em] text-foreground sm:text-4xl">
@@ -588,7 +588,7 @@ export default function ApprovalsPage() {
         {feedbackMessage && (
           <div
             role="status"
-            className="fixed bottom-5 right-5 z-50 flex max-w-sm items-start gap-3 rounded-2xl border border-[#BFD8C7] bg-[#EAF5ED] px-4 py-3 text-sm leading-6 text-[#356346] shadow-[0_16px_45px_rgba(17,28,33,0.16)]"
+            className="fixed bottom-5 right-5 z-50 flex max-w-sm items-start gap-3 rounded-2xl border border-[#BFD8C7] bg-[#EAF5ED] px-4 py-3 text-sm leading-6 text-[#356346] shadow-md"
           >
             <span className="mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-full bg-[#4F8A62] text-[11px] font-bold text-white">
               ✓
@@ -608,7 +608,7 @@ export default function ApprovalsPage() {
         <section className="mt-10" aria-labelledby="pending-approvals-heading">
           <div className="flex items-end justify-between gap-4">
             <div>
-              <p className="text-[10px] font-semibold uppercase tracking-[0.17em] text-muted-foreground">
+              <p className="text-xs font-semibold text-muted-foreground">
                 Review queue
               </p>
               <h2
@@ -627,11 +627,11 @@ export default function ApprovalsPage() {
 
           <div className="mt-5">
             {isLoading ? (
-              <div className="flex gap-4 overflow-hidden rounded-[24px] border border-[#E2C75E] bg-[#FFF3B8]/55 p-4">
+              <div className="flex gap-4 overflow-hidden rounded-2xl border border-[#E2C75E] bg-[#FFF3B8]/55 p-4">
                 {Array.from({ length: 3 }, (_, index) => (
                   <div
                     key={index}
-                    className="h-[38rem] w-[18rem] shrink-0 animate-pulse rounded-[20px] border border-border bg-card"
+                    className="h-[38rem] w-[18rem] shrink-0 animate-pulse rounded-xl border border-border bg-card"
                   />
                 ))}
               </div>
@@ -644,17 +644,17 @@ export default function ApprovalsPage() {
                     <section
                       key={category}
                       aria-labelledby={`approval-category-${category}`}
-                      className={`overflow-hidden rounded-[26px] border p-4 sm:p-5 ${config.groupClassName}`}
+                      className={`overflow-hidden rounded-2xl border p-4 sm:p-5 ${config.groupClassName}`}
                     >
                       <div className="mb-4 flex items-center justify-between gap-3 px-1">
                         <h3
                           id={`approval-category-${category}`}
-                          className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.17em] text-foreground"
+                          className="inline-flex items-center gap-2 text-xs font-semibold text-foreground"
                         >
                           <CategoryIcon icon={config.icon} />
                           {config.label}
                         </h3>
-                        <span className="rounded-full bg-card/75 px-2.5 py-1 text-[10px] font-semibold text-foreground/70">
+                        <span className="rounded-full bg-card/75 px-2.5 py-1 text-xs font-semibold text-foreground/70">
                           {items.length} {items.length === 1 ? "review" : "reviews"}
                         </span>
                       </div>
@@ -682,7 +682,7 @@ export default function ApprovalsPage() {
                 })}
               </div>
             ) : (
-              <div className="rounded-[26px] border border-dashed border-border bg-card px-6 py-12 text-center">
+              <div className="rounded-2xl border border-dashed border-border bg-card px-6 py-12 text-center">
                 <span className="mx-auto flex size-11 items-center justify-center rounded-full bg-[#EAF5ED] text-lg font-bold text-[#4F8A62]">
                   ✓
                 </span>

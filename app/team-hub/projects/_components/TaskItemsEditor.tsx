@@ -138,7 +138,7 @@ function GoogleDriveVisualFields({
               className={projectInputClass}
             />
             {!isValidVisualLink(value) && (
-              <span className="mt-1.5 block text-[10px] font-semibold text-[#8B3E3E]">
+              <span className="mt-1.5 block text-xs font-semibold text-[#8B3E3E]">
                 Use a valid shared Google Drive file link.
               </span>
             )}
@@ -156,7 +156,7 @@ function GoogleDriveVisualFields({
         </div>
       ))}
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <span className="text-[10px] font-normal leading-4 text-[var(--muted-foreground)]">
+        <span className="text-xs font-normal leading-4 text-[var(--muted-foreground)]">
           Add one or more flyers, mockups, floor plans, or other visuals.
         </span>
         <button
@@ -215,14 +215,14 @@ function EventItemVisual({ item }: { item: TaskItem }) {
                 <path d="m5 16 4-4 3 3 2-2 5 5M8 9h.01" />
               </svg>
             </span>
-            <p className="mt-2 text-[10px] font-semibold uppercase tracking-[0.12em] text-[var(--muted-foreground)]">
+            <p className="mt-2 text-xs font-semibold text-[var(--muted-foreground)]">
               {activeLink ? "Preview unavailable" : "No visual attached"}
             </p>
           </div>
         )}
         {links.length > 1 && (
           <>
-            <span className="absolute left-3 top-3 rounded-full bg-black/70 px-2.5 py-1 text-[9px] font-semibold text-white">
+            <span className="absolute left-3 top-3 rounded-full bg-black/70 px-2.5 py-1 text-xs font-semibold text-white">
               {activeIndex + 1} of {links.length}
             </span>
             <button
@@ -251,7 +251,7 @@ function EventItemVisual({ item }: { item: TaskItem }) {
           href={activeLink}
           target="_blank"
           rel="noreferrer"
-          className="block border-t border-[var(--border)] bg-[var(--card)] px-3 py-2 text-center text-[10px] font-semibold text-[var(--primary)] hover:underline"
+          className="block border-t border-[var(--border)] bg-[var(--card)] px-3 py-2 text-center text-xs font-semibold text-[var(--primary)] hover:underline"
         >
           Open visual {links.length > 1 ? activeIndex + 1 : ""} in Google Drive ↗
         </a>
@@ -300,7 +300,7 @@ function WatcherAvatars({
 
   return (
     <div className="flex shrink-0 items-center gap-2" aria-label={`Watching: ${watchers.map((watcher) => watcher.name).join(", ")}`}>
-      <span className="text-[10px] font-semibold text-[var(--muted-foreground)]">
+      <span className="text-xs font-semibold text-[var(--muted-foreground)]">
         Watching:
       </span>
       <span className="flex -space-x-1.5" aria-hidden="true">
@@ -316,7 +316,7 @@ function WatcherAvatars({
             <span
               key={watcher.username}
               title={watcher.name}
-              className="flex size-6 items-center justify-center rounded-full border-2 border-[var(--background)] bg-[var(--primary)] text-[8px] font-bold text-[var(--primary-foreground)]"
+              className="flex size-6 items-center justify-center rounded-full border-2 border-[var(--background)] bg-[var(--primary)] text-xs font-bold text-[var(--primary-foreground)]"
             >
               {watcher.name.trim().charAt(0).toUpperCase() || "?"}
             </span>
@@ -698,9 +698,9 @@ export function TaskItemsEditor({
   }
 
   return (
-    <section className="mt-8 rounded-[24px] border border-[var(--border)] bg-[var(--card)] p-5 sm:p-6">
+    <section className="mt-8 rounded-2xl border border-[var(--border)] bg-[var(--card)] p-5 sm:p-6">
       <div>
-        <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-[var(--primary)]">
+        <p className="text-xs font-bold text-[var(--primary)]">
           Work breakdown
         </p>
         <h2 className="mt-2 text-xl font-semibold text-[var(--foreground)]">
@@ -844,11 +844,11 @@ export function TaskItemsEditor({
                     </div>
                     {item.description && <p className="mt-1 whitespace-pre-wrap text-xs leading-5 text-[var(--muted-foreground)]">{item.description}</p>}
                     <div className="mt-2 flex flex-wrap items-center gap-2">
-                      <span className={`rounded-full border px-2 py-1 text-[9px] font-bold uppercase tracking-[0.07em] ${statusDetails.className}`}>
+                      <span className={`rounded-full border px-2 py-1 text-xs font-bold ${statusDetails.className}`}>
                         {statusDetails.label}
                       </span>
                       {(item.start_date || item.due_date) && (
-                        <span className="text-[10px] font-semibold text-[var(--muted-foreground)]">
+                        <span className="text-xs font-semibold text-[var(--muted-foreground)]">
                           {item.start_date
                             ? formatItemDate(item.start_date)
                             : "Start TBD"}
@@ -859,7 +859,7 @@ export function TaskItemsEditor({
                         </span>
                       )}
                     </div>
-                    {!supportsVisuals && <p className="mt-2 text-[10px] text-[var(--muted-foreground)]">{watcherNames.join(" + ")} watching</p>}
+                    {!supportsVisuals && <p className="mt-2 text-xs text-[var(--muted-foreground)]">{watcherNames.join(" + ")} watching</p>}
                   </div>
                   </div>
                 </div>

@@ -101,7 +101,7 @@ export default function AdminAssetsPage() {
           assets.map((asset) => (
             <article
               key={asset.id}
-              className="overflow-hidden rounded-[20px] border border-[#D7CBE0] bg-white"
+              className="overflow-hidden rounded-xl border border-[#D7CBE0] bg-white"
             >
               <a href={asset.file_url} target="_blank" rel="noreferrer">
                 {asset.file_type?.startsWith("image/") ? (

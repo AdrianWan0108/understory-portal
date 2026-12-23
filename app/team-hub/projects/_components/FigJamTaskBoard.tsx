@@ -110,7 +110,7 @@ function FigJamPreview({
         </div>
       </div>
 
-      <div className="relative h-[500px] overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--card)] shadow-[0_18px_45px_rgba(40,50,55,0.12)]">
+      <div className="relative h-[500px] overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--card)] shadow-md">
         <iframe
           title="Board preview"
           src={figjamUrls.embedUrl}
@@ -198,9 +198,9 @@ export function FigJamTaskBoard({
   }
 
   return (
-    <section className="mt-8 rounded-[24px] border border-[var(--border)] bg-[var(--card)] p-5 sm:p-6">
+    <section className="mt-8 rounded-2xl border border-[var(--border)] bg-[var(--card)] p-5 sm:p-6">
       <div>
-        <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-[var(--primary)]">
+        <p className="text-xs font-bold text-[var(--primary)]">
           Planning board
         </p>
         <h2 className="mt-2 text-xl font-semibold text-[var(--foreground)]">

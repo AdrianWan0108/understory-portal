@@ -67,10 +67,10 @@ export function ContentBriefEditor({
   }
 
   return (
-    <section className="mt-8 rounded-[24px] border border-[var(--border)] bg-[var(--card)] p-5 sm:p-6">
+    <section className="mt-8 rounded-2xl border border-[var(--border)] bg-[var(--card)] p-5 sm:p-6">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
         <div>
-          <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-[var(--primary)]">
+          <p className="text-xs font-bold text-[var(--primary)]">
             Template fields
           </p>
           <h2 className="mt-2 text-xl font-semibold text-[var(--foreground)]">

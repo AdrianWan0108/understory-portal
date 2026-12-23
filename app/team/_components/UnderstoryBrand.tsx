@@ -17,7 +17,7 @@ export function UnderstoryBrand() {
         <span className="block text-sm font-semibold tracking-wide text-[#341F60]">
           Team workspace
         </span>
-        <span className="block text-[9px] uppercase tracking-[0.25em] text-[#7D4698]">
+        <span className="block text-xs text-[#7D4698]">
           Client projects
         </span>
       </span>

@@ -114,7 +114,7 @@ export function TaskPeopleButton({
               <span
                 key={member.team_username}
                 title={member.full_name}
-                className="flex size-5 items-center justify-center rounded-full border border-white bg-[#7D4698] text-[8px] font-bold text-white"
+                className="flex size-5 items-center justify-center rounded-full border border-white bg-[#7D4698] text-xs font-bold text-white"
               >
                 {member.full_name.trim().charAt(0).toUpperCase()}
               </span>

@@ -116,7 +116,7 @@ export default function AnalyticsPage() {
     <main className="min-h-screen overflow-hidden px-5 py-10 sm:px-8 sm:py-14 lg:px-12">
       <div className="mx-auto max-w-6xl">
         <header>
-          <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-primary">
+          <p className="text-xs font-semibold text-primary">
             Client portal · {clientName ?? "Client"}
           </p>
           <h1 className="mt-2 text-3xl font-semibold tracking-[-0.04em] text-foreground sm:text-4xl">
@@ -140,7 +140,7 @@ export default function AnalyticsPage() {
         <section className="mt-10" aria-labelledby="analytics-reports-heading">
           <div className="flex items-end justify-between gap-4">
             <div>
-              <p className="text-[10px] font-semibold uppercase tracking-[0.17em] text-muted-foreground">
+              <p className="text-xs font-semibold text-muted-foreground">
                 Reporting library
               </p>
               <h2
@@ -162,7 +162,7 @@ export default function AnalyticsPage() {
               Array.from({ length: 3 }, (_, index) => (
                 <div
                   key={index}
-                  className="h-64 animate-pulse rounded-[24px] border border-border bg-card"
+                  className="h-64 animate-pulse rounded-2xl border border-border bg-card"
                 />
               ))
             ) : reports.length ? (
@@ -170,7 +170,7 @@ export default function AnalyticsPage() {
                 <Link
                   key={report.id}
                   href={`/client-portal/analytics/${report.id}`}
-                  className="group overflow-hidden rounded-[24px] border border-border bg-card shadow-[0_8px_28px_rgba(52,31,96,0.055)] transition duration-300 hover:-translate-y-1 hover:border-input hover:shadow-[0_16px_36px_rgba(52,31,96,0.11)] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
+                  className="group overflow-hidden rounded-2xl border border-border bg-card transition duration-300 hover:border-input hover:shadow-md focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
                 >
                   <span
                     className={`flex aspect-[16/8] flex-col justify-between p-5 ${
@@ -185,7 +185,7 @@ export default function AnalyticsPage() {
                       <span className="flex size-11 items-center justify-center rounded-2xl border border-current/15 bg-card/10">
                         <ChartIcon />
                       </span>
-                      <span className="text-[10px] font-semibold uppercase tracking-[0.17em] opacity-65">
+                      <span className="text-xs font-semibold opacity-65">
                         {formatMonth(report.report_month)}
                       </span>
                     </span>
@@ -195,7 +195,7 @@ export default function AnalyticsPage() {
                   </span>
                   <span className="flex items-center justify-between gap-4 px-5 py-4">
                     <span>
-                      <span className="block text-[10px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
+                      <span className="block text-xs font-semibold text-muted-foreground">
                         Google Slides
                       </span>
                       <span className="mt-1 block text-xs text-secondary-foreground">
@@ -209,7 +209,7 @@ export default function AnalyticsPage() {
                 </Link>
               ))
             ) : (
-              <div className="rounded-[24px] border border-dashed border-border bg-card px-6 py-14 text-center sm:col-span-2 xl:col-span-3">
+              <div className="rounded-2xl border border-dashed border-border bg-card px-6 py-14 text-center sm:col-span-2 xl:col-span-3">
                 <span className="mx-auto flex size-12 items-center justify-center rounded-2xl bg-muted text-primary">
                   <ChartIcon />
                 </span>

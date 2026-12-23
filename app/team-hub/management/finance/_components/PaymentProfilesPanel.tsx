@@ -157,9 +157,9 @@ export function PaymentProfilesPanel() {
 
   return (
     <>
-      <section className="mt-8 overflow-hidden rounded-[26px] border border-[#D7CBE0] bg-white shadow-[0_10px_34px_rgba(40,21,79,0.065)]">
+      <section className="mt-8 overflow-hidden rounded-2xl border border-[#D7CBE0] bg-white">
         <header className="border-b border-[#E7DDEB] bg-[#FFFDF8] px-5 py-5 sm:px-6">
-          <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-[#7D4698]">
+          <p className="text-xs font-bold text-[#7D4698]">
             Restricted payment data
           </p>
           <h2 className="mt-1 text-xl font-semibold text-[#341F60]">

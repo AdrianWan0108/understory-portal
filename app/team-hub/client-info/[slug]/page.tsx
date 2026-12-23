@@ -584,8 +584,8 @@ export default function TeamHubClientInfoDetailPage() {
     return (
       <main className="px-5 py-10 sm:px-8 lg:px-12">
         <div className="mx-auto max-w-6xl space-y-5">
-          <div className="h-56 animate-pulse rounded-[28px] bg-[#EEE3FA]" />
-          <div className="h-64 animate-pulse rounded-[24px] bg-[#EEE3FA]" />
+          <div className="h-56 animate-pulse rounded-2xl bg-[#EEE3FA]" />
+          <div className="h-64 animate-pulse rounded-2xl bg-[#EEE3FA]" />
         </div>
       </main>
     );
@@ -594,7 +594,7 @@ export default function TeamHubClientInfoDetailPage() {
   if (!client) {
     return (
       <main className="px-5 py-10 sm:px-8 lg:px-12">
-        <div className="mx-auto max-w-4xl rounded-[24px] border border-[#E4B9B9] bg-[#FFF0F0] px-6 py-8 text-sm text-[#8B3E3E]">
+        <div className="mx-auto max-w-4xl rounded-2xl border border-[#E4B9B9] bg-[#FFF0F0] px-6 py-8 text-sm text-[#8B3E3E]">
           {loadError ?? "Client not found."}
         </div>
         <Link
@@ -652,7 +652,7 @@ export default function TeamHubClientInfoDetailPage() {
 
         {/* Hero */}
         <section
-          className={`relative mt-3 overflow-hidden rounded-[28px] border ${
+          className={`relative mt-3 overflow-hidden rounded-2xl border ${
             clientBrand
               ? "border-[#98A4B6] bg-gradient-to-br from-[#071B3D] via-[#102D5B] to-[#5F7392]"
               : "border-[#D7CBE0] bg-gradient-to-br from-[#341F60] to-[#7D4698]"
@@ -684,7 +684,7 @@ export default function TeamHubClientInfoDetailPage() {
                 )}
                 <div>
                   <p
-                    className={`text-[10px] font-bold uppercase tracking-[0.2em] ${
+                    className={`text-xs font-bold ${
                       clientBrand ? "text-[#D7DCE4]" : "text-[#F4CE45]"
                     }`}
                   >
@@ -747,7 +747,7 @@ export default function TeamHubClientInfoDetailPage() {
         </section>
 
         {clientBrand && (
-          <section className="mt-6 rounded-[24px] border border-[#C9D1DD] bg-white p-5 shadow-[0_8px_28px_rgba(7,27,61,0.06)] sm:p-6">
+          <section className="mt-6 rounded-2xl border border-[#C9D1DD] bg-white p-5 sm:p-6">
             <div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
               <div className="flex items-center gap-4">
                 <img
@@ -756,7 +756,7 @@ export default function TeamHubClientInfoDetailPage() {
                   className="size-16 rounded-xl border border-[#C9D1DD] object-cover"
                 />
                 <div>
-                  <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-[#173E73]">
+                  <p className="text-xs font-bold text-[#173E73]">
                     Brand identity
                   </p>
                   <h2 className="mt-1 text-lg font-semibold text-[#071B3D]">
@@ -774,10 +774,10 @@ export default function TeamHubClientInfoDetailPage() {
                       className="block h-9 rounded-lg border border-black/10"
                       style={{ backgroundColor: color.hex }}
                     />
-                    <p className="mt-1.5 text-[10px] font-semibold text-[#071B3D]">
+                    <p className="mt-1.5 text-xs font-semibold text-[#071B3D]">
                       {color.name}
                     </p>
-                    <p className="text-[9px] uppercase tracking-[0.08em] text-[#7C8798]">
+                    <p className="text-xs text-[#7C8798]">
                       {color.hex}
                     </p>
                   </div>
@@ -788,7 +788,7 @@ export default function TeamHubClientInfoDetailPage() {
         )}
 
         {isEditing ? (
-          <section className="mt-6 rounded-[24px] border border-[#D7CBE0] bg-white p-5 shadow-[0_8px_28px_rgba(40,21,79,0.055)] sm:p-6">
+          <section className="mt-6 rounded-2xl border border-[#D7CBE0] bg-white p-5 sm:p-6">
             {saveError && (
               <p
                 role="alert"
@@ -894,10 +894,10 @@ export default function TeamHubClientInfoDetailPage() {
         ) : (
           <div className="mt-6 space-y-6">
             {/* Overview */}
-            <section className="rounded-[24px] border border-[#D7CBE0] bg-white p-6 shadow-[0_8px_28px_rgba(40,21,79,0.055)] sm:p-8">
+            <section className="rounded-2xl border border-[#D7CBE0] bg-white p-6 sm:p-8">
               <div className="flex items-center gap-2 text-[#7D4698]">
                 <InfoIcon name="overview" className="size-4" />
-                <p className="text-[10px] font-bold uppercase tracking-[0.16em]">
+                <p className="text-xs font-bold">
                   Who they are
                 </p>
               </div>
@@ -914,10 +914,10 @@ export default function TeamHubClientInfoDetailPage() {
 
             <div className="grid gap-6 lg:grid-cols-3">
               {/* Marketing & business insights */}
-              <section className="rounded-[24px] border border-[#D7CBE0] bg-white p-6 shadow-[0_8px_28px_rgba(40,21,79,0.055)] lg:col-span-2">
+              <section className="rounded-2xl border border-[#D7CBE0] bg-white p-6 lg:col-span-2">
                 <div className="flex items-center gap-2 text-[#7D4698]">
                   <InfoIcon name="insights" className="size-4" />
-                  <p className="text-[10px] font-bold uppercase tracking-[0.16em]">
+                  <p className="text-xs font-bold">
                     Marketing & business insights
                   </p>
                 </div>
@@ -933,7 +933,7 @@ export default function TeamHubClientInfoDetailPage() {
                             name={INSIGHT_ICONS[field.key] ?? "spark"}
                             className="size-3.5"
                           />
-                          <p className="text-[10px] font-bold uppercase tracking-[0.08em]">
+                          <p className="text-xs font-bold">
                             {field.label}
                           </p>
                         </div>
@@ -953,10 +953,10 @@ export default function TeamHubClientInfoDetailPage() {
               {/* Sidebar */}
               <div className="space-y-6">
                 {/* Owner */}
-                <section className="rounded-[24px] border border-[#D7CBE0] bg-white p-6 shadow-[0_8px_28px_rgba(40,21,79,0.055)]">
+                <section className="rounded-2xl border border-[#D7CBE0] bg-white p-6">
                   <div className="flex items-center gap-2 text-[#7D4698]">
                     <InfoIcon name="owner" className="size-4" />
-                    <p className="text-[10px] font-bold uppercase tracking-[0.16em]">
+                    <p className="text-xs font-bold">
                       Owner
                     </p>
                   </div>
@@ -1005,10 +1005,10 @@ export default function TeamHubClientInfoDetailPage() {
 
                 {/* Goals */}
                 {profile?.goals && (
-                  <section className="rounded-[24px] border border-[#BFD8C7] bg-[#EDF7EF] p-5">
+                  <section className="rounded-2xl border border-[#BFD8C7] bg-[#EDF7EF] p-5">
                     <div className="flex items-center gap-2 text-[#356346]">
                       <InfoIcon name="goal" className="size-4" />
-                      <p className="text-[10px] font-bold uppercase tracking-[0.16em]">
+                      <p className="text-xs font-bold">
                         Goals
                       </p>
                     </div>
@@ -1020,10 +1020,10 @@ export default function TeamHubClientInfoDetailPage() {
 
                 {/* Challenges */}
                 {profile?.challenges && (
-                  <section className="rounded-[24px] border border-[#E5C760] bg-[#FFF4C7] p-5">
+                  <section className="rounded-2xl border border-[#E5C760] bg-[#FFF4C7] p-5">
                     <div className="flex items-center gap-2 text-[#725A00]">
                       <InfoIcon name="challenge" className="size-4" />
-                      <p className="text-[10px] font-bold uppercase tracking-[0.16em]">
+                      <p className="text-xs font-bold">
                         Challenges
                       </p>
                     </div>
@@ -1035,10 +1035,10 @@ export default function TeamHubClientInfoDetailPage() {
 
                 {/* Notes */}
                 {profile?.notes && (
-                  <section className="rounded-[24px] border border-[#EAD9A8] bg-[#FFFCF3] p-5">
+                  <section className="rounded-2xl border border-[#EAD9A8] bg-[#FFFCF3] p-5">
                     <div className="flex items-center gap-2 text-[#8B6F1F]">
                       <InfoIcon name="note" className="size-4" />
-                      <p className="text-[10px] font-bold uppercase tracking-[0.16em]">
+                      <p className="text-xs font-bold">
                         Notes
                       </p>
                     </div>
@@ -1053,10 +1053,10 @@ export default function TeamHubClientInfoDetailPage() {
         )}
 
         {/* Photos */}
-        <section className="mt-6 rounded-[24px] border border-[#D7CBE0] bg-white p-5 shadow-[0_8px_28px_rgba(40,21,79,0.055)] sm:p-6">
+        <section className="mt-6 rounded-2xl border border-[#D7CBE0] bg-white p-5 sm:p-6">
           <div className="flex items-center gap-2 text-[#7D4698]">
             <InfoIcon name="camera" className="size-4" />
-            <p className="text-[10px] font-bold uppercase tracking-[0.16em]">
+            <p className="text-xs font-bold">
               Photos of the business
             </p>
           </div>
@@ -1119,7 +1119,7 @@ export default function TeamHubClientInfoDetailPage() {
                     <button
                       type="button"
                       onClick={() => void deletePhoto(photo)}
-                      className={`absolute right-2 top-2 flex items-center gap-1 rounded-full px-2.5 py-1.5 text-[10px] font-semibold text-white shadow transition ${
+                      className={`absolute right-2 top-2 flex items-center gap-1 rounded-full px-2.5 py-1.5 text-xs font-semibold text-white shadow transition ${
                         deletePhotoId === photo.id
                           ? "bg-[#9A4040]"
                           : "bg-black/45 opacity-0 backdrop-blur hover:bg-[#9A4040] group-hover:opacity-100"
@@ -1140,7 +1140,7 @@ export default function TeamHubClientInfoDetailPage() {
                         onSave={(caption) => void saveCaption(photo, caption)}
                       />
                     )}
-                    <p className="mt-1.5 text-[10px] text-[#8B7895]">
+                    <p className="mt-1.5 text-xs text-[#8B7895]">
                       {photo.uploaded_by || "Team"}
                     </p>
                   </div>

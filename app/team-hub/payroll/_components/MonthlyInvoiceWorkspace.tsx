@@ -197,10 +197,10 @@ export default function MonthlyInvoiceWorkspace({
   }
 
   return (
-    <section className="mt-6 overflow-hidden rounded-[24px] border border-[#D7CBE0] bg-white shadow-[0_8px_28px_rgba(40,21,79,0.055)]">
+    <section className="mt-6 overflow-hidden rounded-2xl border border-[#D7CBE0] bg-white">
       <header className="flex flex-col gap-4 border-b border-[#E5DBEA] bg-[#FFFDF8] px-5 py-5 sm:flex-row sm:items-end sm:justify-between sm:px-6">
         <div>
-          <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-[#7D4698]">
+          <p className="text-xs font-bold text-[#7D4698]">
             Invoice workspace
           </p>
           <h2 className="mt-1 text-xl font-semibold text-[#341F60]">
@@ -210,7 +210,7 @@ export default function MonthlyInvoiceWorkspace({
             Dates and work descriptions fill automatically from your saved hours.
           </p>
         </div>
-        <label className="text-[10px] font-bold uppercase tracking-[0.12em] text-[#75647F]">
+        <label className="text-xs font-bold text-[#75647F]">
           Invoice month
           <input
             type="month"
@@ -232,36 +232,36 @@ export default function MonthlyInvoiceWorkspace({
       )}
 
       {isLoading ? (
-        <div className="m-5 h-44 animate-pulse rounded-[18px] bg-[#EEE3FA] sm:m-6" />
+        <div className="m-5 h-44 animate-pulse rounded-xl bg-[#EEE3FA] sm:m-6" />
       ) : workspace ? (
         <>
           <div className="grid gap-3 px-5 py-5 sm:grid-cols-2 sm:px-6 xl:grid-cols-4">
-            <div className="rounded-[18px] bg-[#F7F1FA] p-4">
-              <p className="text-[9px] font-bold uppercase tracking-[0.14em] text-[#8B7895]">
+            <div className="rounded-xl bg-[#F7F1FA] p-4">
+              <p className="text-xs font-bold text-[#8B7895]">
                 Period
               </p>
               <p className="mt-2 font-semibold text-[#341F60]">
                 {monthLabel(workspace.month)}
               </p>
             </div>
-            <div className="rounded-[18px] bg-[#F7F1FA] p-4">
-              <p className="text-[9px] font-bold uppercase tracking-[0.14em] text-[#8B7895]">
+            <div className="rounded-xl bg-[#F7F1FA] p-4">
+              <p className="text-xs font-bold text-[#8B7895]">
                 Total hours
               </p>
               <p className="mt-2 text-xl font-semibold text-[#341F60]">
                 {hours(workspace.loggedHours)}h
               </p>
             </div>
-            <div className="rounded-[18px] bg-[#F7F1FA] p-4">
-              <p className="text-[9px] font-bold uppercase tracking-[0.14em] text-[#8B7895]">
+            <div className="rounded-xl bg-[#F7F1FA] p-4">
+              <p className="text-xs font-bold text-[#8B7895]">
                 Invoice total
               </p>
               <p className="mt-2 text-xl font-semibold text-[#341F60]">
                 {currency(workspace.estimatedPay)}
               </p>
             </div>
-            <div className="rounded-[18px] bg-[#F7F1FA] p-4">
-              <p className="text-[9px] font-bold uppercase tracking-[0.14em] text-[#8B7895]">
+            <div className="rounded-xl bg-[#F7F1FA] p-4">
+              <p className="text-xs font-bold text-[#8B7895]">
                 Status
               </p>
               <p
@@ -281,7 +281,7 @@ export default function MonthlyInvoiceWorkspace({
           <div className="overflow-x-auto border-y border-[#E9E0EF]">
             {workspace.entries.length ? (
               <table className="w-full min-w-[680px] text-left text-sm">
-                <thead className="bg-[#FAF7FC] text-[9px] font-bold uppercase tracking-[0.14em] text-[#8B7895]">
+                <thead className="bg-[#FAF7FC] text-xs font-bold text-[#8B7895]">
                   <tr>
                     <th className="px-6 py-3">Work date</th>
                     <th className="px-6 py-3">Work performed</th>

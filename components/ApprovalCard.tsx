@@ -183,7 +183,7 @@ function ApprovalVisual({
     >
       {frameIoVideoUrl && !compact ? (
         <div className="flex h-full w-full flex-col items-center justify-center gap-4 bg-[#111318] px-6 text-center text-white">
-          <span className="rounded-full bg-white/10 px-3 py-1.5 text-[10px] font-semibold uppercase tracking-[0.14em]">
+          <span className="rounded-full bg-white/10 px-3 py-1.5 text-xs font-semibold">
             Frame.io review asset
           </span>
           <p className="max-w-xs text-xs leading-5 text-white/65">
@@ -248,7 +248,7 @@ function ApprovalVisual({
             <CategoryIcon icon={category.icon} />
           </span>
           {!compact && (
-            <span className="text-[10px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
+            <span className="text-xs font-semibold text-muted-foreground">
               Visual preview unavailable
             </span>
           )}
@@ -260,7 +260,7 @@ function ApprovalVisual({
           type="button"
           aria-label={`Play ${item.title}`}
           onClick={playVideo}
-          className="absolute left-1/2 top-1/2 z-20 flex size-16 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border border-white/70 bg-white/95 pl-1 text-foreground shadow-[0_10px_30px_rgba(17,28,33,0.28)] transition hover:scale-105 hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
+          className="absolute left-1/2 top-1/2 z-20 flex size-16 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border border-white/70 bg-white/95 pl-1 text-foreground shadow-sm transition hover:scale-105 hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
         >
           <PlayIcon className="size-7" />
         </button>
@@ -268,7 +268,7 @@ function ApprovalVisual({
 
       {isCarousel && !compact && (
         <>
-          <div className="absolute left-3 top-3 z-10 rounded-full bg-foreground/85 px-3 py-1.5 text-[10px] font-semibold uppercase tracking-[0.12em] text-background shadow-sm">
+          <div className="absolute left-3 top-3 z-10 rounded-full bg-foreground/85 px-3 py-1.5 text-xs font-semibold text-background shadow-sm">
             Carousel · {slideIndex + 1} of {slides.length}
           </div>
 
@@ -349,7 +349,7 @@ export default function ApprovalCard({
 
   if (reviewLayout) {
     return (
-      <article className="flex h-full min-w-0 flex-col overflow-hidden rounded-[20px] border border-border bg-card shadow-[0_8px_24px_rgba(52,31,96,0.065)]">
+      <article className="flex h-full min-w-0 flex-col overflow-hidden rounded-xl border border-border bg-card">
         <ApprovalVisual
           item={item}
           activeSlide={activeSlide}
@@ -371,7 +371,7 @@ export default function ApprovalCard({
           )}
 
           <div className="mt-4 border-t border-border pt-4">
-            <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
+            <p className="text-xs font-semibold text-muted-foreground">
               {item.category === "social_media"
                 ? carouselSlides
                   ? `Slide ${Math.min(activeSlide, carouselSlides.length - 1) + 1} caption`
@@ -431,7 +431,7 @@ export default function ApprovalCard({
                   <p
                     id={`approval-comment-error-${item.id}`}
                     role="alert"
-                    className="mt-1.5 text-[10px] font-medium text-[#875344]"
+                    className="mt-1.5 text-xs font-medium text-[#875344]"
                   >
                     Add a comment explaining what needs to change.
                   </p>
@@ -474,7 +474,7 @@ export default function ApprovalCard({
                   type="button"
                   disabled={isUpdating}
                   onClick={() => void onApprove(item.id)}
-                  className="rounded-full bg-[#4F8A62] px-3 py-2.5 text-[11px] font-semibold text-white shadow-[0_6px_16px_rgba(79,138,98,0.2)] transition hover:bg-[#427653] disabled:cursor-wait disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                  className="rounded-full bg-[#4F8A62] px-3 py-2.5 text-[11px] font-semibold text-white shadow-xs transition hover:bg-[#427653] disabled:cursor-wait disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
                 >
                   {isUpdating ? "Saving…" : "Approve"}
                 </button>
@@ -487,13 +487,13 @@ export default function ApprovalCard({
   }
 
   return (
-    <article className="rounded-[22px] border border-border bg-card p-4 shadow-[0_8px_28px_rgba(52,31,96,0.045)] sm:p-5">
+    <article className="rounded-2xl border border-border bg-card p-4 sm:p-5">
       <div className="flex min-w-0 items-start gap-3.5 sm:gap-4">
         <ApprovalVisual item={item} compact />
 
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-            <span className="inline-flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-[0.15em] text-primary">
+            <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-primary">
               <CategoryIcon icon={category.icon} />
               {category.label}
             </span>
@@ -504,7 +504,7 @@ export default function ApprovalCard({
           </h3>
 
           <span
-            className={`mt-3 inline-flex rounded-full border px-2.5 py-1 text-[10px] font-semibold ${toneClasses[status.tone]}`}
+            className={`mt-3 inline-flex rounded-full border px-2.5 py-1 text-xs font-semibold ${toneClasses[status.tone]}`}
           >
             {status.label}
           </span>

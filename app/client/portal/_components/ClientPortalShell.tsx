@@ -169,7 +169,7 @@ function Brand() {
         <span className="block text-sm font-semibold tracking-wide text-foreground">
           Understory
         </span>
-        <span className="block text-[9px] uppercase tracking-[0.22em] text-primary">
+        <span className="block text-xs text-primary">
           Client portal
         </span>
       </span>
@@ -204,7 +204,7 @@ function PortalNavigation({
             aria-current={isActive ? "page" : undefined}
             className={`flex items-center gap-3 rounded-xl px-3.5 py-3 text-sm font-semibold transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring ${
               isActive
-                ? "bg-primary text-primary-foreground shadow-[0_8px_24px_rgba(52,31,96,0.16)]"
+                ? "bg-primary text-primary-foreground shadow-sm"
                 : "text-muted-foreground hover:bg-muted hover:text-foreground"
             }`}
           >
@@ -270,7 +270,7 @@ function IdentityPicker({
         aria-modal="true"
         aria-labelledby="portal-identity-title"
         aria-describedby="portal-identity-description"
-        className="relative w-full max-w-xl rounded-[28px] border border-white/80 bg-card p-6 shadow-[0_28px_90px_rgba(52,31,96,0.16)] sm:p-10"
+        className="relative w-full max-w-xl rounded-2xl border border-white/80 bg-card p-6 shadow-xl sm:p-10"
       >
         <div className="mx-auto mb-7 flex size-12 items-center justify-center rounded-2xl bg-muted text-primary">
           <svg
@@ -288,7 +288,7 @@ function IdentityPicker({
         </div>
 
         <div className="text-center">
-          <p className="mb-2 text-[11px] font-semibold uppercase tracking-[0.22em] text-primary">
+          <p className="mb-2 text-[11px] font-semibold text-primary">
             Understory client portal
           </p>
           <h1
@@ -348,7 +348,7 @@ function IdentityPicker({
           <button
             type="submit"
             disabled={!username.trim()}
-            className="mt-5 w-full rounded-full bg-primary px-5 py-3 text-sm font-semibold text-primary-foreground shadow-[0_8px_20px_rgba(52,31,96,0.15)] transition hover:bg-primary/90 disabled:cursor-not-allowed disabled:opacity-45 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+            className="mt-5 w-full rounded-full bg-primary px-5 py-3 text-sm font-semibold text-primary-foreground shadow-sm transition hover:bg-primary/90 disabled:cursor-not-allowed disabled:opacity-45 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
           >
             Continue
           </button>
@@ -385,16 +385,16 @@ function IdentityIndicator({
         compact ? "gap-2 px-2.5 py-2" : "w-full gap-2.5 px-3 py-2.5"
       }`}
     >
-      <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-primary text-[10px] font-semibold text-primary-foreground">
+      <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-primary text-xs font-semibold text-primary-foreground">
         {person.initials}
       </span>
       {compact ? (
-        <span className="text-[10px] font-semibold text-foreground">
+        <span className="text-xs font-semibold text-foreground">
           {person.name} · {person.clientName}
         </span>
       ) : (
         <span className="min-w-0 flex-1">
-          <span className="block text-[9px] uppercase tracking-[0.13em] text-muted-foreground">
+          <span className="block text-xs text-muted-foreground">
             Viewing as
           </span>
           <span className="block truncate text-xs font-semibold text-foreground">
@@ -403,7 +403,7 @@ function IdentityIndicator({
         </span>
       )}
       {!compact && (
-        <span className="text-[9px] font-semibold text-primary group-hover:underline">
+        <span className="text-xs font-semibold text-primary group-hover:underline">
           Switch
         </span>
       )}
@@ -415,7 +415,7 @@ function UnavailableSection() {
   return (
     <main className="min-h-screen px-5 py-10 sm:px-8 sm:py-14 lg:px-12">
       <div className="mx-auto max-w-3xl">
-        <section className="rounded-[24px] border border-border bg-card p-8 text-center shadow-[0_8px_28px_rgba(52,31,96,0.055)] sm:p-12">
+        <section className="rounded-2xl border border-border bg-card p-8 text-center sm:p-12">
           <span className="mx-auto flex size-11 items-center justify-center rounded-2xl bg-muted text-primary">
             <svg
               aria-hidden="true"
@@ -489,7 +489,7 @@ function ClientPortalShellContent({
         <div className="mt-6 flex-1">
           <PortalNavigation pathname={pathname} accessLevel={accessLevel} />
         </div>
-        <p className="border-t border-border px-2 pt-4 text-[10px] leading-4 text-muted-foreground">
+        <p className="border-t border-border px-2 pt-4 text-xs leading-4 text-muted-foreground">
           Understory · Client workspace
         </p>
       </aside>
@@ -520,7 +520,7 @@ function ClientPortalShellContent({
         {isMobileMenuOpen && (
           <div
             id="mobile-client-navigation"
-            className="absolute inset-x-0 top-full border-b border-border bg-card px-4 py-4 shadow-[0_14px_35px_rgba(52,31,96,0.12)]"
+            className="absolute inset-x-0 top-full border-b border-border bg-card px-4 py-4 shadow-md"
           >
             <PortalNavigation
               pathname={pathname}

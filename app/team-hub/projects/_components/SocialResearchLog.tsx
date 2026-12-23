@@ -378,10 +378,10 @@ export function SocialResearchLog({
   }
 
   return (
-    <section className="mt-8 rounded-[24px] border border-[var(--border)] bg-[var(--card)] p-5 sm:p-6">
+    <section className="mt-8 rounded-2xl border border-[var(--border)] bg-[var(--card)] p-5 sm:p-6">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
         <div>
-          <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-[var(--primary)]">
+          <p className="text-xs font-bold text-[var(--primary)]">
             Research template
           </p>
           <h2 className="mt-2 text-xl font-semibold text-[var(--foreground)]">
@@ -411,7 +411,7 @@ export function SocialResearchLog({
           {[0, 1].map((item) => (
             <div
               key={item}
-              className="h-[420px] animate-pulse rounded-[22px] border border-[var(--border)] bg-[var(--background)]"
+              className="h-[420px] animate-pulse rounded-2xl border border-[var(--border)] bg-[var(--background)]"
             />
           ))}
         </div>
@@ -424,7 +424,7 @@ export function SocialResearchLog({
             return (
               <article
                 key={entry.id}
-                className="overflow-hidden rounded-[22px] border border-[var(--border)] bg-[var(--background)]"
+                className="overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--background)]"
               >
                 <div className="grid lg:grid-cols-[minmax(300px,410px)_minmax(0,1fr)]">
                   <div className="border-b border-[var(--border)] bg-[var(--card)] p-4 lg:border-b-0 lg:border-r">
@@ -434,7 +434,7 @@ export function SocialResearchLog({
                         title={`Instagram preview for ${entryTitle(entry)}`}
                         loading="lazy"
                         allow="autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share"
-                        className="h-[590px] w-full rounded-[16px] border border-[var(--border)] bg-white"
+                        className="h-[590px] w-full rounded-xl border border-[var(--border)] bg-white"
                         onError={() =>
                           setFailedEmbeds((current) => ({
                             ...current,
@@ -443,7 +443,7 @@ export function SocialResearchLog({
                         }
                       />
                     ) : (
-                      <div className="flex h-[360px] items-center justify-center rounded-[16px] border border-dashed border-[var(--border)] bg-[var(--muted)] px-6 text-center">
+                      <div className="flex h-[360px] items-center justify-center rounded-xl border border-dashed border-[var(--border)] bg-[var(--muted)] px-6 text-center">
                         <div>
                           <p className="text-sm font-semibold text-[var(--foreground)]">
                             {embedUrl
@@ -470,11 +470,11 @@ export function SocialResearchLog({
                     <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
                       <div>
                         <div className="flex flex-wrap items-center gap-2">
-                          <span className="rounded-full bg-[var(--muted)] px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.08em] text-[var(--foreground)]">
+                          <span className="rounded-full bg-[var(--muted)] px-2.5 py-1 text-xs font-bold text-[var(--foreground)]">
                             {SOCIAL_POST_FORMAT_LABELS[entry.format]}
                           </span>
                           {entry.content_type && (
-                            <span className="rounded-full border border-[var(--border)] bg-[var(--card)] px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.08em] text-[var(--foreground)]">
+                            <span className="rounded-full border border-[var(--border)] bg-[var(--card)] px-2.5 py-1 text-xs font-bold text-[var(--foreground)]">
                               {
                                 SOCIAL_CONTENT_TYPE_LABELS[
                                   entry.content_type
@@ -483,7 +483,7 @@ export function SocialResearchLog({
                             </span>
                           )}
                           {entry.used_trending_audio && (
-                            <span className="rounded-full bg-[var(--accent)] px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.08em] text-[var(--accent-foreground)]">
+                            <span className="rounded-full bg-[var(--accent)] px-2.5 py-1 text-xs font-bold text-[var(--accent-foreground)]">
                               Trending audio
                             </span>
                           )}
@@ -527,7 +527,7 @@ export function SocialResearchLog({
 
                     <dl className="mt-6 grid gap-x-5 gap-y-4 text-sm sm:grid-cols-2">
                       <div>
-                        <dt className="text-[10px] font-bold uppercase tracking-[0.12em] text-[var(--muted-foreground)]">
+                        <dt className="text-xs font-bold text-[var(--muted-foreground)]">
                           Views
                         </dt>
                         <dd className="mt-1 font-semibold text-[var(--foreground)]">
@@ -535,7 +535,7 @@ export function SocialResearchLog({
                         </dd>
                       </div>
                       <div>
-                        <dt className="text-[10px] font-bold uppercase tracking-[0.12em] text-[var(--muted-foreground)]">
+                        <dt className="text-xs font-bold text-[var(--muted-foreground)]">
                           Engagement rate
                         </dt>
                         <dd className="mt-1 font-semibold text-[var(--foreground)]">
@@ -545,7 +545,7 @@ export function SocialResearchLog({
                         </dd>
                       </div>
                       <div>
-                        <dt className="text-[10px] font-bold uppercase tracking-[0.12em] text-[var(--muted-foreground)]">
+                        <dt className="text-xs font-bold text-[var(--muted-foreground)]">
                           Hook
                         </dt>
                         <dd className="mt-1 leading-6 text-[var(--foreground)]">
@@ -553,7 +553,7 @@ export function SocialResearchLog({
                         </dd>
                       </div>
                       <div>
-                        <dt className="text-[10px] font-bold uppercase tracking-[0.12em] text-[var(--muted-foreground)]">
+                        <dt className="text-xs font-bold text-[var(--muted-foreground)]">
                           Hook types
                         </dt>
                         <dd className="mt-1 flex flex-wrap gap-1.5">
@@ -561,7 +561,7 @@ export function SocialResearchLog({
                             ? entry.hook_types.map((hookType) => (
                                 <span
                                   key={hookType}
-                                  className="rounded-full border border-[var(--border)] bg-[var(--card)] px-2 py-1 text-[10px] font-semibold text-[var(--foreground)]"
+                                  className="rounded-full border border-[var(--border)] bg-[var(--card)] px-2 py-1 text-xs font-semibold text-[var(--foreground)]"
                                 >
                                   {SOCIAL_HOOK_TYPE_LABELS[hookType]}
                                 </span>
@@ -570,7 +570,7 @@ export function SocialResearchLog({
                         </dd>
                       </div>
                       <div className="sm:col-span-2">
-                        <dt className="text-[10px] font-bold uppercase tracking-[0.12em] text-[var(--muted-foreground)]">
+                        <dt className="text-xs font-bold text-[var(--muted-foreground)]">
                           How the hook works
                         </dt>
                         <dd className="mt-1 whitespace-pre-wrap leading-6 text-[var(--foreground)]">
@@ -578,7 +578,7 @@ export function SocialResearchLog({
                         </dd>
                       </div>
                       <div>
-                        <dt className="text-[10px] font-bold uppercase tracking-[0.12em] text-[var(--muted-foreground)]">
+                        <dt className="text-xs font-bold text-[var(--muted-foreground)]">
                           Storytelling approach
                         </dt>
                         <dd className="mt-1 leading-6 text-[var(--foreground)]">
@@ -586,7 +586,7 @@ export function SocialResearchLog({
                         </dd>
                       </div>
                       <div>
-                        <dt className="text-[10px] font-bold uppercase tracking-[0.12em] text-[var(--muted-foreground)]">
+                        <dt className="text-xs font-bold text-[var(--muted-foreground)]">
                           Audio
                         </dt>
                         <dd className="mt-1 leading-6 text-[var(--foreground)]">
@@ -596,7 +596,7 @@ export function SocialResearchLog({
                         </dd>
                       </div>
                       <div className="sm:col-span-2">
-                        <dt className="text-[10px] font-bold uppercase tracking-[0.12em] text-[var(--muted-foreground)]">
+                        <dt className="text-xs font-bold text-[var(--muted-foreground)]">
                           Why it worked
                         </dt>
                         <dd className="mt-1 whitespace-pre-wrap leading-6 text-[var(--foreground)]">
@@ -604,7 +604,7 @@ export function SocialResearchLog({
                         </dd>
                       </div>
                       <div className="sm:col-span-2">
-                        <dt className="text-[10px] font-bold uppercase tracking-[0.12em] text-[var(--muted-foreground)]">
+                        <dt className="text-xs font-bold text-[var(--muted-foreground)]">
                           CTA
                         </dt>
                         <dd className="mt-1 leading-6 text-[var(--foreground)]">
@@ -619,7 +619,7 @@ export function SocialResearchLog({
           })}
         </div>
       ) : (
-        <div className="mt-6 rounded-[20px] border border-dashed border-[var(--border)] bg-[var(--background)] px-6 py-12 text-center">
+        <div className="mt-6 rounded-xl border border-dashed border-[var(--border)] bg-[var(--background)] px-6 py-12 text-center">
           <p className="text-sm font-semibold text-[var(--foreground)]">
             No reference content logged yet.
           </p>

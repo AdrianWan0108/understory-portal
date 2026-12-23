@@ -238,7 +238,7 @@ export default function AdminInvoicesPage() {
         description={`Create and manage invoice records published to ${clientName ?? "this client"}.`}
         action={
           <div className="text-right">
-            <p className="text-[10px] font-bold uppercase tracking-[0.13em] text-[#8B7895]">
+            <p className="text-xs font-bold text-[#8B7895]">
               Client portal outstanding
             </p>
             <p className="mt-1 text-2xl font-semibold text-[#341F60]">
@@ -251,7 +251,7 @@ export default function AdminInvoicesPage() {
         }
       />
       <AdminMessage error={error} success={success} />
-      <section className="mt-7 rounded-[22px] border border-[#D7CBE0] bg-white p-5">
+      <section className="mt-7 rounded-2xl border border-[#D7CBE0] bg-white p-5">
         <h2 className="text-lg font-semibold">Upload invoice</h2>
         <div className="mt-4 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
           <label className="text-xs font-semibold">
@@ -344,7 +344,7 @@ export default function AdminInvoicesPage() {
           invoices.map((invoice) => (
             <article
               key={invoice.id}
-              className="flex flex-col gap-4 rounded-[20px] border border-[#D7CBE0] bg-white p-5 lg:flex-row lg:items-center"
+              className="flex flex-col gap-4 rounded-xl border border-[#D7CBE0] bg-white p-5 lg:flex-row lg:items-center"
             >
               <div className="min-w-0 flex-1">
                 <h2 className="font-semibold">

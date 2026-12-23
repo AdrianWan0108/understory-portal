@@ -40,7 +40,7 @@ The second read-only tool endpoint is `POST /api/integrations/n8n/tools/projects
 
 The optional `filters` object accepts `client_id`, `project_id` (matched against `division_tasks.id`), `division`, `status`, `due_after`, `due_before`, and `limit` (integer 1-100, default 50); unknown keys are rejected. Date filters work the same as in the tasks tool. They apply to `division_tasks.due_date`, a reversed range returns 400 before the database is queried, and projects without a `due_date` never match. `division` and `status` are each an array of 1-20 values:
 
-- `division`: `social-media`, `website`, `ads`, `branding`, `event`
+- `division`: `social-media`, `website`, `ads`, `branding`, `event`, `strategy`
 - `status`: `planning`, `production`, `review`, `approved`
 
 These values mirror `DIVISIONS` and `DIVISION_TASK_STATUSES` in `lib/division-tasks.ts`, and a test checks that they stay in sync. Ordering and limit match the tasks tool: `due_date` ascending (nulls last), then `created_at` descending. The response is `{ "schema_version": 1, "tool": "projects", "count", "projects" }`, where `count` is the number of rows in this response.

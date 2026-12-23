@@ -1,8 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ClientSelect } from "@/app/_components/ClientSelect";
 import {
   TEAM_MEMBER_PROFILES,
@@ -10,7 +9,6 @@ import {
 } from "@/app/team-hub/_components/TeamIdentity";
 import {
   DIVISIONS,
-  DIVISION_DESCRIPTIONS,
   DIVISION_LABELS,
   DIVISION_TASK_STATUSES,
   DIVISION_TASK_STATUS_DETAILS,
@@ -23,16 +21,58 @@ import {
 } from "@/lib/division-tasks";
 import { supabase } from "@/lib/supabase";
 import { DEFAULT_TASK_WATCHER_USERNAMES } from "@/lib/team-assignments";
+import { projectInputClass } from "@/lib/project-client-theme";
+import { TeamButton, TeamModal } from "../_components/TeamHubUi";
 import {
-  projectClientInitial,
-  projectInputClass,
-} from "@/lib/project-client-theme";
+  ITEM_STATUS_META,
+  SPRINTS_MIGRATION,
+  createSprint,
+  deleteSprint,
+  formatSprintRange,
+  itemStatusesFor,
+  loadSprints,
+  nextSprintDraft,
+  saveItemSprint,
+  updateSprint,
+  loadDivisionCounts,
+  loadDivisionItems,
+  loadTeamProfiles,
+  saveItemDates,
+  saveItemStatus,
+  summarizeItems,
+  type ItemGroup,
+  type ItemStatus,
+  type Sprint,
+  type SprintDraft,
+  type WorkItem,
+} from "@/lib/project-items";
+import { ProjectBoard } from "./_components/ProjectBoard";
+import { ProjectSprints } from "./_components/ProjectSprints";
 import {
-  TeamButton,
-  TeamModal,
-} from "../_components/TeamHubUi";
-import { ProjectGanttBoard } from "./_components/ProjectGanttBoard";
+  EmptyState,
+  PageHeader,
+  SegmentedControl,
+} from "../_components/WorkUi";
+import { ItemDrawer } from "./_components/ItemDrawer";
+import {
+  ProjectTimeline,
+  type TimelineHandle,
+  type TimelineScale,
+} from "./_components/ProjectTimeline";
+import {
+  CardMenu,
+  EMPTY_FILTERS,
+  AttentionLine,
+  TaskCard,
+  filterGroups,
+  hasActiveFilters,
+  sortCardTasks,
+  type CardTask,
+  type ItemFilters,
+  type QuickFilter,
+} from "./_components/ProjectWorkViews";
 import { useProjectTheme } from "./_components/ProjectThemeProvider";
+import { BrandBackdrop } from "./_components/BrandBackdrop";
 import {
   TaskMentionInput,
   TaskMentionTextarea,
@@ -70,6 +110,14 @@ type ProjectClient = {
   name: string;
   slug: string;
 };
+
+type ProjectView = "cards" | "board" | "timeline" | "sprints";
+
+const PROJECT_VIEWS: ProjectView[] = ["cards", "board", "timeline", "sprints"];
+
+type Toast = { text: string; tone?: "error"; undo?: () => void };
+
+const VIEW_STORAGE_KEY = "understory.projects.view";
 
 type TemplateOption = {
   id: DivisionTaskTemplate;
@@ -116,6 +164,30 @@ const genericTemplate: TemplateOption = {
   defaultTitle: "",
 };
 
+/** Division icon on its division colour (see --division-* in globals.css). */
+function DivisionBadge({
+  division,
+  size = "md",
+}: {
+  division: Division;
+  size?: "sm" | "md";
+}) {
+  return (
+    <span
+      aria-hidden="true"
+      className={`inline-flex shrink-0 items-center justify-center rounded-lg ${
+        size === "sm" ? "size-6 [&>svg]:size-3.5" : "size-8 [&>svg]:size-[18px]"
+      }`}
+      style={{
+        backgroundColor: `var(--division-${division}-soft)`,
+        color: `var(--division-${division}-ink)`,
+      }}
+    >
+      <DivisionIcon division={division} />
+    </span>
+  );
+}
+
 function DivisionIcon({ division }: { division: Division }) {
   const paths = {
     "social-media": (
@@ -152,6 +224,14 @@ function DivisionIcon({ division }: { division: Division }) {
         <path d="m9 16 2 2 4-5" />
       </>
     ),
+    strategy: (
+      <>
+        <circle cx="12" cy="12" r="8" />
+        <circle cx="12" cy="12" r="4" />
+        <circle cx="12" cy="12" r="0.8" fill="currentColor" stroke="none" />
+        <path d="m15 9 5-5M17 4h3v3" />
+      </>
+    ),
   };
 
   return (
@@ -170,29 +250,6 @@ function DivisionIcon({ division }: { division: Division }) {
   );
 }
 
-function StatusBadge({ status }: { status: DivisionTaskStatus }) {
-  const details = DIVISION_TASK_STATUS_DETAILS[status];
-  return (
-    <span
-      className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.08em] ${details.className}`}
-    >
-      <span className={`size-1.5 rounded-full ${details.dot}`} />
-      {details.label}
-    </span>
-  );
-}
-
-function ClientMark({ client, name }: { client: string; name: string }) {
-  return (
-    <span
-      aria-hidden="true"
-      className="flex size-10 shrink-0 items-center justify-center rounded-full bg-[var(--primary)] text-sm font-bold text-[var(--primary-foreground)] shadow-sm"
-    >
-      {projectClientInitial(client, name)}
-    </span>
-  );
-}
-
 function MemberAvatar({
   member,
   size = "small",
@@ -201,7 +258,7 @@ function MemberAvatar({
   size?: "small" | "large";
 }) {
   const sizeClass = size === "large" ? "size-10" : "size-7";
-  const textClass = size === "large" ? "text-sm" : "text-[10px]";
+  const textClass = size === "large" ? "text-sm" : "text-xs";
 
   return member.avatar_url ? (
     <Image
@@ -229,25 +286,6 @@ const fallbackTeamMembers: TeamMember[] = TEAM_MEMBER_PROFILES.map(
   }),
 );
 
-function formatTaskDueDate(value: string) {
-  const date = new Date(`${value}T00:00:00`);
-  if (Number.isNaN(date.getTime())) return value;
-  return new Intl.DateTimeFormat("en-CA", {
-    month: "short",
-    day: "numeric",
-    year: "numeric",
-  }).format(date);
-}
-
-function taskScheduleLabel(task: DivisionTask) {
-  if (task.start_date && task.due_date) {
-    return `${formatTaskDueDate(task.start_date)} – ${formatTaskDueDate(task.due_date)}`;
-  }
-  if (task.due_date) return `Due ${formatTaskDueDate(task.due_date)}`;
-  if (task.start_date) return `Starts ${formatTaskDueDate(task.start_date)}`;
-  return "Set dates";
-}
-
 export default function TeamHubProjectsPage() {
   const { accessLevel, isReady: isIdentityReady } = useTeamIdentity();
   const isOwner = isIdentityReady && accessLevel === "owner";
@@ -257,9 +295,8 @@ export default function TeamHubProjectsPage() {
   const [areClientsLoading, setAreClientsLoading] = useState(true);
   const [clientId, setClientId] = useState<string | null>(null);
   const [tasks, setTasks] = useState<DivisionTask[]>([]);
-  const [teamMembers, setTeamMembers] = useState<TeamMember[]>(
-    fallbackTeamMembers,
-  );
+  const [teamMembers, setTeamMembers] =
+    useState<TeamMember[]>(fallbackTeamMembers);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [isChoosingTemplate, setIsChoosingTemplate] = useState(false);
@@ -272,9 +309,7 @@ export default function TeamHubProjectsPage() {
   const [status, setStatus] = useState<DivisionTaskStatus>("planning");
   const [startDate, setStartDate] = useState("");
   const [dueDate, setDueDate] = useState("");
-  const [taskToDelete, setTaskToDelete] = useState<DivisionTask | null>(
-    null,
-  );
+  const [taskToDelete, setTaskToDelete] = useState<DivisionTask | null>(null);
   const [isDeleting, setIsDeleting] = useState(false);
   const [taskToAssign, setTaskToAssign] = useState<DivisionTask | null>(null);
   const [selectedAssignees, setSelectedAssignees] = useState<string[]>([]);
@@ -287,6 +322,140 @@ export default function TeamHubProjectsPage() {
   const [deadlineDraft, setDeadlineDraft] = useState("");
   const [isSavingDeadline, setIsSavingDeadline] = useState(false);
   const [deadlineError, setDeadlineError] = useState<string | null>(null);
+  // Team Hub pages only render after the identity check on the client, so
+  // reading localStorage during the first render cannot cause a mismatch.
+  const [view, setViewState] = useState<ProjectView>(() => {
+    if (typeof window === "undefined") return "cards";
+    const stored = window.localStorage.getItem(VIEW_STORAGE_KEY);
+    // "list" was an older view; the board covers it now.
+    if (stored === "list") return "board";
+    return PROJECT_VIEWS.includes(stored as ProjectView)
+      ? (stored as ProjectView)
+      : "cards";
+  });
+  const [scale, setScale] = useState<TimelineScale>("day");
+  const [filters, setFilters] = useState<ItemFilters>(EMPTY_FILTERS);
+  const [groups, setGroups] = useState<ItemGroup[] | null>(null);
+  const [itemsError, setItemsError] = useState<string | null>(null);
+  const [itemsRevision, setItemsRevision] = useState(0);
+  const [divisionCounts, setDivisionCounts] = useState<Awaited<
+    ReturnType<typeof loadDivisionCounts>
+  > | null>(null);
+  const [openItemId, setOpenItemId] = useState<string | null>(null);
+  const [toast, setToast] = useState<Toast | null>(null);
+  const [sprints, setSprints] = useState<Sprint[]>([]);
+  const [sprintsAvailable, setSprintsAvailable] = useState(false);
+  const [sprintEditor, setSprintEditor] = useState<{
+    sprint: Sprint | null;
+    draft: SprintDraft;
+  } | null>(null);
+  const [sprintToDelete, setSprintToDelete] = useState<Sprint | null>(null);
+  const [isSavingSprint, setIsSavingSprint] = useState(false);
+  const [sprintError, setSprintError] = useState<string | null>(null);
+  const toastTimerRef = useRef<number | null>(null);
+  const timelineRef = useRef<TimelineHandle>(null);
+  const profilesRef = useRef<Awaited<
+    ReturnType<typeof loadTeamProfiles>
+  > | null>(null);
+  const loadedItemsKeyRef = useRef<string | null>(null);
+
+  const setView = useCallback((next: ProjectView) => {
+    setViewState(next);
+    window.localStorage.setItem(VIEW_STORAGE_KEY, next);
+  }, []);
+  const closeItemDrawer = useCallback(() => setOpenItemId(null), []);
+
+  useEffect(() => {
+    return () => {
+      if (toastTimerRef.current) window.clearTimeout(toastTimerRef.current);
+    };
+  }, []);
+
+  // Work items for the selected client and division. Realtime changes and
+  // saves bump itemsRevision; only a client/division switch shows a skeleton.
+  useEffect(() => {
+    if (!clientId) return;
+    let isActive = true;
+    const key = `${clientId}:${division}`;
+    if (loadedItemsKeyRef.current !== key) setGroups(null);
+
+    async function loadItems() {
+      try {
+        profilesRef.current ??= await loadTeamProfiles();
+        const sprintResult = await loadSprints(clientId!);
+        const nextGroups = await loadDivisionItems({
+          clientId: clientId!,
+          clientSlug: client,
+          division,
+          profiles: profilesRef.current,
+          withSprints: sprintResult.available,
+        });
+        if (!isActive) return;
+        loadedItemsKeyRef.current = key;
+        setSprints(sprintResult.sprints);
+        setSprintsAvailable(sprintResult.available);
+        setGroups(nextGroups);
+        setItemsError(null);
+      } catch (caught) {
+        if (!isActive) return;
+        setGroups([]);
+        setItemsError(
+          `Could not load work items: ${
+            caught instanceof Error ? caught.message : "Unknown error"
+          }`,
+        );
+      }
+    }
+
+    void loadItems();
+    return () => {
+      isActive = false;
+    };
+  }, [client, clientId, division, itemsRevision]);
+
+  useEffect(() => {
+    if (!clientId) return;
+    const table = division === "social-media" ? "tasks" : "division_task_items";
+    let timer = 0;
+    const refresh = () => {
+      // Coalesce bursts (one save can touch several rows).
+      window.clearTimeout(timer);
+      timer = window.setTimeout(
+        () => setItemsRevision((current) => current + 1),
+        400,
+      );
+    };
+    let channel = supabase
+      .channel(`project-items-${clientId}-${division}`)
+      .on("postgres_changes", { event: "*", schema: "public", table }, refresh);
+    if (sprintsAvailable) {
+      channel = channel.on(
+        "postgres_changes",
+        { event: "*", schema: "public", table: "project_sprints" },
+        refresh,
+      );
+    }
+    channel.subscribe();
+    return () => {
+      window.clearTimeout(timer);
+      void supabase.removeChannel(channel);
+    };
+  }, [clientId, division, sprintsAvailable]);
+
+  useEffect(() => {
+    if (!clientId) return;
+    let isActive = true;
+    loadDivisionCounts(clientId)
+      .then((counts) => {
+        if (isActive) setDivisionCounts(counts);
+      })
+      .catch(() => {
+        if (isActive) setDivisionCounts(null);
+      });
+    return () => {
+      isActive = false;
+    };
+  }, [clientId, itemsRevision, tasks.length]);
 
   const clientOptions = clients.map((option) => ({
     value: option.slug,
@@ -468,10 +637,7 @@ export default function TeamHubProjectsPage() {
         research_entries: [],
         mentioned_usernames: mentionedUsernames,
         watcher_usernames: Array.from(
-          new Set([
-            ...DEFAULT_TASK_WATCHER_USERNAMES,
-            ...mentionedUsernames,
-          ]),
+          new Set([...DEFAULT_TASK_WATCHER_USERNAMES, ...mentionedUsernames]),
         ),
       })
       .select(
@@ -482,7 +648,11 @@ export default function TeamHubProjectsPage() {
 
     if (insertError || !data) {
       setError(
-        `Could not add the task: ${insertError?.message ?? "No task returned."}`,
+        insertError &&
+          /division.*check|check constraint/i.test(insertError.message) &&
+          division === "strategy"
+          ? `The Strategy division needs a database update first: apply ${SPRINTS_MIGRATION} in Supabase.`
+          : `Could not add the task: ${insertError?.message ?? "No task returned."}`,
       );
       return;
     }
@@ -631,29 +801,284 @@ export default function TeamHubProjectsPage() {
     closeDeadlineEditor();
   }
 
-  return (
-    <main className="px-5 py-10 sm:px-8 sm:py-14 lg:px-12">
-      <div className="mx-auto max-w-6xl">
-        <header className="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
-          <div>
-            <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-[var(--primary)]">
-              Team Hub · Production
-            </p>
-            <h1 className="mt-2 text-3xl font-semibold tracking-[-0.04em] text-[var(--foreground)] sm:text-4xl">
-              Projects
-            </h1>
-            <p className="mt-3 max-w-2xl text-sm leading-6 text-[var(--muted-foreground)] sm:text-base">
-              Choose a division, then open or create the work that belongs to
-              it.
-            </p>
-          </div>
+  const statuses = itemStatusesFor(division);
+  const allItems = useMemo(
+    () => (groups ?? []).flatMap((group) => group.items),
+    [groups],
+  );
+  const summary = useMemo(() => summarizeItems(allItems), [allItems]);
+  // Board and Sprints show finished work (Done lane, sprint progress); the
+  // timeline and task cards leave it out.
+  const groupsWithDone = useMemo(
+    () => filterGroups(groups ?? [], { ...filters, hideDone: false }),
+    [filters, groups],
+  );
+  const filteredGroups = useMemo(
+    () => filterGroups(groups ?? [], filters),
+    [filters, groups],
+  );
+  const assigneeOptions = useMemo(() => {
+    const members = new Map<string, string>();
+    for (const item of allItems) {
+      for (const member of item.assignees) {
+        members.set(member.team_username, member.full_name);
+      }
+    }
+    return Array.from(members, ([value, label]) => ({ value, label })).sort(
+      (a, b) => a.label.localeCompare(b.label),
+    );
+  }, [allItems]);
+  const openItem = openItemId
+    ? (allItems.find((item) => item.id === openItemId) ?? null)
+    : null;
+  const openItemGroupTitle = openItem
+    ? (groups?.find((group) => group.taskId === openItem.groupId)?.taskTitle ??
+      "")
+    : "";
 
-          <div>
-            <p className="mb-2 text-[10px] font-bold uppercase tracking-[0.15em] text-[var(--muted-foreground)] lg:text-right">
-              Client
-            </p>
-            <div className="flex items-center gap-3">
-              <ClientMark client={client} name={clientName} />
+  const cardTasks = useMemo(() => {
+    const groupsById = new Map(
+      (groups ?? []).map((group) => [group.taskId, group]),
+    );
+    const websiteGroup =
+      division === "website" && tasks.length === 1 ? groups?.[0] : undefined;
+    const search = filters.search.trim().toLocaleLowerCase();
+    return sortCardTasks(
+      tasks
+        .filter(
+          (task) =>
+            !search ||
+            taskDisplayTitle(task).toLocaleLowerCase().includes(search),
+        )
+        .map((task): CardTask => {
+          const specializedHref = specializedDivisionHref(
+            task.division,
+            client,
+            task.id,
+            task.template_type,
+          );
+          return {
+            id: task.id,
+            title: taskDisplayTitle(task),
+            href: specializedHref ?? `/team-hub/projects/${task.id}`,
+            isResearchLog: task.template_type === "analytics_results_hub",
+            description: task.description,
+            manualStatus: task.status,
+            dueDate: task.due_date,
+            assignees: (task.assignee_usernames ?? [])
+              .map((username) =>
+                teamMembers.find((member) => member.team_username === username),
+              )
+              .filter((member): member is TeamMember => Boolean(member)),
+            items: (websiteGroup ?? groupsById.get(task.id))?.items ?? [],
+          };
+        }),
+    );
+  }, [client, division, filters.search, groups, tasks, teamMembers]);
+
+  function updateItemLocally(id: string, patch: Partial<WorkItem>) {
+    setGroups((current) =>
+      current
+        ? current.map((group) => ({
+            ...group,
+            items: group.items.map((item) =>
+              item.id === id ? { ...item, ...patch } : item,
+            ),
+          }))
+        : current,
+    );
+  }
+
+  function showToast(next: Toast) {
+    setToast(next);
+    if (toastTimerRef.current) window.clearTimeout(toastTimerRef.current);
+    toastTimerRef.current = window.setTimeout(() => setToast(null), 6000);
+  }
+
+  async function moveItem(item: WorkItem, startDate: string, dueDate: string) {
+    const previous = { startDate: item.startDate, dueDate: item.dueDate };
+    updateItemLocally(item.id, { startDate, dueDate });
+    try {
+      await saveItemDates(item, startDate, dueDate);
+      showToast({
+        text: `Moved “${item.title}” to ${
+          startDate === dueDate ? dueDate : `${startDate} → ${dueDate}`
+        }`,
+        undo: () => {
+          updateItemLocally(item.id, previous);
+          setToast(null);
+          void saveItemDates(item, previous.startDate, previous.dueDate).catch(
+            (caught: Error) =>
+              showToast({ text: caught.message, tone: "error" }),
+          );
+        },
+      });
+    } catch (caught) {
+      updateItemLocally(item.id, previous);
+      showToast({
+        text:
+          caught instanceof Error ? caught.message : "Could not save dates.",
+        tone: "error",
+      });
+    }
+  }
+
+  async function changeItemStatus(item: WorkItem, nextStatus: ItemStatus) {
+    await saveItemStatus(item, nextStatus);
+    updateItemLocally(item.id, { status: nextStatus });
+  }
+
+  async function changeItemDates(
+    item: WorkItem,
+    startDate: string | null,
+    dueDate: string | null,
+  ) {
+    await saveItemDates(item, startDate, dueDate);
+    updateItemLocally(item.id, { startDate, dueDate });
+  }
+
+  async function moveItemStatus(item: WorkItem, nextStatus: ItemStatus) {
+    const previous = item.status;
+    updateItemLocally(item.id, { status: nextStatus });
+    try {
+      await saveItemStatus(item, nextStatus);
+      showToast({
+        text: `“${item.title}” → ${ITEM_STATUS_META[nextStatus].label}`,
+        undo: () => {
+          updateItemLocally(item.id, { status: previous });
+          setToast(null);
+          void saveItemStatus({ ...item, status: nextStatus }, previous).catch(
+            (caught: Error) =>
+              showToast({ text: caught.message, tone: "error" }),
+          );
+        },
+      });
+    } catch (caught) {
+      updateItemLocally(item.id, { status: previous });
+      showToast({
+        text:
+          caught instanceof Error ? caught.message : "Could not save status.",
+        tone: "error",
+      });
+    }
+  }
+
+  async function moveItemsToSprint(items: WorkItem[], sprintId: string | null) {
+    const previous = items.map((item) => ({ item, sprintId: item.sprintId }));
+    for (const item of items) updateItemLocally(item.id, { sprintId });
+    try {
+      await Promise.all(items.map((item) => saveItemSprint(item, sprintId)));
+      const target = sprintId
+        ? (sprints.find((sprint) => sprint.id === sprintId)?.name ?? "sprint")
+        : "Backlog";
+      showToast({
+        text:
+          items.length === 1
+            ? `Moved “${items[0].title}” to ${target}`
+            : `Moved ${items.length} items to ${target}`,
+        undo: () => {
+          setToast(null);
+          for (const entry of previous)
+            updateItemLocally(entry.item.id, { sprintId: entry.sprintId });
+          void Promise.all(
+            previous.map((entry) => saveItemSprint(entry.item, entry.sprintId)),
+          ).catch((caught: Error) =>
+            showToast({ text: caught.message, tone: "error" }),
+          );
+        },
+      });
+    } catch (caught) {
+      for (const entry of previous)
+        updateItemLocally(entry.item.id, { sprintId: entry.sprintId });
+      showToast({
+        text:
+          caught instanceof Error ? caught.message : "Could not move items.",
+        tone: "error",
+      });
+    }
+  }
+
+  async function changeItemSprint(item: WorkItem, sprintId: string | null) {
+    await saveItemSprint(item, sprintId);
+    updateItemLocally(item.id, { sprintId });
+  }
+
+  function openSprintEditor(sprint: Sprint | null) {
+    setSprintError(null);
+    setSprintEditor({
+      sprint,
+      draft: sprint
+        ? {
+            name: sprint.name,
+            goal: sprint.goal ?? "",
+            startDate: sprint.startDate,
+            endDate: sprint.endDate,
+          }
+        : nextSprintDraft(sprints),
+    });
+  }
+
+  async function saveSprintEditor() {
+    if (!sprintEditor || !clientId || isSavingSprint) return;
+    const { draft, sprint } = sprintEditor;
+    if (!draft.name.trim()) {
+      setSprintError("Give the sprint a name.");
+      return;
+    }
+    if (!draft.startDate || !draft.endDate || draft.startDate > draft.endDate) {
+      setSprintError("The sprint must start on or before its end date.");
+      return;
+    }
+    setIsSavingSprint(true);
+    setSprintError(null);
+    try {
+      if (sprint) await updateSprint(sprint.id, draft);
+      else await createSprint(clientId, draft);
+      setSprintEditor(null);
+      setItemsRevision((current) => current + 1);
+    } catch (caught) {
+      setSprintError(
+        caught instanceof Error ? caught.message : "Could not save the sprint.",
+      );
+    } finally {
+      setIsSavingSprint(false);
+    }
+  }
+
+  async function confirmDeleteSprint() {
+    if (!sprintToDelete || isSavingSprint) return;
+    setIsSavingSprint(true);
+    try {
+      await deleteSprint(sprintToDelete.id);
+      setSprintToDelete(null);
+      setItemsRevision((current) => current + 1);
+    } catch (caught) {
+      showToast({
+        text:
+          caught instanceof Error
+            ? caught.message
+            : "Could not delete the sprint.",
+        tone: "error",
+      });
+    } finally {
+      setIsSavingSprint(false);
+    }
+  }
+
+  function selectQuickFilter(quick: QuickFilter | null) {
+    setFilters((current) => ({ ...current, quick }));
+    if (quick && view === "cards") setView("board");
+  }
+
+  const isItemsLoading = groups === null;
+
+  return (
+    <main className="px-5 py-8 sm:px-8 lg:px-10">
+      <div className="mx-auto max-w-7xl">
+        <PageHeader
+          title="Projects"
+          actions={
+            <>
               <ClientSelect
                 value={client}
                 onChange={selectClient}
@@ -662,267 +1087,497 @@ export default function TeamHubProjectsPage() {
                 tone="themed"
                 disabled={areClientsLoading || clientOptions.length === 0}
               />
-            </div>
-          </div>
-        </header>
+              <TeamButton
+                type="button"
+                themed
+                disabled={!clientId || isLoading}
+                onClick={() => setIsChoosingTemplate(true)}
+              >
+                + Add task
+              </TeamButton>
+            </>
+          }
+        />
 
         <nav
           aria-label="Project divisions"
-          className="mt-9 grid gap-3 sm:grid-cols-2 lg:grid-cols-5"
+          className="mt-6 flex gap-1 overflow-x-auto border-b border-[var(--border)]"
         >
           {DIVISIONS.map((item) => {
             const isActive = item === division;
+            const counts = divisionCounts?.[item];
             return (
               <button
                 key={item}
                 type="button"
-                onClick={() => setDivision(item)}
-                className={`rounded-[20px] border p-4 text-left transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)] ${
+                aria-current={isActive ? "page" : undefined}
+                onClick={() => {
+                  setDivision(item);
+                  setFilters(EMPTY_FILTERS);
+                  setOpenItemId(null);
+                }}
+                className={`-mb-px flex shrink-0 items-center gap-2 border-b-2 px-3 py-2 text-sm transition focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[var(--ring)] ${
                   isActive
-                    ? "border-[var(--primary)] bg-[var(--primary)] text-[var(--primary-foreground)] shadow-[0_10px_28px_rgba(40,50,55,0.14)]"
-                    : "border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] hover:-translate-y-0.5 hover:border-[var(--primary)]"
+                    ? "font-semibold text-[var(--foreground)]"
+                    : "border-transparent text-[var(--muted-foreground)] hover:text-[var(--foreground)]"
                 }`}
+                style={
+                  isActive
+                    ? { borderColor: `var(--division-${item})` }
+                    : undefined
+                }
               >
-                <span
-                  className={`flex size-9 items-center justify-center rounded-xl ${
-                    isActive
-                      ? "bg-[var(--accent)] text-[var(--accent-foreground)]"
-                      : "bg-[var(--muted)] text-[var(--primary)]"
-                  }`}
-                >
-                  <DivisionIcon division={item} />
-                </span>
-                <span className="mt-3 block text-sm font-semibold">
-                  {DIVISION_LABELS[item]}
-                </span>
+                <DivisionBadge division={item} size="sm" />
+                {DIVISION_LABELS[item]}
+                {counts && counts.overdue > 0 && (
+                  <span
+                    title={`${counts.overdue} overdue`}
+                    className="text-sm font-medium tabular-nums text-[var(--danger-ink)]"
+                  >
+                    {counts.overdue} late
+                  </span>
+                )}
               </button>
             );
           })}
         </nav>
 
-        <section className="mt-9 border-b border-[var(--border)] pb-9">
-          <div className="mb-6">
-            <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-[var(--primary)]">
-              {clientName} · {DIVISION_LABELS[division]}
-            </p>
-            <h2 className="mt-2 text-2xl font-semibold tracking-[-0.03em] text-[var(--foreground)]">
-              Item timeline and status
-            </h2>
-            <p className="mt-2 max-w-2xl text-sm leading-6 text-[var(--muted-foreground)]">
-              Track individual item deadlines, status, and assignees for this
-              division.
-            </p>
+        {(error || itemsError) && (
+          <p
+            role="alert"
+            className="mt-5 rounded-lg bg-[var(--danger-soft)] px-4 py-3 text-sm text-[var(--danger-ink)]"
+          >
+            {error ?? itemsError}
+          </p>
+        )}
+
+        {!isItemsLoading && allItems.length > 0 && (
+          <div className="mt-5">
+            <AttentionLine
+              summary={summary}
+              active={filters.quick}
+              onSelect={selectQuickFilter}
+            />
           </div>
-          <ProjectGanttBoard
-            key={`${client}-${division}`}
-            clientSlug={client}
-            division={division}
+        )}
+
+        <div className="mt-6 flex flex-wrap items-center gap-2">
+          <SegmentedControl
+            label="View"
+            value={view}
+            onChange={setView}
+            options={[
+              { value: "cards", label: "Tasks" },
+              { value: "board", label: "Board" },
+              { value: "timeline", label: "Timeline" },
+              { value: "sprints", label: "Sprints" },
+            ]}
           />
-        </section>
-
-        <section className="mt-8">
-          <div className="flex flex-col gap-4 border-b border-[var(--border)] pb-6 sm:flex-row sm:items-end sm:justify-between">
-            <div>
-              <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-[var(--primary)]">
-                {clientName} · Division
-              </p>
-              <h2 className="mt-2 text-2xl font-semibold tracking-[-0.03em] text-[var(--foreground)]">
-                {DIVISION_LABELS[division]}
-              </h2>
-              <p className="mt-2 max-w-2xl text-sm leading-6 text-[var(--muted-foreground)]">
-                {DIVISION_DESCRIPTIONS[division]}
-              </p>
-            </div>
-            <TeamButton
-              type="button"
-              themed
-              disabled={!clientId || isLoading}
-              onClick={() => setIsChoosingTemplate(true)}
-            >
-              + Add task
-            </TeamButton>
-          </div>
-
-          {error && (
-            <p
-              role="alert"
-              className="mt-5 rounded-xl border border-[#E4B9B9] bg-[#FFF0F0] px-4 py-3 text-sm text-[#8B3E3E]"
-            >
-              {error}
-            </p>
+          <input
+            type="search"
+            value={filters.search}
+            onChange={(event) =>
+              setFilters((current) => ({
+                ...current,
+                search: event.target.value,
+              }))
+            }
+            placeholder={view === "cards" ? "Search tasks" : "Search items"}
+            aria-label="Search"
+            className="h-8 w-44 rounded-lg border border-[var(--border)] bg-[var(--card)] px-2.5 text-sm text-[var(--foreground)] placeholder:text-[var(--muted-foreground)] focus:border-[var(--ring)] focus:outline-none"
+          />
+          {view !== "cards" && (
+            <>
+              <select
+                value={filters.assignee}
+                onChange={(event) =>
+                  setFilters((current) => ({
+                    ...current,
+                    assignee: event.target.value,
+                  }))
+                }
+                aria-label="Filter by person"
+                className="h-8 rounded-lg border border-[var(--border)] bg-[var(--card)] px-2 text-sm text-[var(--foreground)]"
+              >
+                <option value="">Everyone</option>
+                {assigneeOptions.map((option) => (
+                  <option key={option.value} value={option.value}>
+                    {option.label}
+                  </option>
+                ))}
+              </select>
+              {hasActiveFilters(filters) && (
+                <button
+                  type="button"
+                  onClick={() => setFilters(EMPTY_FILTERS)}
+                  className="h-8 px-2 text-sm text-[var(--muted-foreground)] underline-offset-4 hover:text-[var(--foreground)] hover:underline"
+                >
+                  Clear filters
+                </button>
+              )}
+            </>
           )}
+          {view === "sprints" && sprintsAvailable && (
+            <div className="ml-auto">
+              <TeamButton
+                type="button"
+                themed
+                tone="secondary"
+                onClick={() => openSprintEditor(null)}
+              >
+                + New sprint
+              </TeamButton>
+            </div>
+          )}
+          {view === "timeline" && (
+            <div className="ml-auto flex items-center gap-2">
+              <SegmentedControl
+                label="Timeline scale"
+                value={scale}
+                onChange={setScale}
+                options={[
+                  { value: "day", label: "Day" },
+                  { value: "week", label: "Week" },
+                  { value: "month", label: "Month" },
+                ]}
+              />
+              <div className="inline-flex rounded-lg border border-[var(--border)] bg-[var(--card)] p-0.5">
+                <button
+                  type="button"
+                  aria-label="Earlier"
+                  onClick={() => timelineRef.current?.shift(-1)}
+                  className="rounded-md px-2 py-1 text-sm text-[var(--muted-foreground)] hover:text-[var(--foreground)]"
+                >
+                  ←
+                </button>
+                <button
+                  type="button"
+                  onClick={() => timelineRef.current?.scrollToToday()}
+                  className="rounded-md px-2.5 py-1 text-sm font-medium text-[var(--foreground)] hover:bg-[var(--muted)]"
+                >
+                  Today
+                </button>
+                <button
+                  type="button"
+                  aria-label="Later"
+                  onClick={() => timelineRef.current?.shift(1)}
+                  className="rounded-md px-2 py-1 text-sm text-[var(--muted-foreground)] hover:text-[var(--foreground)]"
+                >
+                  →
+                </button>
+              </div>
+            </div>
+          )}
+        </div>
 
-          {isLoading ? (
-            <div className="mt-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-              {[0, 1, 2].map((item) => (
-                <div
-                  key={item}
-                  className="h-48 animate-pulse rounded-[22px] border border-[var(--border)] bg-[var(--card)]"
+        <section className="mt-4" aria-live="polite">
+          <BrandBackdrop client={client}>
+            {view === "cards" ? (
+              isLoading ? (
+                <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+                  {[0, 1, 2].map((item) => (
+                    <div
+                      key={item}
+                      className="h-40 animate-pulse rounded-xl bg-[var(--muted)]"
+                    />
+                  ))}
+                </div>
+              ) : cardTasks.length ? (
+                <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+                  {cardTasks.map(({ task, summary: taskSummary }) => {
+                    const source = tasks.find(
+                      (candidate) => candidate.id === task.id,
+                    )!;
+                    return (
+                      <TaskCard
+                        key={task.id}
+                        task={task}
+                        summary={taskSummary}
+                        statuses={statuses}
+                        leading={<DivisionBadge division={division} />}
+                        menu={
+                          isOwner ? (
+                            <CardMenu
+                              label={`Actions for ${task.title}`}
+                              actions={[
+                                {
+                                  label: "People…",
+                                  onSelect: () => openPeoplePicker(source),
+                                },
+                                {
+                                  label: "Task dates…",
+                                  onSelect: () => openDeadlineEditor(source),
+                                },
+                                {
+                                  label: "Delete task…",
+                                  danger: true,
+                                  onSelect: () => setTaskToDelete(source),
+                                },
+                              ]}
+                            />
+                          ) : undefined
+                        }
+                      />
+                    );
+                  })}
+                </div>
+              ) : (
+                <EmptyState
+                  title={
+                    filters.search
+                      ? "No tasks match your search."
+                      : `No ${DIVISION_LABELS[division].toLowerCase()} tasks for ${clientName} yet.`
+                  }
+                  action={
+                    !filters.search ? (
+                      <TeamButton
+                        type="button"
+                        themed
+                        tone="secondary"
+                        disabled={!clientId}
+                        onClick={() => setIsChoosingTemplate(true)}
+                      >
+                        + Add task
+                      </TeamButton>
+                    ) : undefined
+                  }
                 />
-              ))}
-            </div>
-          ) : tasks.length ? (
-            <div className="mt-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-              {tasks.map((task) => {
-                const displayTitle = taskDisplayTitle(task);
-                const specializedHref = specializedDivisionHref(
-                  task.division,
-                  client,
-                  task.id,
-                  task.template_type,
-                );
-                const href =
-                  specializedHref ?? `/team-hub/projects/${task.id}`;
-                const assignedMembers = (task.assignee_usernames ?? [])
-                  .map((username) =>
-                    teamMembers.find(
-                      (member) => member.team_username === username,
-                    ),
-                  )
-                  .filter((member): member is TeamMember => Boolean(member));
-                const watcherNames = (task.watcher_usernames ?? [])
-                  .map(
-                    (username) =>
-                      teamMembers.find(
-                        (member) => member.team_username === username,
-                      )?.full_name,
-                  )
-                  .filter((name): name is string => Boolean(name));
-
-                return (
-                  <article
-                    key={task.id}
-                    className="group flex min-h-48 flex-col overflow-hidden rounded-[22px] border border-[var(--border)] bg-[var(--card)] shadow-[0_8px_24px_rgba(40,50,55,0.045)] transition hover:-translate-y-1 hover:border-[var(--primary)] hover:shadow-[0_14px_34px_rgba(40,50,55,0.1)]"
+              )
+            ) : isItemsLoading ? (
+              <div className="h-72 animate-pulse rounded-xl bg-[var(--muted)]" />
+            ) : view === "sprints" ? (
+              <ProjectSprints
+                available={sprintsAvailable}
+                sprints={sprints}
+                groups={groupsWithDone}
+                statuses={statuses}
+                divisionLabel={DIVISION_LABELS[division]}
+                canEdit
+                onOpenItem={(item) => setOpenItemId(item.id)}
+                onMoveToSprint={(items, sprintId) =>
+                  void moveItemsToSprint(items, sprintId)
+                }
+                onCreateSprint={() => openSprintEditor(null)}
+                onEditSprint={openSprintEditor}
+                onDeleteSprint={setSprintToDelete}
+              />
+            ) : !allItems.length ? (
+              <EmptyState title="No work items yet.">
+                Items you add inside a task appear here with their dates and
+                status.
+              </EmptyState>
+            ) : !filteredGroups.some((group) => group.items.length) &&
+              hasActiveFilters(filters) ? (
+              <EmptyState
+                title="Nothing matches these filters."
+                action={
+                  <button
+                    type="button"
+                    onClick={() => setFilters(EMPTY_FILTERS)}
+                    className="text-sm font-medium text-[var(--foreground)] underline underline-offset-4"
                   >
-                    <Link
-                      href={href}
-                      className="flex flex-1 flex-col p-5 focus-visible:outline-2 focus-visible:outline-offset-[-3px] focus-visible:outline-[var(--ring)]"
-                    >
-                      <div className="flex items-start justify-between gap-3">
-                        {task.template_type ===
-                        "analytics_results_hub" ? (
-                          <span className="rounded-full border border-[var(--border)] bg-[var(--muted)] px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.08em] text-[var(--foreground)]">
-                            Research log
-                          </span>
-                        ) : (
-                          <StatusBadge status={task.status} />
-                        )}
-                        <span
-                          aria-hidden="true"
-                          className="text-[var(--muted-foreground)] transition group-hover:translate-x-1 group-hover:text-[var(--primary)]"
-                        >
-                          →
-                        </span>
-                      </div>
-                      <h3 className="mt-5 text-lg font-semibold tracking-[-0.02em] text-[var(--foreground)]">
-                        {displayTitle}
-                      </h3>
-                      <p className="mt-2 line-clamp-3 text-sm leading-6 text-[var(--muted-foreground)]">
-                        {task.description || "No description yet."}
-                      </p>
-                      <p className="mt-auto pt-5 text-[10px] font-bold uppercase tracking-[0.13em] text-[var(--primary)]">
-                        {specializedHref
-                          ? `Open ${DIVISION_LABELS[task.division]} workspace`
-                          : "Open task details"}
-                      </p>
-                    </Link>
-                    <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[var(--border)] px-5 py-3">
-                      <div className="min-w-0">
-                        <button
-                          type="button"
-                          disabled={!isOwner}
-                          onClick={() => openPeoplePicker(task)}
-                          className="inline-flex min-w-0 items-center gap-2 rounded-full text-xs font-semibold text-[var(--foreground)] transition hover:text-[var(--primary)] disabled:cursor-default disabled:hover:text-[var(--foreground)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)]"
-                          aria-label={`${
-                            assignedMembers.length ? "Edit people on" : "Assign people to"
-                          } ${displayTitle}`}
-                        >
-                          {assignedMembers.length ? (
-                            <span
-                              className="flex -space-x-2"
-                              aria-label={assignedMembers
-                                .map((member) => member.full_name)
-                                .join(", ")}
-                            >
-                              {assignedMembers.slice(0, 3).map((member) => (
-                                <span
-                                  key={member.team_username}
-                                  className="rounded-full border-2 border-[var(--card)]"
-                                >
-                                  <MemberAvatar member={member} />
-                                </span>
-                              ))}
-                            </span>
-                          ) : (
-                            <span
-                              aria-hidden="true"
-                              className="flex size-7 items-center justify-center rounded-full border border-dashed border-[var(--border)] bg-[var(--muted)] text-sm text-[var(--primary)]"
-                            >
-                              +
-                            </span>
-                          )}
-                          <span className="truncate">
-                            {assignedMembers.length
-                              ? `${assignedMembers.length} ${
-                                  assignedMembers.length === 1 ? "person" : "people"
-                                }`
-                              : isOwner
-                                ? "Assign people"
-                                : "Unassigned"}
-                          </span>
-                        </button>
-                        {watcherNames.length > 0 && (
-                          <p className="mt-1 truncate text-[10px] text-[var(--muted-foreground)]">
-                            {watcherNames.join(" + ")} watching
-                          </p>
-                        )}
-                      </div>
-                      <div className="ml-auto flex items-center gap-3">
-                        {isOwner ? (
-                          <button
-                            type="button"
-                            onClick={() => openDeadlineEditor(task)}
-                            className={`shrink-0 rounded-full px-2.5 py-1.5 text-[10px] font-semibold transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)] ${
-                              task.start_date || task.due_date
-                                ? "bg-[var(--muted)] text-[var(--primary)] hover:brightness-95"
-                                : "border border-dashed border-[var(--border)] text-[var(--muted-foreground)] hover:border-[var(--primary)] hover:text-[var(--primary)]"
-                            }`}
-                          >
-                            {taskScheduleLabel(task)}
-                          </button>
-                        ) : task.start_date || task.due_date ? (
-                          <span className="shrink-0 rounded-full bg-[var(--muted)] px-2.5 py-1.5 text-[10px] font-semibold text-[var(--primary)]">
-                            {taskScheduleLabel(task)}
-                          </span>
-                        ) : null}
-                      {isOwner && (
-                        <button
-                          type="button"
-                          onClick={() => setTaskToDelete(task)}
-                          className="shrink-0 text-xs font-semibold text-[#9A4040] underline decoration-transparent underline-offset-4 transition hover:decoration-current focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#9A4040]"
-                        >
-                          Delete
-                        </button>
-                      )}
-                      </div>
-                    </div>
-                  </article>
-                );
-              })}
-            </div>
-          ) : (
-            <div className="mt-6 rounded-[22px] border border-dashed border-[var(--border)] bg-[var(--card)] px-6 py-14 text-center">
-              <p className="text-sm font-semibold text-[var(--foreground)]">
-                No {DIVISION_LABELS[division].toLowerCase()} tasks yet.
-              </p>
-              <p className="mt-2 text-xs leading-5 text-[var(--muted-foreground)]">
-                Add the first task for {clientName}.
-              </p>
-            </div>
-          )}
-
+                    Clear filters
+                  </button>
+                }
+              />
+            ) : view === "board" ? (
+              <ProjectBoard
+                groups={groupsWithDone}
+                statuses={statuses}
+                sprints={sprints}
+                canEdit
+                onMoveStatus={(item, nextStatus) =>
+                  void moveItemStatus(item, nextStatus)
+                }
+                onOpenItem={(item) => setOpenItemId(item.id)}
+              />
+            ) : (
+              <ProjectTimeline
+                ref={timelineRef}
+                sprints={sprints}
+                groups={filteredGroups}
+                scale={scale}
+                canEdit
+                onMoveItem={(item, start, due) =>
+                  void moveItem(item, start, due)
+                }
+                onOpenItem={(item) => setOpenItemId(item.id)}
+              />
+            )}
+          </BrandBackdrop>
         </section>
       </div>
+
+      <ItemDrawer
+        key={openItem?.id ?? "closed"}
+        item={openItem}
+        groupTitle={openItemGroupTitle}
+        statuses={statuses}
+        canEdit
+        onClose={closeItemDrawer}
+        onSaveStatus={changeItemStatus}
+        onSaveDates={changeItemDates}
+        sprints={sprints}
+        sprintsAvailable={sprintsAvailable}
+        onSaveSprint={changeItemSprint}
+      />
+
+      {toast && (
+        <div
+          role="status"
+          className={`fixed bottom-6 left-1/2 z-[110] flex -translate-x-1/2 items-center gap-3 rounded-lg px-4 py-2.5 text-sm shadow-lg ${
+            toast.tone === "error"
+              ? "bg-[var(--danger)] text-white"
+              : "bg-[var(--foreground)] text-[var(--background)]"
+          }`}
+        >
+          <span>{toast.text}</span>
+          {toast.undo && (
+            <button
+              type="button"
+              onClick={toast.undo}
+              className="font-semibold underline underline-offset-4"
+            >
+              Undo
+            </button>
+          )}
+        </div>
+      )}
+      <TeamModal
+        open={Boolean(sprintEditor)}
+        title={
+          sprintEditor?.sprint
+            ? `Edit ${sprintEditor.sprint.name}`
+            : "New sprint"
+        }
+        description={`Sprints are shared by every division of ${clientName}.`}
+        submitLabel={sprintEditor?.sprint ? "Save sprint" : "Create sprint"}
+        isSaving={isSavingSprint}
+        themed
+        onClose={() => {
+          if (!isSavingSprint) setSprintEditor(null);
+        }}
+        onSubmit={(event) => {
+          event.preventDefault();
+          void saveSprintEditor();
+        }}
+      >
+        {sprintEditor && (
+          <div className="grid gap-4">
+            {sprintError && (
+              <p
+                role="alert"
+                className="rounded-lg bg-[var(--danger-soft)] px-3 py-2 text-sm text-[var(--danger-ink)]"
+              >
+                {sprintError}
+              </p>
+            )}
+            <label className="text-xs font-semibold text-[var(--foreground)]">
+              Name
+              <input
+                autoFocus
+                value={sprintEditor.draft.name}
+                onChange={(event) =>
+                  setSprintEditor(
+                    (current) =>
+                      current && {
+                        ...current,
+                        draft: { ...current.draft, name: event.target.value },
+                      },
+                  )
+                }
+                className={`mt-2 ${projectInputClass}`}
+              />
+            </label>
+            <div className="grid gap-4 sm:grid-cols-2">
+              <label className="text-xs font-semibold text-[var(--foreground)]">
+                Start
+                <input
+                  type="date"
+                  value={sprintEditor.draft.startDate}
+                  max={sprintEditor.draft.endDate || undefined}
+                  onChange={(event) =>
+                    setSprintEditor(
+                      (current) =>
+                        current && {
+                          ...current,
+                          draft: {
+                            ...current.draft,
+                            startDate: event.target.value,
+                          },
+                        },
+                    )
+                  }
+                  className={`mt-2 ${projectInputClass}`}
+                />
+              </label>
+              <label className="text-xs font-semibold text-[var(--foreground)]">
+                End
+                <input
+                  type="date"
+                  value={sprintEditor.draft.endDate}
+                  min={sprintEditor.draft.startDate || undefined}
+                  onChange={(event) =>
+                    setSprintEditor(
+                      (current) =>
+                        current && {
+                          ...current,
+                          draft: {
+                            ...current.draft,
+                            endDate: event.target.value,
+                          },
+                        },
+                    )
+                  }
+                  className={`mt-2 ${projectInputClass}`}
+                />
+              </label>
+            </div>
+            <label className="text-xs font-semibold text-[var(--foreground)]">
+              Goal
+              <textarea
+                rows={2}
+                value={sprintEditor.draft.goal ?? ""}
+                placeholder="What should be true when this sprint ends?"
+                onChange={(event) =>
+                  setSprintEditor(
+                    (current) =>
+                      current && {
+                        ...current,
+                        draft: { ...current.draft, goal: event.target.value },
+                      },
+                  )
+                }
+                className={`mt-2 resize-y ${projectInputClass}`}
+              />
+            </label>
+          </div>
+        )}
+      </TeamModal>
+
+      <TeamModal
+        open={Boolean(sprintToDelete)}
+        title="Delete sprint?"
+        description={
+          sprintToDelete
+            ? `${sprintToDelete.name} (${formatSprintRange(sprintToDelete)}) will be deleted. Its items move back to the backlog; nothing else is deleted.`
+            : undefined
+        }
+        submitLabel="Delete sprint"
+        isSaving={isSavingSprint}
+        themed
+        onClose={() => {
+          if (!isSavingSprint) setSprintToDelete(null);
+        }}
+        onSubmit={(event) => {
+          event.preventDefault();
+          void confirmDeleteSprint();
+        }}
+      >
+        <p className="text-sm text-[var(--muted-foreground)]">
+          This cannot be undone.
+        </p>
+      </TeamModal>
 
       <TeamModal
         open={isChoosingTemplate}
@@ -1037,7 +1692,7 @@ export default function TeamHubProjectsPage() {
                 className={`mt-2 ${projectInputClass}`}
               />
             </label>
-            <span className="text-[10px] font-normal leading-4 text-[var(--muted-foreground)] sm:col-span-2">
+            <span className="text-xs font-normal leading-4 text-[var(--muted-foreground)] sm:col-span-2">
               Optional. Complete date ranges appear as true spans in the
               Projects timeline.
             </span>
@@ -1130,9 +1785,7 @@ export default function TeamHubProjectsPage() {
             </p>
           )}
           {teamMembers.map((member) => {
-            const isSelected = selectedAssignees.includes(
-              member.team_username,
-            );
+            const isSelected = selectedAssignees.includes(member.team_username);
             return (
               <label
                 key={member.team_username}
@@ -1181,8 +1834,8 @@ export default function TeamHubProjectsPage() {
         }}
       >
         <p className="rounded-xl border border-[#E4B9B9] bg-[#FFF0F0] px-4 py-3 text-sm leading-6 text-[#8B3E3E]">
-          This action cannot be undone. Staff members do not have access to
-          this control.
+          This action cannot be undone. Staff members do not have access to this
+          control.
         </p>
       </TeamModal>
     </main>

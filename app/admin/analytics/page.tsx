@@ -186,24 +186,24 @@ export default function AdminAnalyticsPage() {
           Array.from({ length: 3 }, (_, index) => (
             <div
               key={index}
-              className="h-64 animate-pulse rounded-[22px] border border-[#D7CBE0] bg-white"
+              className="h-64 animate-pulse rounded-2xl border border-[#D7CBE0] bg-white"
             />
           ))
         ) : reports.length ? (
           reports.map((report, index) => (
             <article
               key={report.id}
-              className="overflow-hidden rounded-[22px] border border-[#D7CBE0] bg-white"
+              className="overflow-hidden rounded-2xl border border-[#D7CBE0] bg-white"
             >
               <div
                 className={`aspect-[16/8] p-5 text-white ${index % 2 ? "bg-[#7D4698]" : "bg-[#341F60]"}`}
               >
                 <div className="flex items-start justify-between gap-3">
-                  <span className="text-[10px] font-bold uppercase tracking-[0.17em] text-[#F4CE45]">
+                  <span className="text-xs font-bold text-[#F4CE45]">
                     Analytics report
                   </span>
                   <span
-                    className={`rounded-full px-2.5 py-1 text-[9px] font-bold uppercase tracking-[0.12em] ${
+                    className={`rounded-full px-2.5 py-1 text-xs font-bold ${
                       report.is_published
                         ? "bg-white/15 text-white"
                         : "bg-white text-[#5F3378]"

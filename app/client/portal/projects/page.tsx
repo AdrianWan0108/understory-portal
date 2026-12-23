@@ -66,6 +66,7 @@ const divisionStyles: Record<Division, string> = {
   ads: "border-[#E2BCA9] bg-[#FFF1E9]",
   branding: "border-[#CDBAD9] bg-[#F5EDFA]",
   event: "border-[#AFCFC4] bg-[#EEF8F3]",
+  strategy: "border-[#C9C2DA] bg-[#F4F2F9]",
 };
 
 function previewUrl(value: string | null | undefined) {
@@ -167,6 +168,14 @@ function DivisionIcon({ division }: { division: Division }) {
         <path d="m9 16 2 2 4-5" />
       </>
     ),
+    strategy: (
+      <>
+        <circle cx="12" cy="12" r="8" />
+        <circle cx="12" cy="12" r="4" />
+        <circle cx="12" cy="12" r="0.8" fill="currentColor" stroke="none" />
+        <path d="m15 9 5-5M17 4h3v3" />
+      </>
+    ),
   };
 
   return (
@@ -209,7 +218,7 @@ function ProgressSection({ progress }: { progress: DivisionProgress }) {
 
   return (
     <article
-      className={`overflow-hidden rounded-[26px] border ${divisionStyles[progress.division]}`}
+      className={`overflow-hidden rounded-2xl border ${divisionStyles[progress.division]}`}
     >
       <div className="p-5 sm:p-6">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
@@ -218,7 +227,7 @@ function ProgressSection({ progress }: { progress: DivisionProgress }) {
               <DivisionIcon division={progress.division} />
             </span>
             <div className="min-w-0">
-              <p className="text-[10px] font-semibold uppercase tracking-[0.17em] text-muted-foreground">
+              <p className="text-xs font-semibold text-muted-foreground">
                 Project category
               </p>
               <h2 className="mt-1 text-xl font-semibold tracking-[-0.025em] text-foreground">
@@ -231,7 +240,7 @@ function ProgressSection({ progress }: { progress: DivisionProgress }) {
           </div>
 
           <div className="flex shrink-0 items-center gap-3 self-end sm:self-start">
-            <span className="rounded-full bg-white/80 px-3 py-1.5 text-[10px] font-semibold text-foreground/70">
+            <span className="rounded-full bg-white/80 px-3 py-1.5 text-xs font-semibold text-foreground/70">
               {progress.badge}
             </span>
             {isSocial && (
@@ -248,7 +257,7 @@ function ProgressSection({ progress }: { progress: DivisionProgress }) {
 
       {progress.updates.length > 0 && (
         <div className="border-t border-black/10 bg-white/40 p-4 sm:p-5">
-          <p className="mb-3 text-[10px] font-semibold uppercase tracking-[0.15em] text-muted-foreground">
+          <p className="mb-3 text-xs font-semibold text-muted-foreground">
             {progress.updates.length === 5
               ? "5 most recent updates"
               : `${progress.updates.length} recent ${
@@ -266,10 +275,10 @@ function ProgressSection({ progress }: { progress: DivisionProgress }) {
                   <p className="line-clamp-2 text-xs font-semibold leading-4 text-foreground">
                     {update.title}
                   </p>
-                  <p className="mt-1 text-[10px] font-medium leading-4 text-foreground/60">
+                  <p className="mt-1 text-xs font-medium leading-4 text-foreground/60">
                     {update.status}
                   </p>
-                  <p className="mt-0.5 text-[10px] leading-4 text-muted-foreground">
+                  <p className="mt-0.5 text-xs leading-4 text-muted-foreground">
                     {update.dateLabel}
                   </p>
                 </div>
@@ -505,7 +514,7 @@ export default function ProjectsPage() {
     <main className="min-h-screen px-5 py-10 sm:px-8 sm:py-14 lg:px-12">
       <div className="mx-auto max-w-[1500px]">
         <header>
-          <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-primary">
+          <p className="text-xs font-semibold text-primary">
             Client portal · {clientName ?? "Client"}
           </p>
           <h1 className="mt-2 text-3xl font-semibold tracking-[-0.04em] text-foreground sm:text-4xl">
@@ -528,7 +537,7 @@ export default function ProjectsPage() {
 
         <section className="mt-10" aria-labelledby="project-progress-heading">
           <div>
-            <p className="text-[10px] font-semibold uppercase tracking-[0.17em] text-muted-foreground">
+            <p className="text-xs font-semibold text-muted-foreground">
               Portal activity
             </p>
             <h2
@@ -544,7 +553,7 @@ export default function ProjectsPage() {
               ? DIVISIONS.map((division) => (
                   <div
                     key={division}
-                    className="h-56 animate-pulse rounded-[26px] border border-border bg-card"
+                    className="h-56 animate-pulse rounded-2xl border border-border bg-card"
                   />
                 ))
               : progressByDivision.map((progress) => (

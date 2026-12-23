@@ -29,60 +29,82 @@ type NavIcon =
   | "profile"
   | "ai";
 
+type NavGroup = "work" | "clients" | "ai" | "business" | "team";
+
+const NAV_GROUP_LABELS: Record<NavGroup, string> = {
+  work: "Work",
+  clients: "Clients",
+  ai: "AI",
+  business: "Business",
+  team: "Team",
+};
+
+const NAV_GROUP_ORDER: NavGroup[] = ["work", "clients", "ai", "business", "team"];
+
 const navigation: Array<{
   label: string;
   href: string;
   icon: NavIcon;
+  group: NavGroup;
   ownerOnly?: boolean;
   guestAllowed?: boolean;
   guestOnly?: boolean;
 }> = [
   {
     label: "Dashboard",
+    group: "work",
     href: "/team-hub/dashboard",
     icon: "dashboard",
   },
   {
     label: "Profile",
+    group: "team",
     href: "/team-hub/profile",
     icon: "profile",
   },
   {
     label: "Management",
+    group: "business",
     href: "/team-hub/management",
     icon: "management",
     ownerOnly: true,
   },
   {
     label: "Finance",
+    group: "business",
     href: "/team-hub/management/finance",
     icon: "finance",
     ownerOnly: true,
   },
   {
     label: "Sales",
+    group: "business",
     href: "/team-hub/sales",
     icon: "sales",
     ownerOnly: true,
   },
   {
     label: "Projects",
+    group: "work",
     href: "/team-hub/projects",
     icon: "projects",
   },
   {
     label: "AI Office",
+    group: "ai",
     href: "/team-hub/ai-office",
     icon: "ai",
   },
   {
     label: "AI Workspace",
+    group: "ai",
     href: "/team-hub/ai-workspace",
     icon: "ai",
     ownerOnly: true,
   },
   {
     label: "Social media calendar",
+    group: "work",
     href: "/team-hub/social-media-calendar",
     icon: "calendar",
     guestAllowed: true,
@@ -90,26 +112,31 @@ const navigation: Array<{
   },
   {
     label: "Gallery",
+    group: "clients",
     href: "/team-hub/gallery",
     icon: "gallery",
   },
   {
     label: "Client info",
+    group: "clients",
     href: "/team-hub/client-info",
     icon: "clients",
   },
   {
     label: "Payroll",
+    group: "team",
     href: "/team-hub/payroll",
     icon: "payroll",
   },
   {
     label: "Documents",
+    group: "team",
     href: "/team-hub/documents",
     icon: "documents",
   },
   {
     label: "Resources",
+    group: "team",
     href: "/team-hub/resources",
     icon: "resources",
   },
@@ -233,16 +260,14 @@ function Brand() {
       <Image
         src={understoryLogo}
         alt="Understory"
-        className="size-10 rounded-xl"
+        className="size-9 rounded-lg"
         priority
       />
       <span>
-        <span className="block text-sm font-semibold tracking-wide text-[#341F60]">
+        <span className="block text-sm font-semibold text-[#28154F]">
           Understory
         </span>
-        <span className="block text-[9px] uppercase tracking-[0.22em] text-[#7D4698]">
-          Team portal
-        </span>
+        <span className="block text-xs text-[#7A6B85]">Team portal</span>
       </span>
     </div>
   );
@@ -250,47 +275,57 @@ function Brand() {
 
 function IdentityIndicator({
   identity,
-  compact = false,
+  variant = "full",
 }: {
   identity: TeamIdentity;
-  compact?: boolean;
+  variant?: "full" | "avatar";
 }) {
   const { avatarUrl, displayName, openIdentityPicker } = useTeamIdentity();
   const profile = TEAM_IDENTITIES[identity];
+  const name = displayName || profile.name;
+  const avatar = avatarUrl ? (
+    <Image
+      src={avatarUrl}
+      alt=""
+      width={28}
+      height={28}
+      className="size-7 shrink-0 rounded-full object-cover"
+    />
+  ) : (
+    <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-[#28154F] text-xs font-semibold text-white">
+      {profile.initials}
+    </span>
+  );
+
+  if (variant === "avatar") {
+    return (
+      <button
+        type="button"
+        onClick={openIdentityPicker}
+        title={`${name} · ${profile.title} — switch person`}
+        aria-label={`Signed in as ${name}. Switch person`}
+        className="flex items-center justify-center rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#7D4698]"
+      >
+        {avatar}
+      </button>
+    );
+  }
 
   return (
-    <div
-      className={`flex items-center rounded-xl border border-[#D7CBE0] bg-white ${
-        compact ? "gap-2 px-2.5 py-2" : "gap-2.5 px-3 py-2.5"
-      }`}
-    >
-      {avatarUrl ? (
-        <Image
-          src={avatarUrl}
-          alt={displayName || profile.name}
-          width={28}
-          height={28}
-          className="size-7 shrink-0 rounded-full object-cover"
-        />
-      ) : (
-        <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-[#341F60] text-[10px] font-semibold text-white">
-          {profile.initials}
+    <div className="flex min-w-0 items-center gap-2.5">
+      {avatar}
+      <span className="min-w-0 flex-1">
+        <span className="block truncate text-sm font-medium text-[#28154F]">
+          {name}
         </span>
-      )}
-      <span className="min-w-0">
-        {!compact && (
-          <span className="block text-[9px] uppercase tracking-[0.13em] text-[#8B7895]">
-            Viewing as
-          </span>
-        )}
-        <span className="block truncate text-[10px] font-semibold text-[#341F60] sm:text-xs">
-          {displayName || profile.name} · {profile.title}
+        <span className="block truncate text-xs text-[#7A6B85]">
+          {profile.title}
         </span>
       </span>
       <button
         type="button"
         onClick={openIdentityPicker}
-        className="ml-1 text-[9px] font-semibold text-[#7D4698] hover:underline focus-visible:rounded focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#7D4698]"
+        className="shrink-0 rounded-md px-2 py-1 text-xs font-medium text-[#5F3378] hover:bg-[#F1ECF5] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#7D4698]"
       >
         Switch
       </button>
@@ -309,45 +344,68 @@ function TeamNavigation({
   onNavigate?: () => void;
   compact?: boolean;
 }) {
-  return (
-    <nav aria-label="Team Hub navigation" className="space-y-1.5">
-      {navigation
-        .filter((item) => {
-          if (accessLevel === "guest") return item.guestAllowed;
-          if (item.guestOnly) return false;
-          return accessLevel === "owner" || !item.ownerOnly;
-        })
-        .map((item) => {
-          const isActive =
-            pathname === item.href || pathname.startsWith(`${item.href}/`);
+  const visible = navigation.filter((item) => {
+    if (accessLevel === "guest") return item.guestAllowed;
+    if (item.guestOnly) return false;
+    return accessLevel === "owner" || !item.ownerOnly;
+  });
+  // The longest matching href wins so /management/finance does not also
+  // highlight /management.
+  const activeHref = visible
+    .filter(
+      (item) => pathname === item.href || pathname.startsWith(`${item.href}/`),
+    )
+    .sort((a, b) => b.href.length - a.href.length)[0]?.href;
 
-          return (
-            <Link
-              key={item.href}
-              href={item.href}
-              onClick={onNavigate}
-              aria-current={isActive ? "page" : undefined}
-              title={compact ? item.label : undefined}
-              className={`flex items-center rounded-xl py-3 text-sm font-semibold transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#7D4698] ${
-                compact ? "justify-center px-2" : "gap-3 px-3.5"
-              } ${
-                isActive
-                  ? "bg-[#341F60] text-white shadow-[0_8px_24px_rgba(40,21,79,0.16)]"
-                  : "text-[#5F3378] hover:bg-white hover:text-[#28154F]"
-              }`}
-            >
-              <TeamIcon
-                name={item.icon}
-                className={`size-4.5 shrink-0 ${
-                  isActive ? "text-[#F4CE45]" : "text-[#7D4698]"
-                }`}
-              />
-              <span className={compact ? "sr-only" : undefined}>
-                {item.label}
-              </span>
-            </Link>
-          );
-        })}
+  return (
+    <nav aria-label="Team Hub navigation" className="space-y-4">
+      {NAV_GROUP_ORDER.map((group) => {
+        const items = visible.filter((item) => item.group === group);
+        if (!items.length) return null;
+        return (
+          <div key={group}>
+            {compact ? (
+              <div aria-hidden="true" className="mx-3 mb-2 border-t border-[#ECE6F0] first:hidden" />
+            ) : (
+              <p className="mb-1 px-3 text-xs font-medium text-[#9A8DA3]">
+                {NAV_GROUP_LABELS[group]}
+              </p>
+            )}
+            <ul className="space-y-0.5">
+              {items.map((item) => {
+                const isActive = item.href === activeHref;
+                return (
+                  <li key={item.href}>
+                    <Link
+                      href={item.href}
+                      onClick={onNavigate}
+                      aria-current={isActive ? "page" : undefined}
+                      title={compact ? item.label : undefined}
+                      className={`flex items-center rounded-lg py-2 text-sm transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#7D4698] ${
+                        compact ? "justify-center px-2" : "gap-3 px-3"
+                      } ${
+                        isActive
+                          ? "bg-[#F1ECF5] font-semibold text-[#28154F]"
+                          : "text-[#5C4E66] hover:bg-[#F7F4F9] hover:text-[#28154F]"
+                      }`}
+                    >
+                      <TeamIcon
+                        name={item.icon}
+                        className={`size-[18px] shrink-0 ${
+                          isActive ? "text-[#7D4698]" : "text-[#8E7F98]"
+                        }`}
+                      />
+                      <span className={compact ? "sr-only" : undefined}>
+                        {item.label}
+                      </span>
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
+        );
+      })}
     </nav>
   );
 }
@@ -386,22 +444,22 @@ function TeamHubShellContent({ children }: { children: React.ReactNode }) {
   }, [accessLevel, identity, isPickerOpen, isReady, isAiWorkspacePath, pathname, router]);
 
   if (isAiWorkspacePath) {
-    return <div className="min-h-screen bg-[#F4EEF8] text-[#28154F]">{children}</div>;
+    return <div className="client-portal-theme min-h-screen bg-[#FAF9FB] text-[#28154F]">{children}</div>;
   }
 
   if (!isReady) {
-    return <div className="min-h-screen bg-[#E9E0EF]" />;
+    return <div className="min-h-screen bg-[#FAF9FB]" />;
   }
 
   if (!identity || !accessLevel || isPickerOpen) {
-    return <div className="min-h-screen bg-[#E9E0EF]" />;
+    return <div className="min-h-screen bg-[#FAF9FB]" />;
   }
 
   return (
-    <div className="min-h-screen bg-[#F4EEF8] text-[#28154F]">
+    <div className="client-portal-theme min-h-screen bg-[#FAF9FB] text-[#28154F]">
       <aside
-        className={`fixed inset-y-0 left-0 z-40 hidden flex-col border-r border-[#D7CBE0] bg-[#EEE3FA] py-5 transition-[width,padding] duration-200 md:flex ${
-          isDesktopNavCollapsed ? "w-[72px] px-3" : "w-[230px] px-4"
+        className={`fixed inset-y-0 left-0 z-40 hidden flex-col border-r border-[#ECE6F0] bg-white py-4 transition-[width,padding] duration-200 md:flex ${
+          isDesktopNavCollapsed ? "w-[64px] px-2" : "w-[224px] px-3"
         }`}
       >
         <button
@@ -415,50 +473,55 @@ function TeamHubShellContent({ children }: { children: React.ReactNode }) {
           onClick={() =>
             setIsDesktopNavCollapsed((current) => !current)
           }
-          className="absolute -right-3.5 top-6 flex size-7 items-center justify-center rounded-full border border-[#CDBAD9] bg-white text-[#5F3378] shadow-sm transition hover:bg-[#F6F0FA] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#7D4698]"
+          className="absolute -right-3 top-5 flex size-6 items-center justify-center rounded-full border border-[#E2DAE8] bg-white text-[#5F3378] transition hover:bg-[#F7F4F9] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#7D4698]"
         >
           <TeamIcon
             name={isDesktopNavCollapsed ? "expand" : "collapse"}
-            className="size-4"
+            className="size-3.5"
           />
         </button>
-        <div className={isDesktopNavCollapsed ? "flex justify-center" : "px-1"}>
+        <div className={isDesktopNavCollapsed ? "flex justify-center" : "px-2"}>
           {isDesktopNavCollapsed ? (
             <Image
               src={understoryLogo}
               alt="Understory"
-              className="size-10 rounded-xl"
+              className="size-9 rounded-lg"
               priority
             />
           ) : (
             <Brand />
           )}
         </div>
-        <div className="mt-7 flex-1">
+        <div className="mt-6 flex-1 overflow-y-auto">
           <TeamNavigation
             pathname={pathname}
             accessLevel={accessLevel}
             compact={isDesktopNavCollapsed}
           />
         </div>
-        {!isDesktopNavCollapsed && (
-          <p className="border-t border-[#D7CBE0] px-2 pt-4 text-[10px] leading-4 text-[#8B7895]">
-            Understory · Internal workspace
-          </p>
-        )}
+        <div
+          className={`border-t border-[#ECE6F0] pt-3 ${
+            isDesktopNavCollapsed ? "flex justify-center" : "px-1"
+          }`}
+        >
+          <IdentityIndicator
+            identity={identity}
+            variant={isDesktopNavCollapsed ? "avatar" : "full"}
+          />
+        </div>
       </aside>
 
-      <header className="sticky top-0 z-50 border-b border-[#D7CBE0] bg-white/95 px-4 py-3 backdrop-blur md:hidden">
+      <header className="sticky top-0 z-50 border-b border-[#ECE6F0] bg-white/95 px-4 py-2.5 backdrop-blur md:hidden">
         <div className="flex items-center justify-between gap-3">
           <Brand />
           <div className="flex items-center gap-2">
-            <IdentityIndicator identity={identity} compact />
+            <IdentityIndicator identity={identity} variant="avatar" />
             <button
               type="button"
               aria-expanded={isMobileMenuOpen}
               aria-controls="mobile-team-navigation"
               onClick={() => setIsMobileMenuOpen((current) => !current)}
-              className="flex size-10 shrink-0 items-center justify-center rounded-full border border-[#CDBAD9] bg-white text-[#5F3378] transition hover:bg-[#EEE3FA] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#7D4698]"
+              className="flex size-9 shrink-0 items-center justify-center rounded-lg border border-[#E2DAE8] bg-white text-[#5F3378] transition hover:bg-[#F7F4F9] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#7D4698]"
             >
               <TeamIcon
                 name={isMobileMenuOpen ? "close" : "menu"}
@@ -474,7 +537,7 @@ function TeamHubShellContent({ children }: { children: React.ReactNode }) {
         {isMobileMenuOpen && (
           <div
             id="mobile-team-navigation"
-            className="absolute inset-x-0 top-full border-b border-[#D7CBE0] bg-[#EEE3FA] px-4 py-4 shadow-[0_14px_35px_rgba(40,21,79,0.14)]"
+            className="absolute inset-x-0 top-full max-h-[80vh] overflow-y-auto border-b border-[#ECE6F0] bg-white px-4 py-4 shadow-lg"
           >
             <TeamNavigation
               pathname={pathname}
@@ -487,12 +550,9 @@ function TeamHubShellContent({ children }: { children: React.ReactNode }) {
 
       <div
         className={`min-h-screen transition-[padding] duration-200 ${
-          isDesktopNavCollapsed ? "md:pl-[72px]" : "md:pl-[230px]"
+          isDesktopNavCollapsed ? "md:pl-[64px]" : "md:pl-[224px]"
         }`}
       >
-        <div className="sticky top-0 z-30 hidden border-b border-[#D7CBE0] bg-white/90 px-8 py-3 backdrop-blur md:flex md:justify-end">
-          <IdentityIndicator identity={identity} />
-        </div>
         {children}
       </div>
     </div>

@@ -6,6 +6,7 @@ export const DIVISIONS = [
   "ads",
   "branding",
   "event",
+  "strategy",
 ] as const;
 
 export type Division = (typeof DIVISIONS)[number];
@@ -16,6 +17,7 @@ export const DIVISION_LABELS: Record<Division, string> = {
   ads: "Ads",
   branding: "Branding",
   event: "Event",
+  strategy: "Strategy",
 };
 
 export const DIVISION_DESCRIPTIONS: Record<Division, string> = {
@@ -24,6 +26,7 @@ export const DIVISION_DESCRIPTIONS: Record<Division, string> = {
   ads: "Campaign strategy, creative production, and paid-media assets.",
   branding: "Identity, collateral, and visual-system projects.",
   event: "Event planning, promotion, production, and launch materials.",
+  strategy: "Marketing strategy, campaign planning, audits, and quarterly goals.",
 };
 
 export const DIVISION_TASK_STATUSES = [
@@ -117,7 +120,7 @@ export const DIVISION_TASK_STATUS_DETAILS: Record<
   },
 };
 
-export const FIGJAM_DIVISIONS: Division[] = ["ads", "branding", "event"];
+export const FIGJAM_DIVISIONS: Division[] = ["ads", "branding", "event", "strategy"];
 
 export function isDivision(value: string): value is Division {
   return DIVISIONS.includes(value as Division);

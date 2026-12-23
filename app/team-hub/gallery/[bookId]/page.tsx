@@ -57,7 +57,7 @@ function PhotoCard({ photo, index }: { photo: GalleryPhoto; index: number }) {
   const [hasFailed, setHasFailed] = useState(false);
 
   return (
-    <figure className="group mb-4 break-inside-avoid overflow-hidden rounded-[20px] border border-[var(--border)] bg-[var(--card)] shadow-[0_7px_24px_rgba(52,31,96,0.065)]">
+    <figure className="group mb-4 break-inside-avoid overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--card)]">
       <div
         className={`relative overflow-hidden bg-[var(--muted)] ${photoAspectClasses[index % photoAspectClasses.length]}`}
       >
@@ -182,10 +182,10 @@ export default function TeamHubGalleryAlbumPage() {
         </Link>
 
         <header className="mt-8 border-b border-[var(--border)] pb-7">
-          <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-[var(--primary)]">
+          <p className="text-xs font-bold text-[var(--primary)]">
             {clientName} · Gallery album
           </p>
-          <h1 className="mt-2 text-3xl font-semibold tracking-[-0.04em] text-[var(--foreground)] sm:text-4xl">
+          <h1 className="mt-2 text-2xl font-semibold tracking-tight text-[var(--foreground)]">
             {book?.title ?? (isLoading ? "Loading album…" : "Album unavailable")}
           </h1>
           {book && (
@@ -209,7 +209,7 @@ export default function TeamHubGalleryAlbumPage() {
             {Array.from({ length: 5 }, (_, index) => (
               <div
                 key={index}
-                className="mb-4 h-64 break-inside-avoid animate-pulse rounded-[20px] border border-[var(--border)] bg-[var(--card)]"
+                className="mb-4 h-64 break-inside-avoid animate-pulse rounded-xl border border-[var(--border)] bg-[var(--card)]"
               />
             ))}
           </div>
@@ -225,7 +225,7 @@ export default function TeamHubGalleryAlbumPage() {
         ) : (
           book &&
           !error && (
-            <div className="mt-8 rounded-[24px] border border-dashed border-[var(--border)] bg-[var(--card)] px-6 py-14 text-center text-sm text-[var(--muted-foreground)]">
+            <div className="mt-8 rounded-2xl border border-dashed border-[var(--border)] bg-[var(--card)] px-6 py-14 text-center text-sm text-[var(--muted-foreground)]">
               No photos in this album yet.
             </div>
           )

@@ -70,7 +70,7 @@ function MentionAvatar({ member }: { member: TaskTeamMember }) {
   return (
     <span
       aria-hidden="true"
-      className="flex size-7 items-center justify-center rounded-full bg-[var(--primary)] text-[10px] font-bold text-[var(--primary-foreground)]"
+      className="flex size-7 items-center justify-center rounded-full bg-[var(--primary)] text-xs font-bold text-[var(--primary-foreground)]"
     >
       {member.full_name.trim().charAt(0).toUpperCase() || "?"}
     </span>
@@ -191,7 +191,7 @@ export function TaskMentionTextarea({
         <div
           id={suggestionListId}
           role="listbox"
-          className="absolute inset-x-0 top-full z-50 mt-1 max-h-60 overflow-y-auto rounded-2xl border border-[var(--border)] bg-[var(--card)] p-1.5 shadow-[0_14px_34px_rgba(52,31,96,0.18)]"
+          className="absolute inset-x-0 top-full z-50 mt-1 max-h-60 overflow-y-auto rounded-2xl border border-[var(--border)] bg-[var(--card)] p-1.5 shadow-md"
         >
           {suggestions.map((member, index) => (
             <button
@@ -212,7 +212,7 @@ export function TaskMentionTextarea({
                 <span className="block truncate text-xs font-semibold text-[var(--foreground)]">
                   {member.full_name}
                 </span>
-                <span className="block truncate text-[10px] text-[var(--muted-foreground)]">
+                <span className="block truncate text-xs text-[var(--muted-foreground)]">
                   @{mentionHandle(member)}
                 </span>
               </span>
@@ -350,7 +350,7 @@ export function TaskMentionInput({
         <div
           id={suggestionListId}
           role="listbox"
-          className="absolute inset-x-0 top-full z-50 mt-1 max-h-60 overflow-y-auto rounded-2xl border border-[var(--border)] bg-[var(--card)] p-1.5 shadow-[0_14px_34px_rgba(52,31,96,0.18)]"
+          className="absolute inset-x-0 top-full z-50 mt-1 max-h-60 overflow-y-auto rounded-2xl border border-[var(--border)] bg-[var(--card)] p-1.5 shadow-md"
         >
           {suggestions.map((member, index) => (
             <button
@@ -371,7 +371,7 @@ export function TaskMentionInput({
                 <span className="block truncate text-xs font-semibold text-[var(--foreground)]">
                   {member.full_name}
                 </span>
-                <span className="block truncate text-[10px] text-[var(--muted-foreground)]">
+                <span className="block truncate text-xs text-[var(--muted-foreground)]">
                   @{mentionHandle(member)}
                 </span>
               </span>

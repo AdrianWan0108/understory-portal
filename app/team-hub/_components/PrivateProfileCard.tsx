@@ -31,7 +31,7 @@ type Meta = {
 function Detail({ label, value }: { label: string; value: string | null | undefined }) {
   return (
     <div className="rounded-2xl bg-[#F7F1FA] p-4">
-      <dt className="text-[9px] font-bold uppercase tracking-[0.14em] text-[#8B7895]">
+      <dt className="text-xs font-bold text-[#8B7895]">
         {label}
       </dt>
       <dd className="mt-2 break-words text-sm font-semibold leading-6 text-[#341F60]">
@@ -110,10 +110,10 @@ export function PrivateProfileCard() {
   }
 
   return (
-    <section className="mt-8 rounded-[24px] border border-[#D7CBE0] bg-white p-5 shadow-[0_8px_28px_rgba(40,21,79,0.055)] sm:p-6">
+    <section className="mt-8 rounded-2xl border border-[#D7CBE0] bg-white p-5 sm:p-6">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-[#7D4698]">
+          <p className="text-xs font-bold text-[#7D4698]">
             Private &amp; read-only
           </p>
           <h2 className="mt-2 text-lg font-semibold text-[#341F60]">

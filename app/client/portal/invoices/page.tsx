@@ -63,7 +63,7 @@ function StatusBadge({
 }) {
   if (isOverdue(invoice, today)) {
     return (
-      <span className="inline-flex rounded-full border border-[#E4B9B9] bg-[#FFF0F0] px-3 py-1.5 text-[10px] font-semibold uppercase tracking-[0.12em] text-[#9A4040]">
+      <span className="inline-flex rounded-full border border-[#E4B9B9] bg-[#FFF0F0] px-3 py-1.5 text-xs font-semibold text-[#9A4040]">
         Overdue
       </span>
     );
@@ -71,14 +71,14 @@ function StatusBadge({
 
   if (invoice.status === "received") {
     return (
-      <span className="inline-flex rounded-full border border-[#BFD8C7] bg-[#EDF7EF] px-3 py-1.5 text-[10px] font-semibold uppercase tracking-[0.12em] text-[#356346]">
+      <span className="inline-flex rounded-full border border-[#BFD8C7] bg-[#EDF7EF] px-3 py-1.5 text-xs font-semibold text-[#356346]">
         Received
       </span>
     );
   }
 
   return (
-    <span className="inline-flex rounded-full border border-border bg-muted px-3 py-1.5 text-[10px] font-semibold uppercase tracking-[0.12em] text-muted-foreground">
+    <span className="inline-flex rounded-full border border-border bg-muted px-3 py-1.5 text-xs font-semibold text-muted-foreground">
       Sent
     </span>
   );
@@ -176,7 +176,7 @@ export default function InvoicesPage() {
       <div className="mx-auto max-w-6xl">
         <header className="flex flex-col gap-5 sm:flex-row sm:items-start sm:justify-between">
           <div>
-            <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-primary">
+            <p className="text-xs font-semibold text-primary">
               Client portal · {clientName ?? "Client"}
             </p>
             <h1 className="mt-2 text-3xl font-semibold tracking-[-0.04em] text-foreground sm:text-4xl">
@@ -188,7 +188,7 @@ export default function InvoicesPage() {
           </div>
 
           <div className="shrink-0 text-left sm:text-right">
-            <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
+            <p className="text-xs font-semibold text-muted-foreground">
               Total outstanding
             </p>
             <p className="mt-1.5 text-2xl font-semibold text-foreground">
@@ -209,7 +209,7 @@ export default function InvoicesPage() {
         <section className="mt-12" aria-labelledby="invoice-list-heading">
           <div className="flex items-end justify-between gap-4">
             <div>
-              <p className="text-[10px] font-semibold uppercase tracking-[0.17em] text-muted-foreground">
+              <p className="text-xs font-semibold text-muted-foreground">
                 Billing history
               </p>
               <h2
@@ -231,13 +231,13 @@ export default function InvoicesPage() {
               ? Array.from({ length: 3 }, (_, index) => (
                   <div
                     key={index}
-                    className="h-32 animate-pulse rounded-[22px] border border-border bg-card"
+                    className="h-32 animate-pulse rounded-2xl border border-border bg-card"
                   />
                 ))
               : invoices.map((invoice) => (
                   <article
                     key={invoice.id}
-                    className="rounded-[22px] border border-border bg-card p-5 shadow-[0_8px_28px_rgba(52,31,96,0.05)] sm:p-6"
+                    className="rounded-2xl border border-border bg-card p-5 sm:p-6"
                   >
                     <div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
                       <div className="flex min-w-0 items-start gap-4">
@@ -289,7 +289,7 @@ export default function InvoicesPage() {
           </div>
 
           {!isLoading && invoices.length === 0 && !errorMessage && (
-            <div className="mt-5 rounded-[24px] border border-dashed border-border bg-card px-6 py-12 text-center">
+            <div className="mt-5 rounded-2xl border border-dashed border-border bg-card px-6 py-12 text-center">
               <p className="text-sm font-semibold text-foreground">
                 No invoices are available yet.
               </p>
