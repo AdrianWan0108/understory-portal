@@ -211,15 +211,15 @@ export default function AdminDashboardPage() {
               actions.map((item) => (
                 <article
                   key={item.id}
-                  className="rounded-2xl border border-[#D7CBE0] bg-white p-4"
+                  className="rounded-2xl border border-[#E4DEF0] bg-white p-4"
                 >
                   <div className="flex items-start justify-between gap-3">
                     <div>
                       <h3 className="font-semibold">{item.title}</h3>
-                      <p className="mt-1 text-xs text-[#75647F]">
+                      <p className="mt-1 text-xs text-[#6F6A78]">
                         {item.description || "No description"}
                       </p>
-                      <p className="mt-2 text-xs uppercase text-[#8B7895]">
+                      <p className="mt-2 text-xs uppercase text-[#8A8494]">
                         {item.due_date ? `Due ${item.due_date}` : "No due date"}
                       </p>
                     </div>
@@ -293,10 +293,10 @@ export default function AdminDashboardPage() {
               updates.map((item) => (
                 <article
                   key={item.id}
-                  className="rounded-2xl border border-[#D7CBE0] bg-white p-4"
+                  className="rounded-2xl border border-[#E4DEF0] bg-white p-4"
                 >
                   <h3 className="font-semibold">{item.title}</h3>
-                  <p className="mt-1 text-xs leading-5 text-[#75647F]">
+                  <p className="mt-1 text-xs leading-5 text-[#6F6A78]">
                     {item.description || "No description"}
                   </p>
                   <div className="mt-4 flex gap-2">
@@ -356,15 +356,15 @@ export default function AdminDashboardPage() {
               meetings.map((item) => (
                 <article
                   key={item.id}
-                  className="rounded-2xl border border-[#D7CBE0] bg-white p-4"
+                  className="rounded-2xl border border-[#E4DEF0] bg-white p-4"
                 >
                   <h3 className="font-semibold">{item.title}</h3>
-                  <p className="mt-1 text-xs text-[#75647F]">
+                  <p className="mt-1 text-xs text-[#6F6A78]">
                     {item.meeting_date
                       ? new Date(item.meeting_date).toLocaleString("en-CA")
                       : "No date"}
                   </p>
-                  <p className="mt-2 text-xs text-[#75647F]">
+                  <p className="mt-2 text-xs text-[#6F6A78]">
                     {item.notes || "No notes"}
                   </p>
                   <div className="mt-4 flex gap-2">
@@ -422,7 +422,7 @@ export default function AdminDashboardPage() {
       >
         {editor && (
           <div className="grid gap-4">
-            <label className="text-xs font-semibold text-[#341F60]">
+            <label className="text-xs font-semibold text-[#1E1030]">
               Title
               <input
                 autoFocus
@@ -433,7 +433,7 @@ export default function AdminDashboardPage() {
                 className={`mt-2 ${inputClass}`}
               />
             </label>
-            <label className="text-xs font-semibold text-[#341F60]">
+            <label className="text-xs font-semibold text-[#1E1030]">
               {editor.kind === "meeting"
                 ? "Notes"
                 : editor.kind === "action"
@@ -449,7 +449,7 @@ export default function AdminDashboardPage() {
               />
             </label>
             {editor.kind === "action" && (
-              <label className="text-xs font-semibold text-[#341F60]">
+              <label className="text-xs font-semibold text-[#1E1030]">
                 Due date
                 <input
                   type="date"
@@ -462,7 +462,7 @@ export default function AdminDashboardPage() {
               </label>
             )}
             {editor.kind === "meeting" && (
-              <label className="text-xs font-semibold text-[#341F60]">
+              <label className="text-xs font-semibold text-[#1E1030]">
                 Meeting date and time
                 <input
                   type="datetime-local"

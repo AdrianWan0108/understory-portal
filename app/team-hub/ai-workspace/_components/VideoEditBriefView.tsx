@@ -10,11 +10,11 @@ export function isVideoEditBrief(output: unknown): output is VideoEditBrief {
 }
 
 function Item({ title, children }: { title: string; children: React.ReactNode }) {
-  return <div><dt className="text-xs font-semibold uppercase tracking-wide text-[#8A7896]">{title}</dt><dd className="mt-1 whitespace-pre-wrap text-sm leading-6 text-[#3B2B4A]">{children}</dd></div>;
+  return <div><dt className="text-xs font-semibold uppercase tracking-wide text-[#8A8494]">{title}</dt><dd className="mt-1 whitespace-pre-wrap text-sm leading-6 text-[#3B2B4A]">{children}</dd></div>;
 }
 
 function List({ values }: { values: string[] }) {
-  return values.length ? <ul className="list-disc space-y-1 pl-5">{values.map((value, index) => <li key={index}>{value}</li>)}</ul> : <span className="text-[#8A7896]">None</span>;
+  return values.length ? <ul className="list-disc space-y-1 pl-5">{values.map((value, index) => <li key={index}>{value}</li>)}</ul> : <span className="text-[#8A8494]">None</span>;
 }
 
 export function VideoEditBriefView({ output }: { output: VideoEditBrief }) {
@@ -45,7 +45,7 @@ export function VideoEditBriefView({ output }: { output: VideoEditBrief }) {
       <Item title="Edit list">
         <ol className="mt-1 space-y-3">
           {segments.map((segment) => <li key={segment.order} className="rounded-lg bg-[#F5EFF8] p-3">
-            <p className="font-semibold text-[#321D4B]">{segment.order}. {formatSeconds(segment.start_seconds)}–{formatSeconds(segment.end_seconds)} · {segment.purpose}</p>
+            <p className="font-semibold text-[#1C1330]">{segment.order}. {formatSeconds(segment.start_seconds)}–{formatSeconds(segment.end_seconds)} · {segment.purpose}</p>
             <p className="mt-1 text-xs text-[#685376]">{footageLabel(segment.footage.source)}: {segment.footage.description}{segment.footage.file_url && <> · <a href={segment.footage.file_url} target="_blank" rel="noreferrer" className="underline">{segment.footage.file_name ?? "file"}</a></>}</p>
             {segment.on_screen_text && <p className="mt-1">Text: {segment.on_screen_text}</p>}
             {segment.voiceover && <p className="mt-1">Voiceover: {segment.voiceover}</p>}

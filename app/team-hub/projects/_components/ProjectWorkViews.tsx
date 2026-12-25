@@ -235,9 +235,10 @@ export function TaskCard({
   const allDone = hasItems ? summary.done === summary.total : isItemDone(task.manualStatus);
 
   return (
-    <article className="relative flex flex-col rounded-xl border border-[var(--border)] bg-[var(--card)] hover:border-[var(--foreground)]/30">
+    <article className="relative flex flex-col rounded-xl border border-[var(--border)] bg-[var(--card)] transition duration-200 ease-out hover:border-[var(--foreground)]/30 motion-safe:hover:-translate-y-0.5 motion-safe:hover:shadow-[0_10px_24px_-14px_rgb(30_16_48/0.45)]">
       <Link
         href={task.href}
+        data-motion="none"
         className="flex flex-1 flex-col gap-3 rounded-xl p-4 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[var(--ring)]"
       >
         <div className="flex items-center gap-3 pr-7">

@@ -147,30 +147,30 @@ export default function WeeklySummary({
   }
 
   return (
-    <section className="overflow-hidden rounded-2xl border border-[#D7CBE0] bg-white">
+    <section className="overflow-hidden rounded-2xl border border-[#E4DEF0] bg-white">
       <header className="border-b border-[#E5DBEA] bg-[#FFFDF8] px-5 py-5 sm:px-6">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <p className="text-xs font-bold text-[#7D4698]">
             Selected week
           </p>
-          <label className="text-xs font-bold text-[#75647F]">
+          <label className="text-xs font-bold text-[#6F6A78]">
             Week containing
             <input
               type="date"
               value={selectedDate}
               max={localDate()}
               onChange={(event) => onSelectedDateChange(event.target.value)}
-              className="ml-2 rounded-lg border border-[#CDBAD9] bg-white px-2.5 py-1.5 text-[11px] font-semibold normal-case tracking-normal text-[#341F60] focus:border-[#7D4698] focus:outline-none"
+              className="ml-2 rounded-lg border border-[#CDBAD9] bg-white px-2.5 py-1.5 text-[11px] font-semibold normal-case tracking-normal text-[#1E1030] focus:border-[#7D4698] focus:outline-none"
             />
           </label>
         </div>
         <div className="mt-1 flex flex-wrap items-end justify-between gap-3">
           <div>
-            <h2 className="text-xl font-semibold text-[#341F60]">
+            <h2 className="text-xl font-semibold text-[#1E1030]">
               Weekly summary
             </h2>
             {summary && (
-              <p className="mt-1 text-xs text-[#75647F]">
+              <p className="mt-1 text-xs text-[#6F6A78]">
                 {dateLabel(summary.week.start)}–{dateLabel(summary.week.end, true)}
               </p>
             )}
@@ -203,26 +203,26 @@ export default function WeeklySummary({
         <>
           <div className="grid gap-3 p-5 sm:grid-cols-3 sm:p-6">
             <div className="rounded-xl bg-[#F7F1FA] p-4">
-              <p className="text-xs font-bold text-[#8B7895]">
+              <p className="text-xs font-bold text-[#8A8494]">
                 Logged
               </p>
-              <p className="mt-2 text-2xl font-semibold text-[#341F60]">
+              <p className="mt-2 text-2xl font-semibold text-[#1E1030]">
                 {hours(summary.loggedHours)}h
               </p>
             </div>
             <div className="rounded-xl bg-[#F7F1FA] p-4">
-              <p className="text-xs font-bold text-[#8B7895]">
+              <p className="text-xs font-bold text-[#8A8494]">
                 Weekly cap
               </p>
-              <p className="mt-2 text-2xl font-semibold text-[#341F60]">
+              <p className="mt-2 text-2xl font-semibold text-[#1E1030]">
                 {hours(summary.weeklyCap)}h
               </p>
             </div>
             <div className="rounded-xl bg-[#F7F1FA] p-4">
-              <p className="text-xs font-bold text-[#8B7895]">
+              <p className="text-xs font-bold text-[#8A8494]">
                 Estimated pay
               </p>
-              <p className="mt-2 text-2xl font-semibold text-[#341F60]">
+              <p className="mt-2 text-2xl font-semibold text-[#1E1030]">
                 {currency(summary.estimatedPay)}
               </p>
             </div>
@@ -259,10 +259,10 @@ export default function WeeklySummary({
                     className="flex items-start justify-between gap-4 px-5 py-4 sm:px-6"
                   >
                     <div className="min-w-0">
-                      <p className="truncate text-sm font-semibold text-[#341F60]">
+                      <p className="truncate text-sm font-semibold text-[#1E1030]">
                         {entry.workLabel}
                       </p>
-                      <p className="mt-1 text-xs text-[#8B7895]">
+                      <p className="mt-1 text-xs text-[#8A8494]">
                         {dateLabel(entry.workDate, true)}
                         {entry.notes ? ` · ${entry.notes}` : ""}
                       </p>
@@ -290,7 +290,7 @@ export default function WeeklySummary({
                 ))}
               </div>
             ) : (
-              <p className="px-5 py-8 text-center text-sm text-[#75647F] sm:px-6">
+              <p className="px-5 py-8 text-center text-sm text-[#6F6A78] sm:px-6">
                 No hours logged for this week yet.
               </p>
             )}

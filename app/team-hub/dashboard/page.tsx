@@ -232,7 +232,7 @@ function Card({
       className="scroll-mt-6 rounded-xl border border-[#E6DFEB] bg-white"
     >
       <header className="border-b border-[#EFEAF2] px-5 py-3.5">
-        <h2 className="text-base font-semibold text-[#28154F]">{title}</h2>
+        <h2 className="text-base font-semibold text-[#1C1330]">{title}</h2>
       </header>
       <div className="p-3">{children}</div>
     </section>
@@ -269,10 +269,10 @@ function DecisionPriorityPanel({
     >
       <header className="flex flex-wrap items-center justify-between gap-3 border-b border-[#EFEAF2] px-5 py-3.5">
         <div className="flex items-baseline gap-3">
-          <h2 id="today-priority-title" className="text-base font-semibold text-[#28154F]">
+          <h2 id="today-priority-title" className="text-base font-semibold text-[#1C1330]">
             Needs your decision
           </h2>
-          <span className="text-sm text-[#7A6B85]">
+          <span className="text-sm text-[#6F6A78]">
             {isLoading
               ? "Loading…"
               : hasDecisions
@@ -303,10 +303,10 @@ function DecisionPriorityPanel({
                 <span className="w-16 shrink-0 text-xs font-medium text-[var(--status-review-ink)]">
                   {decisionLabels[decision.kind]}
                 </span>
-                <span className="min-w-0 flex-1 truncate text-sm text-[#28154F]">
+                <span className="min-w-0 flex-1 truncate text-sm text-[#1C1330]">
                   {decision.description}
                 </span>
-                <span className="hidden shrink-0 text-xs text-[#7A6B85] sm:block">
+                <span className="hidden shrink-0 text-xs text-[#6F6A78] sm:block">
                   {decision.clientName} · {relativeDate(decision.createdAt)}
                 </span>
               </Link>
@@ -335,19 +335,19 @@ function PassiveSummary({
     >
       <span
         className={`text-xl font-semibold tabular-nums ${
-          isEmpty ? "text-[#B9AEC0]" : "text-[#28154F]"
+          isEmpty ? "text-[#B9AEC0]" : "text-[#1C1330]"
         }`}
       >
         {value}
       </span>
-      <span className="text-sm text-[#7A6B85]">{label}</span>
+      <span className="text-sm text-[#6F6A78]">{label}</span>
     </a>
   );
 }
 
 function EmptyState({ children }: { children: React.ReactNode }) {
   return (
-    <div className="px-3 py-6 text-center text-sm text-[#7A6B85]">
+    <div className="px-3 py-6 text-center text-sm text-[#6F6A78]">
       {children}
     </div>
   );
@@ -355,7 +355,7 @@ function EmptyState({ children }: { children: React.ReactNode }) {
 
 function QuietEmptyState({ children }: { children: React.ReactNode }) {
   return (
-    <p className="px-3 py-4 text-sm text-[#7A6B85]">
+    <p className="px-3 py-4 text-sm text-[#6F6A78]">
       {children}
     </p>
   );
@@ -914,7 +914,7 @@ export default function TeamHubDashboardPage() {
     <main className="px-5 py-10 sm:px-8 sm:py-12 lg:px-12">
       <div className="mx-auto max-w-[1500px]">
         <header>
-          <h1 className="text-2xl font-semibold tracking-tight text-[#28154F]">
+          <h1 className="text-2xl font-semibold tracking-tight text-[#1C1330]">
             Welcome back, {name ?? "team member"}
           </h1>
         </header>
@@ -988,10 +988,10 @@ export default function TeamHubDashboardPage() {
                       @
                     </span>
                     <span className="min-w-0 flex-1">
-                      <span className="block truncate text-sm font-semibold text-[#341F60]">
+                      <span className="block truncate text-sm font-semibold text-[#1E1030]">
                         {task.title}
                       </span>
-                      <span className="mt-1 flex flex-wrap items-center gap-1.5 text-[11px] text-[#8B7895]">
+                      <span className="mt-1 flex flex-wrap items-center gap-1.5 text-[11px] text-[#8A8494]">
                         <span>{task.clientName}</span>
                         <span aria-hidden="true">·</span>
                         <span>{formatStatus(task.status)}</span>
@@ -1035,16 +1035,16 @@ export default function TeamHubDashboardPage() {
                           : "S"}
                     </span>
                     <span className="min-w-0 flex-1">
-                      <span className="block truncate text-sm font-semibold text-[#341F60]">
+                      <span className="block truncate text-sm font-semibold text-[#1E1030]">
                         {task.title}
                       </span>
-                      <span className="mt-1 flex flex-wrap items-center gap-1.5 text-[11px] text-[#8B7895]">
+                      <span className="mt-1 flex flex-wrap items-center gap-1.5 text-[11px] text-[#8A8494]">
                         <span>{task.clientName}</span>
                         <span aria-hidden="true">·</span>
                         <span>{formatStatus(task.status)}</span>
                       </span>
                       {isOwner && (
-                        <span className="mt-1 block truncate text-[11px] font-medium text-[#695677]">
+                        <span className="mt-1 block truncate text-[11px] font-medium text-[#6F6A78]">
                           In charge: {task.assigneeNames.join(", ") || "Unassigned"}
                         </span>
                       )}
@@ -1081,11 +1081,11 @@ export default function TeamHubDashboardPage() {
                     <span className="mt-1.5 size-2 shrink-0 rounded-full bg-[#7D4698]" />
                     <div className="min-w-0">
                       <p className="text-sm leading-6 text-[#5F4D70]">
-                        <strong className="font-semibold text-[#341F60]">
+                        <strong className="font-semibold text-[#1E1030]">
                           {activity.actor}
                         </strong>{" "}
                         {activity.action}{" "}
-                        <span className="font-medium text-[#341F60]">
+                        <span className="font-medium text-[#1E1030]">
                           “{activity.target}”
                         </span>
                       </p>
@@ -1120,7 +1120,7 @@ export default function TeamHubDashboardPage() {
                   >
                     <div className="flex items-start justify-between gap-3">
                       <div className="min-w-0">
-                        <h3 className="text-sm font-semibold text-[#341F60]">
+                        <h3 className="text-sm font-semibold text-[#1E1030]">
                           {meeting.title}
                         </h3>
                         <p className="mt-1 text-[11px] font-medium text-[#7D4698]">
@@ -1131,11 +1131,11 @@ export default function TeamHubDashboardPage() {
                         {relativeDate(meeting.meetingDate)}
                       </span>
                     </div>
-                    <p className="mt-3 text-xs font-medium text-[#695677]">
+                    <p className="mt-3 text-xs font-medium text-[#6F6A78]">
                       {formatDateTime(meeting.meetingDate)}
                     </p>
                     {meeting.notes && (
-                      <p className="mt-2 line-clamp-2 text-xs leading-5 text-[#8B7895]">
+                      <p className="mt-2 line-clamp-2 text-xs leading-5 text-[#8A8494]">
                         {meeting.notes}
                       </p>
                     )}
@@ -1151,7 +1151,7 @@ export default function TeamHubDashboardPage() {
       </div>
 
       {isOwner && isDecisionModalOpen && (
-        <div className="fixed inset-0 z-[100] flex items-center justify-center overflow-y-auto bg-[#28154F]/65 px-4 py-8 backdrop-blur-sm">
+        <div className="fixed inset-0 z-[100] flex items-center justify-center overflow-y-auto bg-[#1C1330]/65 px-4 py-8 backdrop-blur-sm">
           <button
             type="button"
             aria-label="Close decision queue"
@@ -1162,11 +1162,11 @@ export default function TeamHubDashboardPage() {
             role="dialog"
             aria-modal="true"
             aria-labelledby="decision-queue-title"
-            className="relative z-10 w-full max-w-4xl overflow-hidden rounded-2xl border border-white/30 bg-[#341F60] text-white shadow-xl"
+            className="relative z-10 w-full max-w-4xl overflow-hidden rounded-2xl border border-white/30 bg-[#1E1030] text-white shadow-xl"
           >
             <header className="flex items-start justify-between gap-4 border-b border-white/10 px-5 py-6 sm:px-7">
               <div>
-                <p className="text-xs font-bold text-[#F4CE45]">
+                <p className="text-xs font-bold text-[#E9B44C]">
                   Owner queue
                 </p>
                 <h2
@@ -1184,7 +1184,7 @@ export default function TeamHubDashboardPage() {
                 type="button"
                 autoFocus
                 onClick={() => setIsDecisionModalOpen(false)}
-                className="flex size-10 shrink-0 items-center justify-center rounded-full border border-white/20 bg-white/10 text-xl text-white transition hover:bg-white/15 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F4CE45]"
+                className="flex size-10 shrink-0 items-center justify-center rounded-full border border-white/20 bg-white/10 text-xl text-white transition hover:bg-white/15 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E9B44C]"
               >
                 <span aria-hidden="true">×</span>
                 <span className="sr-only">Close decision queue</span>
@@ -1200,9 +1200,9 @@ export default function TeamHubDashboardPage() {
                       key={decision.id}
                       href={decision.href}
                       onClick={() => setIsDecisionModalOpen(false)}
-                      className="group flex items-center gap-4 rounded-xl px-3 py-4 transition hover:bg-white/8 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F4CE45]"
+                      className="group flex items-center gap-4 rounded-xl px-3 py-4 transition hover:bg-white/8 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E9B44C]"
                     >
-                      <span className="hidden w-20 shrink-0 rounded-full bg-white/10 px-2.5 py-1 text-center text-xs font-bold text-[#F4CE45] sm:inline">
+                      <span className="hidden w-20 shrink-0 rounded-full bg-white/10 px-2.5 py-1 text-center text-xs font-bold text-[#E9B44C] sm:inline">
                         {decisionLabels[decision.kind]}
                       </span>
                       <span className="min-w-0 flex-1">
@@ -1214,7 +1214,7 @@ export default function TeamHubDashboardPage() {
                           {relativeDate(decision.createdAt)}
                         </span>
                       </span>
-                      <span className="text-lg text-white/40 transition group-hover:translate-x-1 group-hover:text-[#F4CE45]">
+                      <span className="text-lg text-white/40 transition group-hover:translate-x-1 group-hover:text-[#E9B44C]">
                         →
                       </span>
                     </Link>

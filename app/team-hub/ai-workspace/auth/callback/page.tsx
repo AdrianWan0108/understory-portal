@@ -69,7 +69,7 @@ function CallbackContent() {
   return (
     <main className="mx-auto flex min-h-[60vh] max-w-md items-center px-5 py-12">
       <section className="w-full rounded-2xl border border-[#DED2E5] bg-[#FFFDFB] p-6">
-        <h1 className="text-xl font-semibold text-[#321D4B]">AI Workspace sign in</h1>
+        <h1 className="text-xl font-semibold text-[#1C1330]">AI Workspace sign in</h1>
         <p className={`mt-3 text-sm leading-6 ${state === "checking" ? "text-[#6F5D7D]" : "text-[#8B3E3E]"}`} role={state === "checking" ? "status" : "alert"}>
           {message}
         </p>

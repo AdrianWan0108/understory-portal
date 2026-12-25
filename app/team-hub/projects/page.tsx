@@ -1,9 +1,17 @@
 "use client";
 
 import Image from "next/image";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react";
 import { ClientSelect } from "@/app/_components/ClientSelect";
 import {
+  TEAM_IDENTITIES,
   TEAM_MEMBER_PROFILES,
   useTeamIdentity,
 } from "@/app/team-hub/_components/TeamIdentity";
@@ -30,24 +38,32 @@ import {
   deleteSprint,
   formatSprintRange,
   itemStatusesFor,
+  loadSprintTasks,
+  withTaskSprints,
   loadSprints,
   nextSprintDraft,
-  saveItemSprint,
+  saveTaskSprint,
   updateSprint,
   loadDivisionCounts,
   loadDivisionItems,
   loadTeamProfiles,
+  saveItemFields,
+  saveWebsiteColumn,
+  websiteItemStatus,
+  type ItemFieldsPatch,
   saveItemDates,
   saveItemStatus,
   summarizeItems,
   type ItemGroup,
   type ItemStatus,
   type Sprint,
+  type SprintTask,
   type SprintDraft,
   type WorkItem,
 } from "@/lib/project-items";
 import { ProjectBoard } from "./_components/ProjectBoard";
 import { ProjectSprints } from "./_components/ProjectSprints";
+import { SectionArt } from "./_components/SectionArt";
 import {
   EmptyState,
   PageHeader,
@@ -111,9 +127,13 @@ type ProjectClient = {
   slug: string;
 };
 
-type ProjectView = "cards" | "board" | "timeline" | "sprints";
+type ProjectView = "cards" | "board" | "timeline";
 
-const PROJECT_VIEWS: ProjectView[] = ["cards", "board", "timeline", "sprints"];
+const PROJECT_VIEWS: ProjectView[] = ["cards", "board", "timeline"];
+/** Every status a cross-division list can show, in workflow order. */
+const ALL_ITEM_STATUSES = Array.from(
+  new Set([...itemStatusesFor("social-media"), ...itemStatusesFor("website")]),
+).sort((a, b) => ITEM_STATUS_META[a].stage - ITEM_STATUS_META[b].stage);
 
 type Toast = { text: string; tone?: "error"; undo?: () => void };
 
@@ -168,23 +188,131 @@ const genericTemplate: TemplateOption = {
 function DivisionBadge({
   division,
   size = "md",
+  solid = false,
+  labelled = false,
 }: {
   division: Division;
-  size?: "sm" | "md";
+  size?: "xs" | "sm" | "md";
+  /** Filled with the division colour (the selected tab). */
+  solid?: boolean;
+  /** Names the division for hover and screen readers (outside the tabs). */
+  labelled?: boolean;
 }) {
   return (
     <span
-      aria-hidden="true"
-      className={`inline-flex shrink-0 items-center justify-center rounded-lg ${
-        size === "sm" ? "size-6 [&>svg]:size-3.5" : "size-8 [&>svg]:size-[18px]"
+      aria-hidden={labelled ? undefined : "true"}
+      aria-label={labelled ? DIVISION_LABELS[division] : undefined}
+      role={labelled ? "img" : undefined}
+      title={labelled ? DIVISION_LABELS[division] : undefined}
+      className={`inline-flex shrink-0 items-center justify-center rounded-lg transition-[transform,background-color,color] duration-300 ease-[cubic-bezier(.34,1.56,.64,1)] group-hover/tab:-rotate-8 group-hover/tab:scale-115 motion-reduce:transition-none ${
+        size === "xs"
+          ? "size-6 rounded-md [&>svg]:size-3.5"
+          : size === "sm"
+            ? "size-7 [&>svg]:size-4"
+            : "size-8 [&>svg]:size-[18px]"
       }`}
       style={{
-        backgroundColor: `var(--division-${division}-soft)`,
-        color: `var(--division-${division}-ink)`,
+        backgroundColor: solid
+          ? `var(--division-${division})`
+          : `var(--division-${division}-soft)`,
+        color: solid ? "#ffffff" : `var(--division-${division})`,
       }}
     >
       <DivisionIcon division={division} />
     </span>
+  );
+}
+
+/**
+ * One large tile in the section row (Sprints, then each division). The
+ * selected tile is filled with its colour. On hover the tile lifts and its
+ * illustration animates.
+ */
+function SectionTile({
+  label,
+  colour,
+  soft,
+  art,
+  detail,
+  late = 0,
+  active,
+  onSelect,
+}: {
+  label: string;
+  colour: string;
+  soft: string;
+  /** Colour illustration, top right (SectionArt). */
+  art: ReactNode;
+  detail: string;
+  late?: number;
+  active: boolean;
+  onSelect: () => void;
+}) {
+  return (
+    <button
+      type="button"
+      aria-current={active ? "page" : undefined}
+      data-motion="none"
+      onClick={onSelect}
+      className="section-tile group/tile relative flex min-h-[136px] flex-col items-start overflow-hidden rounded-2xl border p-4 text-left transition-[transform,box-shadow,background-color,border-color] duration-300 ease-[cubic-bezier(.34,1.56,.64,1)] hover:-translate-y-1 active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)] motion-reduce:transition-none motion-reduce:hover:translate-y-0"
+      style={{
+        backgroundColor: active ? colour : "var(--card)",
+        borderColor: active ? colour : "var(--border)",
+        color: active ? "#ffffff" : "var(--foreground)",
+        boxShadow: active
+          ? `0 10px 24px -10px ${colour}`
+          : "0 1px 2px rgb(0 0 0 / 0.04)",
+      }}
+    >
+      {/* Soft wash in the tile colour that fades in on hover. */}
+      {!active && (
+        <span
+          aria-hidden="true"
+          className="absolute inset-0 opacity-0 transition-opacity duration-300 group-hover/tile:opacity-100"
+          style={{
+            background: `radial-gradient(130% 120% at 0% 0%, ${soft}, transparent 70%)`,
+          }}
+        />
+      )}
+      {/* Colour illustration that comes alive on hover. */}
+      <span
+        aria-hidden="true"
+        className={`pointer-events-none absolute right-3 top-3 size-[68px] transition-[filter,opacity] duration-300 ${
+          active
+            ? "drop-shadow-sm"
+            : "opacity-60 grayscale group-hover/tile:opacity-100 group-hover/tile:drop-shadow-sm group-hover/tile:grayscale-0 group-focus-visible/tile:opacity-100 group-focus-visible/tile:grayscale-0"
+        }`}
+      >
+        {art}
+      </span>
+      <span
+        aria-hidden="true"
+        className={`relative mb-auto h-1.5 w-8 rounded-full transition-[background-color,width] duration-300 ${
+          active
+            ? "bg-white/70"
+            : "bg-[var(--border)] group-hover/tile:w-12 group-hover/tile:bg-[var(--tile)]"
+        }`}
+        style={{ "--tile": colour } as React.CSSProperties}
+      />
+      <span className="relative mt-auto block pt-3 text-base font-semibold leading-tight">
+        {label}
+      </span>
+      <span
+        className="relative mt-0.5 flex items-center gap-1.5 text-sm"
+        style={{ color: active ? "rgb(255 255 255 / 0.85)" : "var(--muted-foreground)" }}
+      >
+        {detail}
+        {late > 0 && (
+          <span
+            className={`rounded-full px-1.5 text-xs font-semibold tabular-nums ${
+              active ? "bg-white/25 text-white" : "bg-[var(--danger-soft)] text-[var(--danger-ink)]"
+            }`}
+          >
+            {late} late
+          </span>
+        )}
+      </span>
+    </button>
   );
 }
 
@@ -287,7 +415,14 @@ const fallbackTeamMembers: TeamMember[] = TEAM_MEMBER_PROFILES.map(
 );
 
 export default function TeamHubProjectsPage() {
-  const { accessLevel, isReady: isIdentityReady } = useTeamIdentity();
+  const {
+    accessLevel,
+    identity,
+    displayName,
+    isReady: isIdentityReady,
+  } = useTeamIdentity();
+  const commentAuthor =
+    displayName || (identity ? TEAM_IDENTITIES[identity].name : "Team");
   const isOwner = isIdentityReady && accessLevel === "owner";
   const [division, setDivision] = useState<Division>("social-media");
   const { client, isReady: isClientReady, setClient } = useProjectTheme();
@@ -327,12 +462,31 @@ export default function TeamHubProjectsPage() {
   const [view, setViewState] = useState<ProjectView>(() => {
     if (typeof window === "undefined") return "cards";
     const stored = window.localStorage.getItem(VIEW_STORAGE_KEY);
-    // "list" was an older view; the board covers it now.
+    // "list" was an older view; the board covers it now. "sprints" is its
+    // own section now (see showSprints).
     if (stored === "list") return "board";
+    if (stored === "sprints") return "board";
     return PROJECT_VIEWS.includes(stored as ProjectView)
       ? (stored as ProjectView)
       : "cards";
   });
+  // Sprints span every division, so they are a section of their own above
+  // the division tabs rather than a view inside one division.
+  const [showSprints, setShowSprints] = useState(() =>
+    typeof window === "undefined"
+      ? false
+      : window.localStorage.getItem(VIEW_STORAGE_KEY) === "sprints",
+  );
+  const [reeditRequest, setReeditRequest] = useState<{
+    item: WorkItem;
+    status: ItemStatus;
+  } | null>(null);
+  const [isReediting, setIsReediting] = useState(false);
+  const [sprintTasks, setSprintTasks] = useState<SprintTask[]>([]);
+  const [sprintTasksAvailable, setSprintTasksAvailable] = useState(false);
+  const [itemDivisions, setItemDivisions] = useState<Map<string, Division>>(
+    () => new Map(),
+  );
   const [scale, setScale] = useState<TimelineScale>("day");
   const [filters, setFilters] = useState<ItemFilters>(EMPTY_FILTERS);
   const [groups, setGroups] = useState<ItemGroup[] | null>(null);
@@ -363,6 +517,21 @@ export default function TeamHubProjectsPage() {
     setViewState(next);
     window.localStorage.setItem(VIEW_STORAGE_KEY, next);
   }, []);
+  const openSection = useCallback(
+    (next: Division | "sprints") => {
+      if (next === "sprints") {
+        setShowSprints(true);
+        window.localStorage.setItem(VIEW_STORAGE_KEY, "sprints");
+      } else {
+        setShowSprints(false);
+        setDivision(next);
+        window.localStorage.setItem(VIEW_STORAGE_KEY, view);
+      }
+      setFilters(EMPTY_FILTERS);
+      setOpenItemId(null);
+    },
+    [view],
+  );
   const closeItemDrawer = useCallback(() => setOpenItemId(null), []);
 
   useEffect(() => {
@@ -376,22 +545,52 @@ export default function TeamHubProjectsPage() {
   useEffect(() => {
     if (!clientId) return;
     let isActive = true;
-    const key = `${clientId}:${division}`;
+    const key = `${clientId}:${showSprints ? "sprints" : division}`;
     if (loadedItemsKeyRef.current !== key) setGroups(null);
 
     async function loadItems() {
       try {
         profilesRef.current ??= await loadTeamProfiles();
         const sprintResult = await loadSprints(clientId!);
-        const nextGroups = await loadDivisionItems({
-          clientId: clientId!,
-          clientSlug: client,
-          division,
-          profiles: profilesRef.current,
-          withSprints: sprintResult.available,
+        const scope = showSprints ? DIVISIONS : [division];
+        const perDivision = await Promise.all(
+          scope.map((entry) =>
+            loadDivisionItems({
+              clientId: clientId!,
+              clientSlug: client,
+              division: entry,
+              profiles: profilesRef.current!,
+              withSprints: sprintResult.available,
+            }),
+          ),
+        );
+        if (!isActive) return;
+        const divisionsById = new Map<string, Division>();
+        perDivision.forEach((entryGroups, index) => {
+          for (const group of entryGroups) {
+            for (const item of group.items) {
+              divisionsById.set(item.id, scope[index]);
+            }
+          }
         });
+        const nextGroups = sprintResult.available
+          ? await withTaskSprints(clientId!, perDivision.flat())
+          : perDivision.flat();
+        const sprintTaskResult = showSprints
+          ? await loadSprintTasks({
+              clientId: clientId!,
+              clientSlug: client,
+              profiles: profilesRef.current!,
+              groups: nextGroups,
+            })
+          : null;
         if (!isActive) return;
         loadedItemsKeyRef.current = key;
+        setItemDivisions(divisionsById);
+        if (sprintTaskResult) {
+          setSprintTasks(sprintTaskResult.tasks);
+          setSprintTasksAvailable(sprintTaskResult.available);
+        }
         setSprints(sprintResult.sprints);
         setSprintsAvailable(sprintResult.available);
         setGroups(nextGroups);
@@ -411,11 +610,13 @@ export default function TeamHubProjectsPage() {
     return () => {
       isActive = false;
     };
-  }, [client, clientId, division, itemsRevision]);
+  }, [client, clientId, division, itemsRevision, showSprints]);
 
   useEffect(() => {
     if (!clientId) return;
-    const table = division === "social-media" ? "tasks" : "division_task_items";
+    const tables = showSprints
+      ? ["division_tasks", "tasks", "division_task_items", "website_tasks"]
+      : [division === "social-media" ? "tasks" : "division_task_items"];
     let timer = 0;
     const refresh = () => {
       // Coalesce bursts (one save can touch several rows).
@@ -425,9 +626,16 @@ export default function TeamHubProjectsPage() {
         400,
       );
     };
-    let channel = supabase
-      .channel(`project-items-${clientId}-${division}`)
-      .on("postgres_changes", { event: "*", schema: "public", table }, refresh);
+    let channel = supabase.channel(
+      `project-items-${clientId}-${showSprints ? "sprints" : division}`,
+    );
+    for (const table of tables) {
+      channel = channel.on(
+        "postgres_changes",
+        { event: "*", schema: "public", table },
+        refresh,
+      );
+    }
     if (sprintsAvailable) {
       channel = channel.on(
         "postgres_changes",
@@ -440,7 +648,7 @@ export default function TeamHubProjectsPage() {
       window.clearTimeout(timer);
       void supabase.removeChannel(channel);
     };
-  }, [clientId, division, sprintsAvailable]);
+  }, [clientId, division, showSprints, sprintsAvailable]);
 
   useEffect(() => {
     if (!clientId) return;
@@ -801,7 +1009,7 @@ export default function TeamHubProjectsPage() {
     closeDeadlineEditor();
   }
 
-  const statuses = itemStatusesFor(division);
+  const statuses = showSprints ? ALL_ITEM_STATUSES : itemStatusesFor(division);
   const allItems = useMemo(
     () => (groups ?? []).flatMap((group) => group.items),
     [groups],
@@ -938,6 +1146,11 @@ export default function TeamHubProjectsPage() {
   }
 
   async function moveItemStatus(item: WorkItem, nextStatus: ItemStatus) {
+    // A posted post going back for a re-edit cannot be undone, so ask first.
+    if (item.status === "posted") {
+      setReeditRequest({ item, status: nextStatus });
+      return;
+    }
     const previous = item.status;
     updateItemLocally(item.id, { status: nextStatus });
     try {
@@ -963,45 +1176,112 @@ export default function TeamHubProjectsPage() {
     }
   }
 
-  async function moveItemsToSprint(items: WorkItem[], sprintId: string | null) {
-    const previous = items.map((item) => ({ item, sprintId: item.sprintId }));
-    for (const item of items) updateItemLocally(item.id, { sprintId });
+
+
+  async function changeItemFields(item: WorkItem, patch: ItemFieldsPatch) {
+    await saveItemFields(item, patch);
+    const local: Partial<WorkItem> = {};
+    if (patch.title !== undefined) local.title = patch.title.trim();
+    if (patch.description !== undefined) local.description = patch.description?.trim() || null;
+    if (patch.assigneeUsernames !== undefined) {
+      local.assignees = patch.assigneeUsernames.map(
+        (username) =>
+          teamMembers.find((member) => member.team_username === username) ??
+          profilesRef.current?.get(username) ?? {
+            team_username: username,
+            full_name: username,
+            avatar_url: null,
+          },
+      );
+    }
+    updateItemLocally(item.id, local);
+  }
+
+  async function changeWebsiteColumn(item: WorkItem, column: string) {
+    await saveWebsiteColumn(item, column);
+    updateItemLocally(item.id, {
+      websiteColumn: column,
+      status: websiteItemStatus(column),
+    });
+  }
+
+  async function confirmReedit() {
+    if (!reeditRequest) return;
+    const { item, status: nextStatus } = reeditRequest;
+    setIsReediting(true);
     try {
-      await Promise.all(items.map((item) => saveItemSprint(item, sprintId)));
+      await saveItemStatus(item, nextStatus);
+      updateItemLocally(item.id, { status: nextStatus });
+      setReeditRequest(null);
+      showToast({ text: `“${item.title}” is back in progress for a re-edit` });
+    } catch (caught) {
+      showToast({
+        text:
+          caught instanceof Error ? caught.message : "Could not save status.",
+        tone: "error",
+      });
+    } finally {
+      setIsReediting(false);
+    }
+  }
+
+  const visibleSprintTasks = useMemo(() => {
+    const search = filters.search.trim().toLocaleLowerCase();
+    return sprintTasks.filter(
+      (task) =>
+        (!search || task.title.toLocaleLowerCase().includes(search)) &&
+        (!filters.assignee ||
+          task.assignees.some((member) => member.team_username === filters.assignee) ||
+          task.items.some((item) =>
+            item.assignees.some((member) => member.team_username === filters.assignee),
+          )),
+    );
+  }, [filters.assignee, filters.search, sprintTasks]);
+
+  async function moveTasksToSprint(
+    moving: SprintTask[],
+    sprintId: string | null,
+  ) {
+    const previous = moving.map((task) => ({ id: task.id, sprintId: task.sprintId }));
+    const setLocal = (entries: { id: string; sprintId: string | null }[]) =>
+      setSprintTasks((current) =>
+        current.map((task) => {
+          const entry = entries.find((candidate) => candidate.id === task.id);
+          return entry ? { ...task, sprintId: entry.sprintId } : task;
+        }),
+      );
+    setLocal(moving.map((task) => ({ id: task.id, sprintId })));
+    try {
+      await Promise.all(moving.map((task) => saveTaskSprint(task.id, sprintId)));
       const target = sprintId
         ? (sprints.find((sprint) => sprint.id === sprintId)?.name ?? "sprint")
         : "Backlog";
       showToast({
         text:
-          items.length === 1
-            ? `Moved “${items[0].title}” to ${target}`
-            : `Moved ${items.length} items to ${target}`,
+          moving.length === 1
+            ? `Moved “${moving[0].title}” to ${target}`
+            : `Moved ${moving.length} tasks to ${target}`,
         undo: () => {
           setToast(null);
-          for (const entry of previous)
-            updateItemLocally(entry.item.id, { sprintId: entry.sprintId });
+          setLocal(previous);
           void Promise.all(
-            previous.map((entry) => saveItemSprint(entry.item, entry.sprintId)),
+            previous.map((entry) => saveTaskSprint(entry.id, entry.sprintId)),
           ).catch((caught: Error) =>
             showToast({ text: caught.message, tone: "error" }),
           );
         },
       });
     } catch (caught) {
-      for (const entry of previous)
-        updateItemLocally(entry.item.id, { sprintId: entry.sprintId });
+      setLocal(previous);
       showToast({
         text:
-          caught instanceof Error ? caught.message : "Could not move items.",
+          caught instanceof Error ? caught.message : "Could not move the task.",
         tone: "error",
       });
     }
   }
 
-  async function changeItemSprint(item: WorkItem, sprintId: string | null) {
-    await saveItemSprint(item, sprintId);
-    updateItemLocally(item.id, { sprintId });
-  }
+
 
   function openSprintEditor(sprint: Sprint | null) {
     setSprintError(null);
@@ -1087,57 +1367,64 @@ export default function TeamHubProjectsPage() {
                 tone="themed"
                 disabled={areClientsLoading || clientOptions.length === 0}
               />
-              <TeamButton
-                type="button"
-                themed
-                disabled={!clientId || isLoading}
-                onClick={() => setIsChoosingTemplate(true)}
-              >
-                + Add task
-              </TeamButton>
+              {showSprints ? (
+                <TeamButton
+                  type="button"
+                  themed
+                  disabled={!clientId || !sprintsAvailable}
+                  onClick={() => openSprintEditor(null)}
+                >
+                  + New sprint
+                </TeamButton>
+              ) : (
+                <TeamButton
+                  type="button"
+                  themed
+                  disabled={!clientId || isLoading}
+                  onClick={() => setIsChoosingTemplate(true)}
+                >
+                  + Add task
+                </TeamButton>
+              )}
             </>
           }
         />
 
         <nav
           aria-label="Project divisions"
-          className="mt-6 flex gap-1 overflow-x-auto border-b border-[var(--border)]"
+          className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-7"
         >
+          <SectionTile
+            label="Sprints"
+            colour="var(--primary)"
+            soft="color-mix(in srgb, var(--primary) 14%, var(--card))"
+            art={<SectionArt kind="sprints" />}
+            detail={
+              sprintsAvailable && sprints.length
+                ? `${sprints.length} sprint${sprints.length === 1 ? "" : "s"}`
+                : "All divisions"
+            }
+            active={showSprints}
+            onSelect={() => openSection("sprints")}
+          />
           {DIVISIONS.map((item) => {
-            const isActive = item === division;
             const counts = divisionCounts?.[item];
             return (
-              <button
+              <SectionTile
                 key={item}
-                type="button"
-                aria-current={isActive ? "page" : undefined}
-                onClick={() => {
-                  setDivision(item);
-                  setFilters(EMPTY_FILTERS);
-                  setOpenItemId(null);
-                }}
-                className={`-mb-px flex shrink-0 items-center gap-2 border-b-2 px-3 py-2 text-sm transition focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[var(--ring)] ${
-                  isActive
-                    ? "font-semibold text-[var(--foreground)]"
-                    : "border-transparent text-[var(--muted-foreground)] hover:text-[var(--foreground)]"
-                }`}
-                style={
-                  isActive
-                    ? { borderColor: `var(--division-${item})` }
-                    : undefined
+                label={DIVISION_LABELS[item]}
+                colour={`var(--division-${item})`}
+                soft={`var(--division-${item}-soft)`}
+                art={<SectionArt kind={item} />}
+                detail={
+                  counts
+                    ? `${counts.tasks} task${counts.tasks === 1 ? "" : "s"}`
+                    : "\u00a0"
                 }
-              >
-                <DivisionBadge division={item} size="sm" />
-                {DIVISION_LABELS[item]}
-                {counts && counts.overdue > 0 && (
-                  <span
-                    title={`${counts.overdue} overdue`}
-                    className="text-sm font-medium tabular-nums text-[var(--danger-ink)]"
-                  >
-                    {counts.overdue} late
-                  </span>
-                )}
-              </button>
+                late={counts?.overdue ?? 0}
+                active={!showSprints && item === division}
+                onSelect={() => openSection(item)}
+              />
             );
           })}
         </nav>
@@ -1162,17 +1449,18 @@ export default function TeamHubProjectsPage() {
         )}
 
         <div className="mt-6 flex flex-wrap items-center gap-2">
-          <SegmentedControl
-            label="View"
-            value={view}
-            onChange={setView}
-            options={[
-              { value: "cards", label: "Tasks" },
-              { value: "board", label: "Board" },
-              { value: "timeline", label: "Timeline" },
-              { value: "sprints", label: "Sprints" },
-            ]}
-          />
+          {!showSprints && (
+            <SegmentedControl
+              label="View"
+              value={view}
+              onChange={setView}
+              options={[
+                { value: "cards", label: "Tasks" },
+                { value: "board", label: "Board" },
+                { value: "timeline", label: "Timeline" },
+              ]}
+            />
+          )}
           <input
             type="search"
             value={filters.search}
@@ -1182,11 +1470,13 @@ export default function TeamHubProjectsPage() {
                 search: event.target.value,
               }))
             }
-            placeholder={view === "cards" ? "Search tasks" : "Search items"}
+            placeholder={
+              view === "cards" || showSprints ? "Search tasks" : "Search items"
+            }
             aria-label="Search"
             className="h-8 w-44 rounded-lg border border-[var(--border)] bg-[var(--card)] px-2.5 text-sm text-[var(--foreground)] placeholder:text-[var(--muted-foreground)] focus:border-[var(--ring)] focus:outline-none"
           />
-          {view !== "cards" && (
+          {(view !== "cards" || showSprints) && (
             <>
               <select
                 value={filters.assignee}
@@ -1217,19 +1507,7 @@ export default function TeamHubProjectsPage() {
               )}
             </>
           )}
-          {view === "sprints" && sprintsAvailable && (
-            <div className="ml-auto">
-              <TeamButton
-                type="button"
-                themed
-                tone="secondary"
-                onClick={() => openSprintEditor(null)}
-              >
-                + New sprint
-              </TeamButton>
-            </div>
-          )}
-          {view === "timeline" && (
+          {view === "timeline" && !showSprints && (
             <div className="ml-auto flex items-center gap-2">
               <SegmentedControl
                 label="Timeline scale"
@@ -1272,7 +1550,29 @@ export default function TeamHubProjectsPage() {
 
         <section className="mt-4" aria-live="polite">
           <BrandBackdrop client={client}>
-            {view === "cards" ? (
+            {showSprints ? (
+              isItemsLoading ? (
+                <div className="h-72 animate-pulse rounded-xl bg-[var(--muted)]" />
+              ) : (
+                <ProjectSprints
+                  available={sprintsAvailable}
+                  tasksAvailable={sprintTasksAvailable}
+                  sprints={sprints}
+                  tasks={visibleSprintTasks}
+                  statuses={statuses}
+                  leading={(task) => (
+                    <DivisionBadge division={task.division} size="sm" labelled />
+                  )}
+                  canEdit
+                  onMoveToSprint={(moving, sprintId) =>
+                    void moveTasksToSprint(moving, sprintId)
+                  }
+                  onCreateSprint={() => openSprintEditor(null)}
+                  onEditSprint={openSprintEditor}
+                  onDeleteSprint={setSprintToDelete}
+                />
+              )
+            ) : view === "cards" ? (
               isLoading ? (
                 <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
                   {[0, 1, 2].map((item) => (
@@ -1345,22 +1645,6 @@ export default function TeamHubProjectsPage() {
               )
             ) : isItemsLoading ? (
               <div className="h-72 animate-pulse rounded-xl bg-[var(--muted)]" />
-            ) : view === "sprints" ? (
-              <ProjectSprints
-                available={sprintsAvailable}
-                sprints={sprints}
-                groups={groupsWithDone}
-                statuses={statuses}
-                divisionLabel={DIVISION_LABELS[division]}
-                canEdit
-                onOpenItem={(item) => setOpenItemId(item.id)}
-                onMoveToSprint={(items, sprintId) =>
-                  void moveItemsToSprint(items, sprintId)
-                }
-                onCreateSprint={() => openSprintEditor(null)}
-                onEditSprint={openSprintEditor}
-                onDeleteSprint={setSprintToDelete}
-              />
             ) : !allItems.length ? (
               <EmptyState title="No work items yet.">
                 Items you add inside a task appear here with their dates and
@@ -1412,14 +1696,20 @@ export default function TeamHubProjectsPage() {
         key={openItem?.id ?? "closed"}
         item={openItem}
         groupTitle={openItemGroupTitle}
-        statuses={statuses}
+        statuses={
+          openItem && itemDivisions.get(openItem.id)
+            ? itemStatusesFor(itemDivisions.get(openItem.id)!)
+            : itemStatusesFor(division)
+        }
         canEdit
         onClose={closeItemDrawer}
         onSaveStatus={changeItemStatus}
         onSaveDates={changeItemDates}
         sprints={sprints}
-        sprintsAvailable={sprintsAvailable}
-        onSaveSprint={changeItemSprint}
+        members={teamMembers}
+        author={commentAuthor}
+        onSaveFields={changeItemFields}
+        onSaveWebsiteColumn={changeWebsiteColumn}
       />
 
       {toast && (
@@ -1553,6 +1843,31 @@ export default function TeamHubProjectsPage() {
             </label>
           </div>
         )}
+      </TeamModal>
+
+      <TeamModal
+        open={Boolean(reeditRequest)}
+        title="Re-edit this post?"
+        description={
+          reeditRequest
+            ? `“${reeditRequest.item.title}” moves back to In progress so the team can re-cut it, for example after a trial reel that did not perform.`
+            : undefined
+        }
+        submitLabel="Move back to In progress"
+        isSaving={isReediting}
+        themed
+        onClose={() => {
+          if (!isReediting) setReeditRequest(null);
+        }}
+        onSubmit={(event) => {
+          event.preventDefault();
+          void confirmReedit();
+        }}
+      >
+        <p className="text-sm text-[var(--muted-foreground)]">
+          The live post stays on Instagram. When the new cut is approved,
+          schedule it again from the content calendar.
+        </p>
       </TeamModal>
 
       <TeamModal

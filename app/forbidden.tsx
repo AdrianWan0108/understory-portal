@@ -2,22 +2,22 @@ import Link from "next/link";
 
 export default function Forbidden() {
   return (
-    <main className="flex min-h-screen items-center justify-center bg-[#F4EEF8] px-5 py-10 text-[#28154F]">
-      <section className="w-full max-w-lg rounded-2xl border border-[#D7CBE0] bg-white p-8 text-center shadow-xl">
+    <main className="flex min-h-screen items-center justify-center bg-[#F4EEF8] px-5 py-10 text-[#1C1330]">
+      <section className="w-full max-w-lg rounded-2xl border border-[#E4DEF0] bg-white p-8 text-center shadow-xl">
         <p className="text-xs font-bold text-[#7D4698]">
           403 · Forbidden
         </p>
         <h1 className="mt-3 text-3xl font-semibold tracking-[-0.04em]">
           Finance access is restricted
         </h1>
-        <p className="mt-4 text-sm leading-6 text-[#75647F]">
+        <p className="mt-4 text-sm leading-6 text-[#6F6A78]">
           This area requires a verified Finance session and an active
           database permission.
         </p>
         <div className="mt-7 flex flex-wrap justify-center gap-3">
           <Link
             href="/team-hub/management/finance"
-            className="rounded-full bg-[#341F60] px-5 py-3 text-sm font-semibold text-white"
+            className="rounded-full bg-[#1E1030] px-5 py-3 text-sm font-semibold text-white"
           >
             Back to Finance
           </Link>

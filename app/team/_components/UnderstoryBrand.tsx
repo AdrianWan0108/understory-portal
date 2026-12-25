@@ -11,10 +11,10 @@ export function UnderstoryBrand() {
           className="size-10 rounded-xl"
           priority
         />
-        <span className="absolute -right-1 -top-1 size-2.5 rounded-full border-2 border-white bg-[#F4CE45]" />
+        <span className="absolute -right-1 -top-1 size-2.5 rounded-full border-2 border-white bg-[#E9B44C]" />
       </span>
       <span>
-        <span className="block text-sm font-semibold tracking-wide text-[#341F60]">
+        <span className="block text-sm font-semibold tracking-wide text-[#1E1030]">
           Team workspace
         </span>
         <span className="block text-xs text-[#7D4698]">

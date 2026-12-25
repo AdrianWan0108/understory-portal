@@ -200,7 +200,7 @@ export default function AdminApprovalsPage() {
         </span>
       </div>
 
-      <div className="mt-5 overflow-hidden rounded-2xl border border-[#D7CBE0] bg-white">
+      <div className="mt-5 overflow-hidden rounded-2xl border border-[#E4DEF0] bg-white">
         {approvals.length > 0 ? (
           <div className="divide-y divide-[#E4D9EA]">
             {approvals.map((approval) => (
@@ -212,10 +212,10 @@ export default function AdminApprovalsPage() {
                   <p className="text-xs font-bold text-[#7D4698]">
                     {approval.category}
                   </p>
-                  <h2 className="mt-1 text-base font-semibold text-[#341F60]">
+                  <h2 className="mt-1 text-base font-semibold text-[#1E1030]">
                     {approval.title}
                   </h2>
-                  <p className="mt-1 text-xs text-[#75647F]">
+                  <p className="mt-1 text-xs text-[#6F6A78]">
                     Sent {formatDate(approval.sentAt)}
                   </p>
                 </div>
@@ -241,7 +241,7 @@ export default function AdminApprovalsPage() {
                             })
                           : `/team-hub/projects/${approval.workspaceId}`
                       }
-                      className="rounded-full bg-[#341F60] px-4 py-2.5 text-xs font-semibold text-white"
+                      className="rounded-full bg-[#1E1030] px-4 py-2.5 text-xs font-semibold text-white"
                     >
                       Open workspace ↗
                     </Link>

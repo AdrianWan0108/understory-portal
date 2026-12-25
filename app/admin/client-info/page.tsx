@@ -193,25 +193,25 @@ export default function AdminClientInfoPage() {
         <AdminMessage error={error} success={success} />
 
         {isLoading ? (
-          <div className="mt-7 h-96 animate-pulse rounded-2xl border border-[#D7CBE0] bg-white" />
+          <div className="mt-7 h-96 animate-pulse rounded-2xl border border-[#E4DEF0] bg-white" />
         ) : (
           <form onSubmit={saveProfile} className="mt-7 space-y-6">
             {GROUPS.map((group) => (
               <section
                 key={group.title}
-                className="rounded-2xl border border-[#D7CBE0] bg-white p-5 sm:p-6"
+                className="rounded-2xl border border-[#E4DEF0] bg-white p-5 sm:p-6"
               >
-                <h2 className="text-lg font-semibold text-[#341F60]">
+                <h2 className="text-lg font-semibold text-[#1E1030]">
                   {group.title}
                 </h2>
-                <p className="mt-1 text-sm text-[#8B7895]">
+                <p className="mt-1 text-sm text-[#8A8494]">
                   {group.description}
                 </p>
                 <div className="mt-5 grid gap-4 sm:grid-cols-2">
                   {group.fields.map((field) => (
                     <label
                       key={field.key}
-                      className={`text-xs font-semibold text-[#341F60] ${
+                      className={`text-xs font-semibold text-[#1E1030] ${
                         field.multiline ? "sm:col-span-2" : ""
                       }`}
                     >
@@ -248,7 +248,7 @@ export default function AdminClientInfoPage() {
               </section>
             ))}
 
-            <div className="sticky bottom-4 flex justify-end rounded-2xl border border-[#D7CBE0] bg-white/95 p-3 shadow-md backdrop-blur">
+            <div className="sticky bottom-4 flex justify-end rounded-2xl border border-[#E4DEF0] bg-white/95 p-3 shadow-md backdrop-blur">
               <AdminButton type="submit" disabled={isSaving}>
                 {isSaving ? "Saving…" : "Save client info"}
               </AdminButton>

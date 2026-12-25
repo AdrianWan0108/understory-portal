@@ -1,8 +1,10 @@
 import {
   DIVISIONS,
   isDivisionTaskStatus,
+  specializedDivisionHref,
   type Division,
   type DivisionTaskStatus,
+  type DivisionTaskTemplate,
 } from "@/lib/division-tasks";
 import { supabase } from "@/lib/supabase";
 import { teamNameForUsername } from "@/lib/team-assignments";
@@ -43,6 +45,10 @@ export type WorkItem = {
   source: ItemSource;
   /** null when in the backlog, or before the sprints migration is applied. */
   sprintId: string | null;
+  /** Free-text notes; undefined for sources without a description (social posts). */
+  description?: string | null;
+  /** Website tasks only: the website workspace column (see WEBSITE_COLUMNS). */
+  websiteColumn?: string;
 };
 
 export type ItemGroup = {
@@ -345,6 +351,7 @@ export function socialItemStatus(
     return "changes-requested";
   }
   if (
+    post.status === "external_approved" ||
     requiredReviewsApproved(
       post.client_approvals,
       clientReviewerKeys[clientSlug] ?? [],
@@ -354,6 +361,7 @@ export function socialItemStatus(
   }
   if (
     requiredReviewsApproved(post.internal_approvals, internalReviewerKeys) ||
+    post.status === "internal_approved" ||
     post.status === "approved" ||
     post.status === "done"
   ) {
@@ -488,6 +496,7 @@ type SocialPostRow = {
 type WebsiteTaskRow = {
   id: string;
   title: string;
+  description: string | null;
   column_status: string;
   assigned_to: string | null;
   assignee_usernames: string[] | null;
@@ -502,6 +511,7 @@ type DivisionItemRow = {
   start_date: string | null;
   due_date: string | null;
   assignee_usernames: string[] | null;
+  description: string | null;
   sprint_id?: string | null;
 };
 
@@ -604,7 +614,7 @@ export async function loadDivisionItems({
     const { data, error } = await supabase
       .from("website_tasks")
       .select<string, WebsiteTaskRow>(
-        `id, title, column_status, assigned_to, assignee_usernames, created_at${sprintColumn}`,
+        `id, title, description, column_status, assigned_to, assignee_usernames, created_at${sprintColumn}`,
       )
       .eq("client_id", clientId)
       .order("created_at", { ascending: true })
@@ -624,6 +634,8 @@ export async function loadDivisionItems({
       assignees: resolveAssignees(item.assignee_usernames, item.assigned_to, profiles),
       source: "website_tasks",
       sprintId: sprintOf(item),
+      description: item.description,
+      websiteColumn: item.column_status,
     }));
     return items.length
       ? [{ taskId: groupId, taskTitle: "Website tasks", href, items }]
@@ -648,7 +660,7 @@ export async function loadDivisionItems({
   const itemsResult = await supabase
     .from("division_task_items")
     .select<string, DivisionItemRow>(
-      `id, division_task_id, title, status, start_date, due_date, assignee_usernames, created_at${sprintColumn}`,
+      `id, division_task_id, title, description, status, start_date, due_date, assignee_usernames, created_at${sprintColumn}`,
     )
     .in(
       "division_task_id",
@@ -684,6 +696,7 @@ export async function loadDivisionItems({
       assignees: resolveAssignees(row.assignee_usernames, null, profiles),
       source: "division_task_items",
       sprintId: sprintOf(row),
+      description: row.description,
     });
   }
   return Array.from(groups.values());
@@ -747,14 +760,20 @@ export function canScheduleItem(item: Pick<WorkItem, "source">) {
   return item.source !== "website_tasks";
 }
 
+/** Statuses a posted social post can go back to, to re-cut it after a trial. */
+export const REEDIT_STATUSES: ItemStatus[] = ["production", "changes-requested"];
+
 export function canChangeItemStatus(
   item: Pick<WorkItem, "source" | "status">,
   next?: ItemStatus,
 ) {
   if (item.source === "website_tasks") return false;
   if (item.source === "tasks") {
-    // Meta scheduling and publishing are confirmed inside the calendar.
-    if (item.status === "scheduled" || item.status === "posted") return false;
+    // A posted post can go back for a re-edit (e.g. a trial reel that did
+    // not work); nothing else. Scheduling and publishing are confirmed
+    // inside the calendar.
+    if (item.status === "posted") return !next || REEDIT_STATUSES.includes(next);
+    if (item.status === "scheduled") return false;
     if (next === "scheduled" || next === "posted") return false;
   }
   return true;
@@ -792,6 +811,8 @@ export async function saveItemStatus(
           status: socialDatabaseStatus(status),
           production_status: socialProductionDatabaseStatus(status),
           posted_at: null,
+          // Re-editing a posted post takes it out of the published list.
+          ...(item.status === "posted" ? { publishing_status: "unscheduled" } : {}),
         }
       : {
           status: status as DivisionTaskStatus,
@@ -800,6 +821,170 @@ export async function saveItemStatus(
         };
   const { error } = await supabase.from(item.source).update(payload).eq("id", item.id);
   if (error) throw new Error(`Could not save status: ${error.message}`);
+}
+
+/** Columns of the website workspace board, with the status tone each maps to. */
+export const WEBSITE_COLUMNS: Array<{ id: string; label: string; tone: string }> = [
+  { id: "needs_content", label: "Needs content", tone: "idle" },
+  { id: "ux_design", label: "UX design", tone: "review" },
+  { id: "ui_design", label: "UI design", tone: "review" },
+  { id: "in_progress", label: "In progress", tone: "active" },
+  { id: "qa_testing", label: "QA testing", tone: "internal" },
+  { id: "review", label: "Needs review", tone: "changes" },
+  { id: "done", label: "Live", tone: "approved" },
+];
+
+export async function saveWebsiteColumn(item: Pick<WorkItem, "id" | "source">, column: string) {
+  if (item.source !== "website_tasks") throw new Error("Only website tasks have columns.");
+  if (!WEBSITE_COLUMNS.some((entry) => entry.id === column)) {
+    throw new Error("Unknown website column.");
+  }
+  const { error } = await supabase
+    .from("website_tasks")
+    .update({ column_status: column })
+    .eq("id", item.id);
+  if (error) throw new Error(`Could not save status: ${error.message}`);
+}
+
+export type ItemFieldsPatch = {
+  title?: string;
+  description?: string | null;
+  /** Team usernames, in display order. */
+  assigneeUsernames?: string[];
+};
+
+export async function saveItemFields(
+  item: Pick<WorkItem, "id" | "source">,
+  patch: ItemFieldsPatch,
+) {
+  const update: Record<string, unknown> = {};
+  if (patch.title !== undefined) {
+    const title = patch.title.trim();
+    if (!title) throw new Error("The title cannot be empty.");
+    update.title = title;
+  }
+  if (patch.description !== undefined) {
+    if (item.source === "tasks") throw new Error("Social posts have no description here.");
+    update.description = patch.description?.trim() || null;
+  }
+  if (patch.assigneeUsernames !== undefined) {
+    update.assignee_usernames = patch.assigneeUsernames;
+    // Older rows also read the single assigned_to column; keep it in step so
+    // clearing everyone does not fall back to a stale name.
+    if (item.source !== "division_task_items") {
+      update.assigned_to = patch.assigneeUsernames[0] ?? null;
+    }
+  }
+  if (item.source === "division_task_items") update.updated_at = new Date().toISOString();
+  const { error } = await supabase.from(item.source).update(update).eq("id", item.id);
+  if (error) throw new Error(`Could not save: ${error.message}`);
+}
+
+/* ---------- comments ---------- */
+
+export type ItemComment = {
+  id: string;
+  author: string;
+  body: string;
+  createdAt: string;
+};
+
+export const ITEM_COMMENTS_MIGRATION =
+  "supabase/migrations/20261223000000_add_project_item_comments.sql";
+
+let itemCommentsMissing = false;
+
+function isMissingTable(error: { code?: string; message?: string }, table: string) {
+  return (
+    error.code === "42P01" ||
+    error.code === "PGRST205" ||
+    new RegExp(table, "i").test(error.message ?? "")
+  );
+}
+
+/**
+ * Comments on one work item, oldest first. Website tasks share the website
+ * workspace's page_comments; other items use project_item_comments, which
+ * needs ITEM_COMMENTS_MIGRATION (`available` is false until then).
+ */
+export async function loadItemComments(
+  item: Pick<WorkItem, "id" | "source">,
+): Promise<{ available: boolean; comments: ItemComment[] }> {
+  if (item.source === "website_tasks") {
+    const { data, error } = await supabase
+      .from("page_comments")
+      .select("id, author, comment, created_at")
+      .eq("task_id", item.id)
+      .order("created_at", { ascending: true });
+    if (error) throw new Error(`Could not load comments: ${error.message}`);
+    return {
+      available: true,
+      comments: (data ?? []).map((row) => ({
+        id: row.id as string,
+        author: row.author as string,
+        body: row.comment as string,
+        createdAt: row.created_at as string,
+      })),
+    };
+  }
+  if (itemCommentsMissing) return { available: false, comments: [] };
+  const { data, error } = await supabase
+    .from("project_item_comments")
+    .select("id, author, body, created_at")
+    .eq("item_source", item.source)
+    .eq("item_id", item.id)
+    .order("created_at", { ascending: true });
+  if (error) {
+    if (isMissingTable(error, "project_item_comments")) {
+      itemCommentsMissing = true;
+      return { available: false, comments: [] };
+    }
+    throw new Error(`Could not load comments: ${error.message}`);
+  }
+  return {
+    available: true,
+    comments: (data ?? []).map((row) => ({
+      id: row.id as string,
+      author: row.author as string,
+      body: row.body as string,
+      createdAt: row.created_at as string,
+    })),
+  };
+}
+
+export async function addItemComment(
+  item: Pick<WorkItem, "id" | "source">,
+  author: string,
+  body: string,
+): Promise<ItemComment> {
+  const text = body.trim();
+  if (!text) throw new Error("Write a comment first.");
+  if (item.source === "website_tasks") {
+    const { data, error } = await supabase
+      .from("page_comments")
+      .insert({ task_id: item.id, author, comment: text })
+      .select("id, author, comment, created_at")
+      .single();
+    if (error) throw new Error(`Could not post comment: ${error.message}`);
+    return {
+      id: data.id as string,
+      author: data.author as string,
+      body: data.comment as string,
+      createdAt: data.created_at as string,
+    };
+  }
+  const { data, error } = await supabase
+    .from("project_item_comments")
+    .insert({ item_source: item.source, item_id: item.id, author, body: text })
+    .select("id, author, body, created_at")
+    .single();
+  if (error) throw new Error(`Could not post comment: ${error.message}`);
+  return {
+    id: data.id as string,
+    author: data.author as string,
+    body: data.body as string,
+    createdAt: data.created_at as string,
+  };
 }
 
 /* ---------- sprints ---------- */
@@ -927,6 +1112,167 @@ export async function saveItemSprint(
     .update({ sprint_id: sprintId })
     .eq("id", item.id);
   if (error) throw new Error(`Could not move the item: ${error.message}`);
+}
+
+/* ---------- sprint tasks: what a sprint plans ---------- */
+
+/**
+ * Sprints plan whole tasks (a content calendar, a research log, a landing
+ * page), not single posts. Progress comes from the task's items.
+ */
+export type SprintTask = {
+  id: string;
+  title: string;
+  division: Division;
+  href: string;
+  sprintId: string | null;
+  manualStatus: DivisionTaskStatus | null;
+  dueDate: string | null;
+  assignees: TeamMember[];
+  items: WorkItem[];
+};
+
+export const TASK_SPRINTS_MIGRATION =
+  "supabase/migrations/20261224000000_add_sprint_to_division_tasks.sql";
+
+type SprintTaskRow = {
+  id: string;
+  title: string;
+  division: string;
+  status: string | null;
+  template_type: string | null;
+  due_date: string | null;
+  assignee_usernames: string[] | null;
+  sprint_id?: string | null;
+};
+
+/**
+ * Every task of a client across divisions, with its items attached from
+ * `groups` (loadDivisionItems for each division). `available` is false until
+ * division_tasks has a sprint_id column.
+ */
+export async function loadSprintTasks({
+  clientId,
+  clientSlug,
+  profiles,
+  groups,
+}: {
+  clientId: string;
+  clientSlug: string;
+  profiles: Map<string, TeamMember>;
+  groups: ItemGroup[];
+}): Promise<{ available: boolean; tasks: SprintTask[] }> {
+  const columns =
+    "id, title, division, status, template_type, due_date, assignee_usernames";
+  const query = (withSprint: boolean) =>
+    supabase
+      .from("division_tasks")
+      .select<string, SprintTaskRow>(withSprint ? `${columns}, sprint_id` : columns)
+      .eq("client_id", clientId)
+      .neq("template_type", "internal_approval")
+      .order("created_at", { ascending: true })
+      .limit(500);
+
+  let available = true;
+  let result = await query(true);
+  if (result.error && isMissingSprintSchema(result.error)) {
+    available = false;
+    result = await query(false);
+  }
+  if (result.error) throw new Error(result.error.message);
+
+  const rows = (result.data ?? []).filter((row) =>
+    DIVISIONS.includes(row.division as Division),
+  );
+  const groupsById = new Map(groups.map((group) => [group.taskId, group]));
+  // Website items belong to the client, not to one task: give them to the
+  // first website task.
+  const websiteGroup = groups.find((group) => group.taskId === `website-${clientId}`);
+  const firstWebsiteTask = rows.find((row) => row.division === "website");
+
+  return {
+    available,
+    tasks: rows.map((row) => {
+      const division = row.division as Division;
+      const group =
+        groupsById.get(row.id) ??
+        (websiteGroup && row.id === firstWebsiteTask?.id ? websiteGroup : undefined);
+      return {
+        id: row.id,
+        title: row.title,
+        division,
+        href:
+          specializedDivisionHref(
+            division,
+            clientSlug,
+            row.id,
+            (row.template_type ?? undefined) as DivisionTaskTemplate | undefined,
+          ) ??
+          (row.template_type === "content_calendar"
+            ? socialCalendarHref(row.id)
+            : divisionTaskHref(row.id, division, clientSlug)),
+        sprintId: available ? (row.sprint_id ?? null) : null,
+        manualStatus: row.status && isDivisionTaskStatus(row.status) ? row.status : null,
+        dueDate: row.due_date,
+        assignees: resolveAssignees(row.assignee_usernames, null, profiles),
+        items: group?.items ?? [],
+      };
+    }),
+  };
+}
+
+/** done / total for a task: its items, or its own status when it has none. */
+export function sprintTaskProgress(task: SprintTask) {
+  if (task.items.length) {
+    return {
+      done: task.items.filter((item) => isItemDone(item.status)).length,
+      total: task.items.length,
+    };
+  }
+  return { done: task.manualStatus === "approved" ? 1 : 0, total: 1 };
+}
+
+export function isSprintTaskDone(task: SprintTask) {
+  const { done, total } = sprintTaskProgress(task);
+  return total > 0 && done === total;
+}
+
+/**
+ * Items follow their task's sprint: sets every item's sprintId to the sprint
+ * of the task it belongs to. Website items belong to the client's first
+ * website task (as in loadSprintTasks). Leaves groups unchanged when
+ * division_tasks has no sprint_id column yet.
+ */
+export async function withTaskSprints(
+  clientId: string,
+  groups: ItemGroup[],
+): Promise<ItemGroup[]> {
+  const { data, error } = await supabase
+    .from("division_tasks")
+    .select<string, { id: string; division: string; sprint_id: string | null }>(
+      "id, division, sprint_id",
+    )
+    .eq("client_id", clientId)
+    .order("created_at", { ascending: true })
+    .limit(500);
+  if (error) return groups;
+  const sprintByTask = new Map((data ?? []).map((row) => [row.id, row.sprint_id ?? null]));
+  const firstWebsiteTask = (data ?? []).find((row) => row.division === "website");
+  return groups.map((group) => {
+    const sprintId =
+      group.taskId === `website-${clientId}`
+        ? (firstWebsiteTask?.sprint_id ?? null)
+        : (sprintByTask.get(group.taskId) ?? null);
+    return { ...group, items: group.items.map((item) => ({ ...item, sprintId })) };
+  });
+}
+
+export async function saveTaskSprint(taskId: string, sprintId: string | null) {
+  const { error } = await supabase
+    .from("division_tasks")
+    .update({ sprint_id: sprintId })
+    .eq("id", taskId);
+  if (error) throw new Error(`Could not move the task: ${error.message}`);
 }
 
 /** Two weeks starting the day after the latest sprint, or this Monday. */

@@ -95,7 +95,7 @@ export function TaskPeopleButton({
       disabled={disabled}
       onClick={onClick}
       aria-label={`${label} on ${taskTitle}`}
-      className="inline-flex min-w-0 items-center gap-2 rounded-full border border-[#DED0E7] bg-white px-3 py-2 text-[11px] font-semibold text-[#695677] transition hover:border-[#C7B3D2] hover:bg-[#F5EEFA] disabled:cursor-default disabled:opacity-70 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#7D4698]"
+      className="inline-flex min-w-0 items-center gap-2 rounded-full border border-[#DED0E7] bg-white px-3 py-2 text-[11px] font-semibold text-[#6F6A78] transition hover:border-[#C7B3D2] hover:bg-[#F5EEFA] disabled:cursor-default disabled:opacity-70 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#7D4698]"
     >
       {assignedMembers.length ? (
         <span className="flex -space-x-1.5" aria-hidden="true">
@@ -186,11 +186,11 @@ export function TaskPeopleModal({
               className={`flex cursor-pointer items-center gap-3 rounded-2xl border p-3.5 transition ${
                 isSelected
                   ? "border-[#7D4698] bg-[#EEE3FA]"
-                  : "border-[#E3D8EA] bg-white hover:border-[#C7B3D2]"
+                  : "border-[#E4DEF0] bg-white hover:border-[#C7B3D2]"
               }`}
             >
               <MemberAvatar member={member} />
-              <span className="min-w-0 flex-1 text-sm font-semibold text-[#341F60]">
+              <span className="min-w-0 flex-1 text-sm font-semibold text-[#1E1030]">
                 {member.full_name}
               </span>
               <input
@@ -202,7 +202,7 @@ export function TaskPeopleModal({
             </label>
           );
         })}
-        <p className="text-xs leading-5 text-[#75647F]">
+        <p className="text-xs leading-5 text-[#6F6A78]">
           Leave everyone unchecked to keep this task unassigned.
         </p>
       </div>

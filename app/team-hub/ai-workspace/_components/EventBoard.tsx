@@ -39,13 +39,13 @@ function countdown(summary: Summary) {
 
 function Card({ title, tone, count, children }: { title: string; tone: "red" | "amber" | "blue" | "purple"; count?: number; children: React.ReactNode }) {
   const tones = { red: "border-[#EBC4C4] bg-[#FFF8F8]", amber: "border-[#EEDCA8] bg-[#FFFBF0]", blue: "border-[#C9DAF0] bg-[#F7FAFE]", purple: "border-[#DED2E5] bg-[#FFFDFB]" };
-  return <section className={`rounded-2xl border p-4 ${tones[tone]}`}><h3 className="mb-3 flex items-center justify-between text-sm font-semibold text-[#321D4B]">{title}{count !== undefined && <span className="rounded-full bg-white px-2 py-0.5 text-xs text-[#5D3A75]">{count}</span>}</h3>{children}</section>;
+  return <section className={`rounded-2xl border p-4 ${tones[tone]}`}><h3 className="mb-3 flex items-center justify-between text-sm font-semibold text-[#1C1330]">{title}{count !== undefined && <span className="rounded-full bg-white px-2 py-0.5 text-xs text-[#5D3A75]">{count}</span>}</h3>{children}</section>;
 }
 
 function ItemLine({ item, show }: { item: Item; show?: "blocker" | "waiting" }) {
   const extra = show === "blocker" ? item.blocker : show === "waiting" ? item.waiting_on && `等緊：${item.waiting_on}` : null;
   return <li className="border-b border-black/5 py-2 last:border-0"><p className="text-sm font-medium text-[#2F1D43]">{item.title}</p>
-    <p className="mt-0.5 text-xs text-[#766682]">{[shortDate(item.due_date), item.owner].filter(Boolean).join(" · ")}{extra ? ` · ${extra}` : ""}</p></li>;
+    <p className="mt-0.5 text-xs text-[#6F6A78]">{[shortDate(item.due_date), item.owner].filter(Boolean).join(" · ")}{extra ? ` · ${extra}` : ""}</p></li>;
 }
 
 function List({ items, empty, show }: { items: Item[]; empty: string; show?: "blocker" | "waiting" }) {
@@ -109,8 +109,8 @@ export function EventBoard({ api }: { api: Api }) {
   }
 
   if (error && !boards) return <p role="alert" className="rounded-lg border border-[#E4B9B9] bg-[#FFF0F0] px-4 py-3 text-sm text-[#8B3E3E]">{error} <button className="ml-2 underline" onClick={() => void load()}>Retry</button></p>;
-  if (!boards) return <div className="rounded-xl border border-dashed border-[#CDBDD8] bg-white/70 px-5 py-8 text-sm text-[#766682]">Loading event plans…</div>;
-  if (!boards.length) return <div className="rounded-xl border border-dashed border-[#CDBDD8] bg-white/70 px-5 py-8 text-sm text-[#766682]">No event plans in planning or live status.</div>;
+  if (!boards) return <div className="rounded-xl border border-dashed border-[#CDBDD8] bg-white/70 px-5 py-8 text-sm text-[#6F6A78]">Loading event plans…</div>;
+  if (!boards.length) return <div className="rounded-xl border border-dashed border-[#CDBDD8] bg-white/70 px-5 py-8 text-sm text-[#6F6A78]">No event plans in planning or live status.</div>;
 
   return <div className="space-y-8">
     {error && <p role="alert" className="rounded-lg border border-[#E4B9B9] bg-[#FFF0F0] px-4 py-3 text-sm text-[#8B3E3E]">{error}</p>}
@@ -124,8 +124,8 @@ export function EventBoard({ api }: { api: Api }) {
           <div className="flex flex-wrap items-start justify-between gap-4">
             <div><p className="text-[11px] font-bold text-[#8A5DA3]">Event plan</p>
               <h2 className="mt-1 text-2xl font-semibold text-[#301A49]">{plan.title}</h2>
-              <p className="mt-1 text-sm text-[#766682]">{shortDate(plan.start_date)}（{weekday(plan.start_date)}）至 {shortDate(plan.end_date)}（{weekday(plan.end_date)}）· 今日 {shortDate(summary.today)}</p></div>
-            <div className="text-right"><p className="text-4xl font-semibold tabular-nums text-[#432560]">{count.value}</p><p className="text-xs text-[#766682]">{count.note}</p></div>
+              <p className="mt-1 text-sm text-[#6F6A78]">{shortDate(plan.start_date)}（{weekday(plan.start_date)}）至 {shortDate(plan.end_date)}（{weekday(plan.end_date)}）· 今日 {shortDate(summary.today)}</p></div>
+            <div className="text-right"><p className="text-4xl font-semibold tabular-nums text-[#432560]">{count.value}</p><p className="text-xs text-[#6F6A78]">{count.note}</p></div>
           </div>
           <div className="mt-4"><div className="flex justify-between text-xs font-semibold text-[#59426B]"><span>整體進度</span><span>{summary.progress.done}/{summary.progress.total} · {summary.progress.percent}%</span></div>
             <div className="mt-1.5 h-2.5 overflow-hidden rounded-full bg-[#EEE6F3]" role="progressbar" aria-valuenow={summary.progress.percent} aria-valuemin={0} aria-valuemax={100}><div className="h-full rounded-full bg-[#5B3576]" style={{ width: `${summary.progress.percent}%` }} /></div></div>
@@ -144,7 +144,7 @@ export function EventBoard({ api }: { api: Api }) {
         </div>
 
         <section className="rounded-2xl border border-[#DED2E5] bg-[#FFFDFB] p-5">
-          <div className="mb-3 flex flex-wrap items-center justify-between gap-3"><h3 className="text-lg font-semibold text-[#321D4B]">Event Planner 報告</h3>
+          <div className="mb-3 flex flex-wrap items-center justify-between gap-3"><h3 className="text-lg font-semibold text-[#1C1330]">Event Planner 報告</h3>
             <button className={buttonClass} disabled={busy === `ask-${plan.id}`} onClick={() => void askPlanner(plan)}>{busy === `ask-${plan.id}` ? "Starting…" : "叫 Event Planner 而家 check"}</button></div>
           {latest ? <div className="space-y-2 text-sm text-[#3B2A4C]"><p className="font-semibold">{latest.brief.headline}</p><p className="whitespace-pre-line">{latest.brief.summary}</p>
             {latest.brief.suggestions.length > 0 && <ul className="list-disc space-y-1 pl-5">{latest.brief.suggestions.map((text) => <li key={text}>{text}</li>)}</ul>}
@@ -153,7 +153,7 @@ export function EventBoard({ api }: { api: Api }) {
         </section>
 
         <section className="rounded-2xl border border-[#DED2E5] bg-[#FFFDFB] p-5">
-          <h3 className="mb-3 text-lg font-semibold text-[#321D4B]">全部 timeline</h3>
+          <h3 className="mb-3 text-lg font-semibold text-[#1C1330]">全部 timeline</h3>
           <div className="space-y-5">{phases.map((phase) => <div key={phase}><h4 className="mb-1 text-xs font-bold text-[#8A5DA3]">{phase}</h4>
             <ul className="divide-y divide-[#EEE7F1]">{items.filter((item) => item.phase === phase).map((item) => <li key={item.id} className="py-2.5">
               {editing === item.id ? <div className="grid gap-2 md:grid-cols-[2fr_1fr_1fr]">
@@ -166,7 +166,7 @@ export function EventBoard({ api }: { api: Api }) {
               </div> : <div className="grid gap-2 sm:grid-cols-[7.5rem_1fr_auto] sm:items-start">
                 <select aria-label={`Status of ${item.title}`} disabled={busy === item.id} className={`rounded-lg border px-2 py-1.5 text-xs font-semibold ${STATUS[item.status]?.className ?? ""}`} value={item.status} onChange={(event) => void update(item, { status: event.target.value })}>{STATUS_KEYS.map((key) => <option key={key} value={key}>{STATUS[key].label}</option>)}</select>
                 <div><p className={`text-sm font-medium ${item.status === "done" || item.status === "skipped" ? "text-[#8A7A95] line-through" : "text-[#2F1D43]"}`}>{item.title}</p>
-                  <p className="mt-0.5 text-xs text-[#766682]">{[KINDS[item.kind] ?? item.kind, shortDate(item.due_date), item.owner].filter(Boolean).join(" · ")}
+                  <p className="mt-0.5 text-xs text-[#6F6A78]">{[KINDS[item.kind] ?? item.kind, shortDate(item.due_date), item.owner].filter(Boolean).join(" · ")}
                     {item.status === "blocked" && item.blocker ? <span className="text-[#8B2F2F]"> · 卡住：{item.blocker}</span> : null}
                     {item.status === "waiting" && item.waiting_on ? <span className="text-[#6B4E0E]"> · 等緊：{item.waiting_on}</span> : null}
                     {item.notes ? <span> · {item.notes}</span> : null}</p></div>

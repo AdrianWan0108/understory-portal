@@ -174,10 +174,10 @@ export default function AdminProjectsPage() {
           return (
             <section
               key={division}
-              className="overflow-hidden rounded-2xl border border-[#D7CBE0] bg-white"
+              className="overflow-hidden rounded-2xl border border-[#E4DEF0] bg-white"
             >
               <div className="flex items-center justify-between border-b border-[#E4D9EA] bg-[#F8F3FB] px-5 py-4">
-                <h2 className="text-base font-semibold text-[#341F60]">
+                <h2 className="text-base font-semibold text-[#1E1030]">
                   {DIVISION_LABELS[division]}
                 </h2>
                 <span className="rounded-full bg-[#EEE3FA] px-3 py-1 text-xs font-semibold text-[#5F3378]">
@@ -193,13 +193,13 @@ export default function AdminProjectsPage() {
                       className="flex flex-col gap-4 px-5 py-5 xl:flex-row xl:items-center"
                     >
                       <div className="min-w-0 flex-1">
-                        <h3 className="font-semibold text-[#341F60]">
+                        <h3 className="font-semibold text-[#1E1030]">
                           {project.title}
                         </h3>
-                        <p className="mt-1 text-xs leading-5 text-[#75647F]">
+                        <p className="mt-1 text-xs leading-5 text-[#6F6A78]">
                           {project.description || "No description"}
                         </p>
-                        <p className="mt-2 text-xs font-semibold text-[#8B7895]">
+                        <p className="mt-2 text-xs font-semibold text-[#8A8494]">
                           {project.division_task_items?.length ?? 0} items · {project.template_type.replaceAll("_", " ")}
                         </p>
                       </div>
@@ -225,7 +225,7 @@ export default function AdminProjectsPage() {
                       <div className="flex flex-wrap items-center gap-2">
                         <Link
                           href={`/team-hub/projects/${project.id}`}
-                          className="rounded-full bg-[#341F60] px-4 py-2.5 text-xs font-semibold text-white"
+                          className="rounded-full bg-[#1E1030] px-4 py-2.5 text-xs font-semibold text-white"
                         >
                           Open workspace ↗
                         </Link>
@@ -276,7 +276,7 @@ export default function AdminProjectsPage() {
       >
         {editor && (
           <div className="grid gap-4">
-            <label className="text-xs font-semibold text-[#341F60]">
+            <label className="text-xs font-semibold text-[#1E1030]">
               Category
               <select
                 value={editor.division}
@@ -295,7 +295,7 @@ export default function AdminProjectsPage() {
                 ))}
               </select>
             </label>
-            <label className="text-xs font-semibold text-[#341F60]">
+            <label className="text-xs font-semibold text-[#1E1030]">
               Project name
               <input
                 autoFocus
@@ -306,7 +306,7 @@ export default function AdminProjectsPage() {
                 className={`mt-2 ${inputClass}`}
               />
             </label>
-            <label className="text-xs font-semibold text-[#341F60]">
+            <label className="text-xs font-semibold text-[#1E1030]">
               Status
               <select
                 value={editor.status}
@@ -325,7 +325,7 @@ export default function AdminProjectsPage() {
                 ))}
               </select>
             </label>
-            <label className="text-xs font-semibold text-[#341F60]">
+            <label className="text-xs font-semibold text-[#1E1030]">
               Description
               <textarea
                 rows={4}

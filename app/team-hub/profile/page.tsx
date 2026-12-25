@@ -168,15 +168,15 @@ export default function TeamHubProfilePage() {
     <main className="px-5 py-10 sm:px-8 sm:py-14 lg:px-12">
       <div className="mx-auto max-w-3xl">
         <header>
-          <h1 className="text-2xl font-semibold tracking-tight text-[#28154F]">
+          <h1 className="text-2xl font-semibold tracking-tight text-[#1C1330]">
             Profile
           </h1>
-          <p className="mt-1 max-w-2xl text-sm text-[#75647F]">
+          <p className="mt-1 max-w-2xl text-sm text-[#6F6A78]">
             Update the details other Understory teammates see for you.
           </p>
         </header>
 
-        <section className="mt-8 rounded-2xl border border-[#D7CBE0] bg-white p-5 sm:p-6">
+        <section className="mt-8 rounded-2xl border border-[#E4DEF0] bg-white p-5 sm:p-6">
           <div className="flex items-center gap-3">
             {avatarUrl ? (
               <Image
@@ -187,15 +187,15 @@ export default function TeamHubProfilePage() {
                 className="size-12 shrink-0 rounded-full object-cover"
               />
             ) : (
-              <span className="flex size-12 shrink-0 items-center justify-center rounded-full bg-[#341F60] text-sm font-semibold text-white">
+              <span className="flex size-12 shrink-0 items-center justify-center rounded-full bg-[#1E1030] text-sm font-semibold text-white">
                 {(displayName || name || "?").slice(0, 1).toUpperCase()}
               </span>
             )}
             <div className="min-w-0">
-              <p className="truncate text-sm font-semibold text-[#341F60]">
+              <p className="truncate text-sm font-semibold text-[#1E1030]">
                 {displayName || name}
               </p>
-              <p className="text-[11px] text-[#8B7895]">Synced from Slack</p>
+              <p className="text-[11px] text-[#8A8494]">Synced from Slack</p>
             </div>
           </div>
 
@@ -221,14 +221,14 @@ export default function TeamHubProfilePage() {
         <PrivateProfileCard />
 
         {isOwner && (
-          <section className="mt-8 rounded-2xl border border-[#D7CBE0] bg-white p-5 sm:p-6">
+          <section className="mt-8 rounded-2xl border border-[#E4DEF0] bg-white p-5 sm:p-6">
             <p className="text-xs font-bold text-[#7D4698]">
               Owner access
             </p>
-            <h2 className="mt-2 text-lg font-semibold text-[#341F60]">
+            <h2 className="mt-2 text-lg font-semibold text-[#1E1030]">
               Team directory
             </h2>
-            <p className="mt-2 text-sm leading-6 text-[#75647F]">
+            <p className="mt-2 text-sm leading-6 text-[#6F6A78]">
               Edit any teammate&apos;s name, email, or title.
             </p>
 
@@ -254,10 +254,10 @@ export default function TeamHubProfilePage() {
                       className="flex flex-wrap items-center justify-between gap-3 py-3.5"
                     >
                       <div className="min-w-0">
-                        <p className="truncate text-sm font-semibold text-[#341F60]">
+                        <p className="truncate text-sm font-semibold text-[#1E1030]">
                           {row.full_name}
                         </p>
-                        <p className="mt-0.5 truncate text-xs text-[#8B7895]">
+                        <p className="mt-0.5 truncate text-xs text-[#8A8494]">
                           {row.title || "No title"} ·{" "}
                           {row.email || "No email"}
                         </p>
@@ -273,7 +273,7 @@ export default function TeamHubProfilePage() {
                   ))}
                 </ul>
               ) : (
-                <div className="rounded-2xl border border-dashed border-[#D7CBE0] bg-[#FFFDF8] px-5 py-8 text-center text-sm leading-6 text-[#75647F]">
+                <div className="rounded-2xl border border-dashed border-[#E4DEF0] bg-[#FFFDF8] px-5 py-8 text-center text-sm leading-6 text-[#6F6A78]">
                   No team profiles found.
                 </div>
               )}
@@ -283,7 +283,7 @@ export default function TeamHubProfilePage() {
       </div>
 
       {isOwner && editingProfile && (
-        <div className="fixed inset-0 z-[100] flex items-center justify-center overflow-y-auto bg-[#28154F]/60 px-4 py-8 backdrop-blur-sm">
+        <div className="fixed inset-0 z-[100] flex items-center justify-center overflow-y-auto bg-[#1C1330]/60 px-4 py-8 backdrop-blur-sm">
           <button
             type="button"
             aria-label="Close edit profile"
@@ -303,7 +303,7 @@ export default function TeamHubProfilePage() {
                 </p>
                 <h2
                   id="edit-profile-title"
-                  className="mt-1 text-xl font-semibold text-[#28154F]"
+                  className="mt-1 text-xl font-semibold text-[#1C1330]"
                 >
                   Edit {editingProfile.full_name}
                 </h2>
@@ -311,7 +311,7 @@ export default function TeamHubProfilePage() {
               <button
                 type="button"
                 onClick={() => setEditingProfile(null)}
-                className="flex size-9 shrink-0 items-center justify-center rounded-full border border-[#D7CBE0] bg-white text-lg text-[#695677] transition hover:bg-[#EEE3FA]"
+                className="flex size-9 shrink-0 items-center justify-center rounded-full border border-[#E4DEF0] bg-white text-lg text-[#6F6A78] transition hover:bg-[#EEE3FA]"
               >
                 ×<span className="sr-only">Close</span>
               </button>

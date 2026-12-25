@@ -212,11 +212,11 @@ export function MyWorkPanel({
     >
       <header className="flex flex-wrap items-center justify-between gap-3 border-b border-[#EFEAF2] px-5 py-3.5">
         <div className="flex items-baseline gap-3">
-          <h2 id="my-work-title" className="text-base font-semibold text-[#28154F]">
+          <h2 id="my-work-title" className="text-base font-semibold text-[#1C1330]">
             {scope === "mine" ? "My work" : "Team · late or due this week"}
           </h2>
           {rows && (
-            <p className="text-sm text-[#7A6B85]">
+            <p className="text-sm text-[#6F6A78]">
               {overdue > 0 && (
                 <span className="font-semibold text-[var(--danger-ink)]">
                   {overdue} overdue
@@ -254,7 +254,7 @@ export function MyWorkPanel({
           ))}
         </div>
       ) : rows.length === 0 ? (
-        <p className="px-5 py-8 text-center text-sm text-[#7A6B85]">
+        <p className="px-5 py-8 text-center text-sm text-[#6F6A78]">
           {scope === "mine"
             ? "Nothing is assigned to you right now."
             : "Nothing is late or due this week."}
@@ -272,7 +272,7 @@ export function MyWorkPanel({
                 <div className="flex items-center justify-between px-5 pb-1 pt-3">
                   <h3
                     className={`text-xs font-semibold ${
-                      key === "overdue" ? "text-[var(--danger-ink)]" : "text-[#7A6B85]"
+                      key === "overdue" ? "text-[var(--danger-ink)]" : "text-[#6F6A78]"
                     }`}
                   >
                     {label} <span className="font-normal">· {bucketRows.length}</span>
@@ -281,7 +281,7 @@ export function MyWorkPanel({
                     <button
                       type="button"
                       onClick={() => setShowLater((current) => !current)}
-                      className="text-xs text-[#7A6B85] hover:text-[#28154F] hover:underline"
+                      className="text-xs text-[#6F6A78] hover:text-[#1C1330] hover:underline"
                     >
                       {showLater ? "Hide" : "Show"}
                     </button>
@@ -295,13 +295,13 @@ export function MyWorkPanel({
                         className="flex items-center gap-3 px-5 py-1.5 hover:bg-[#FAF8FB]"
                       >
                         <StatusDot tone={ITEM_STATUS_META[row.status].tone} />
-                        <span className="min-w-0 flex-1 truncate text-sm text-[#28154F]">
+                        <span className="min-w-0 flex-1 truncate text-sm text-[#1C1330]">
                           {row.title}
                         </span>
-                        <span className="hidden w-40 shrink-0 truncate text-xs text-[#7A6B85] sm:block">
+                        <span className="hidden w-40 shrink-0 truncate text-xs text-[#6F6A78] sm:block">
                           {row.clientName}
                         </span>
-                        <span className="hidden w-32 shrink-0 truncate text-xs text-[#7A6B85] md:block">
+                        <span className="hidden w-32 shrink-0 truncate text-xs text-[#6F6A78] md:block">
                           {ITEM_STATUS_META[row.status].label}
                         </span>
                         {scope === "team" && (
@@ -313,7 +313,7 @@ export function MyWorkPanel({
                           className={`w-24 shrink-0 text-right text-xs tabular-nums ${
                             key === "overdue"
                               ? "font-semibold text-[var(--danger-ink)]"
-                              : "text-[#7A6B85]"
+                              : "text-[#6F6A78]"
                           }`}
                         >
                           {row.dueDate ? relativeDueLabel(row.dueDate, today) : "—"}

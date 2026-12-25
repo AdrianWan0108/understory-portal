@@ -14,12 +14,12 @@ export function AdminPageHeader({
   action?: React.ReactNode;
 }) {
   return (
-    <header className="flex flex-col gap-5 border-b border-[#D7CBE0] pb-7 sm:flex-row sm:items-end sm:justify-between">
+    <header className="flex flex-col gap-5 border-b border-[#E4DEF0] pb-7 sm:flex-row sm:items-end sm:justify-between">
       <div>
         <p className="text-xs font-bold text-[#7D4698]">
           {eyebrow ?? "Understory admin"}
         </p>
-        <h1 className="mt-2 text-3xl font-semibold tracking-[-0.04em] text-[#28154F] sm:text-4xl">
+        <h1 className="mt-2 text-3xl font-semibold tracking-[-0.04em] text-[#1C1330] sm:text-4xl">
           {title}
         </h1>
         <p className="mt-3 max-w-2xl text-sm leading-6 text-[#6C5A78]">
@@ -39,7 +39,7 @@ export function AdminButton({
   tone?: "primary" | "secondary" | "danger";
 }) {
   const styles = {
-    primary: "bg-[#341F60] text-white hover:bg-[#28154F]",
+    primary: "bg-[#1E1030] text-white hover:bg-[#1C1330]",
     secondary:
       "border border-[#CDBAD9] bg-white text-[#5F3378] hover:bg-[#EEE3FA]",
     danger:
@@ -58,7 +58,7 @@ export function AdminButton({
 
 export function AdminEmpty({ children }: { children: React.ReactNode }) {
   return (
-    <div className="rounded-2xl border border-dashed border-[#CDBAD9] bg-white px-6 py-12 text-center text-sm text-[#75647F]">
+    <div className="rounded-2xl border border-dashed border-[#CDBAD9] bg-white px-6 py-12 text-center text-sm text-[#6F6A78]">
       {children}
     </div>
   );
@@ -87,7 +87,7 @@ export function AdminMessage({
 }
 
 export const inputClass =
-  "w-full rounded-xl border border-[#CDBAD9] bg-white px-3.5 py-2.5 text-sm text-[#341F60] placeholder:text-[#AA98B4] focus:border-[#7D4698] focus:outline-none focus:ring-2 focus:ring-[#EEE3FA]";
+  "w-full rounded-xl border border-[#CDBAD9] bg-white px-3.5 py-2.5 text-sm text-[#1E1030] placeholder:text-[#AA98B4] focus:border-[#7D4698] focus:outline-none focus:ring-2 focus:ring-[#EEE3FA]";
 
 type AdminModalProps = {
   open: boolean;
@@ -132,7 +132,7 @@ export function AdminModal({
   };
 
   return (
-    <div className="fixed inset-0 z-[100] flex items-center justify-center overflow-y-auto bg-[#28154F]/60 px-4 py-8 backdrop-blur-sm">
+    <div className="fixed inset-0 z-[100] flex items-center justify-center overflow-y-auto bg-[#1C1330]/60 px-4 py-8 backdrop-blur-sm">
       <button
         type="button"
         aria-label="Close dialog"
@@ -154,12 +154,12 @@ export function AdminModal({
             </p>
             <h2
               id="admin-modal-title"
-              className="mt-1 text-xl font-semibold tracking-[-0.025em] text-[#28154F]"
+              className="mt-1 text-xl font-semibold tracking-[-0.025em] text-[#1C1330]"
             >
               {title}
             </h2>
             {description && (
-              <p className="mt-2 text-sm leading-6 text-[#75647F]">
+              <p className="mt-2 text-sm leading-6 text-[#6F6A78]">
                 {description}
               </p>
             )}
@@ -169,7 +169,7 @@ export function AdminModal({
             aria-label="Close dialog"
             disabled={isSaving}
             onClick={onClose}
-            className="flex size-9 shrink-0 items-center justify-center rounded-full border border-[#D7CBE0] bg-white text-lg text-[#695677] transition hover:bg-[#EEE3FA] hover:text-[#341F60] disabled:opacity-45"
+            className="flex size-9 shrink-0 items-center justify-center rounded-full border border-[#E4DEF0] bg-white text-lg text-[#6F6A78] transition hover:bg-[#EEE3FA] hover:text-[#1E1030] disabled:opacity-45"
           >
             ×
           </button>
@@ -230,7 +230,7 @@ export function AdminConfirmDialog({
   if (!open) return null;
 
   return (
-    <div className="fixed inset-0 z-[110] flex items-center justify-center bg-[#28154F]/60 px-4 py-8 backdrop-blur-sm">
+    <div className="fixed inset-0 z-[110] flex items-center justify-center bg-[#1C1330]/60 px-4 py-8 backdrop-blur-sm">
       <button
         type="button"
         aria-label="Cancel deletion"
@@ -251,13 +251,13 @@ export function AdminConfirmDialog({
         </span>
         <h2
           id="admin-confirm-title"
-          className="mt-5 text-xl font-semibold text-[#28154F]"
+          className="mt-5 text-xl font-semibold text-[#1C1330]"
         >
           {title}
         </h2>
         <p
           id="admin-confirm-description"
-          className="mt-2 text-sm leading-6 text-[#75647F]"
+          className="mt-2 text-sm leading-6 text-[#6F6A78]"
         >
           {description}
         </p>

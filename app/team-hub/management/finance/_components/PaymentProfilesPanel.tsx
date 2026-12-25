@@ -157,15 +157,15 @@ export function PaymentProfilesPanel() {
 
   return (
     <>
-      <section className="mt-8 overflow-hidden rounded-2xl border border-[#D7CBE0] bg-white">
+      <section className="mt-8 overflow-hidden rounded-2xl border border-[#E4DEF0] bg-white">
         <header className="border-b border-[#E7DDEB] bg-[#FFFDF8] px-5 py-5 sm:px-6">
           <p className="text-xs font-bold text-[#7D4698]">
             Restricted payment data
           </p>
-          <h2 className="mt-1 text-xl font-semibold text-[#341F60]">
+          <h2 className="mt-1 text-xl font-semibold text-[#1E1030]">
             Staff payment profiles
           </h2>
-          <p className="mt-1 text-sm leading-6 text-[#75647F]">
+          <p className="mt-1 text-sm leading-6 text-[#6F6A78]">
             Encrypted at rest. Staff can reveal their own record but cannot edit it.
           </p>
         </header>
@@ -189,10 +189,10 @@ export function PaymentProfilesPanel() {
                 className="flex flex-wrap items-center justify-between gap-4 px-5 py-4 sm:px-6"
               >
                 <div>
-                  <p className="text-sm font-semibold text-[#341F60]">
+                  <p className="text-sm font-semibold text-[#1E1030]">
                     {profile.name}
                   </p>
-                  <p className="mt-1 text-xs text-[#8B7895]">
+                  <p className="mt-1 text-xs text-[#8A8494]">
                     {profile.title || "Staff"} ·{" "}
                     {profile.details ? "Payment profile ready" : "Setup required"}
                   </p>
@@ -234,7 +234,7 @@ export function PaymentProfilesPanel() {
               ["swiftCode", "SWIFT code"],
               ["accountNumber", "Account number"],
             ] as const).map(([field, label]) => (
-              <label key={field} className="text-xs font-semibold text-[#341F60]">
+              <label key={field} className="text-xs font-semibold text-[#1E1030]">
                 {label}
                 <input
                   value={editor.details[field]}
@@ -252,7 +252,7 @@ export function PaymentProfilesPanel() {
               ["postalCode", "Postal code"],
               ["country", "Country"],
             ] as const).map(([field, label]) => (
-              <label key={field} className="text-xs font-semibold text-[#341F60]">
+              <label key={field} className="text-xs font-semibold text-[#1E1030]">
                 {label}
                 <input
                   value={editor.details.payeeAddress[field]}
@@ -262,7 +262,7 @@ export function PaymentProfilesPanel() {
                 />
               </label>
             ))}
-            <label className="text-xs font-semibold text-[#341F60] sm:col-span-2">
+            <label className="text-xs font-semibold text-[#1E1030] sm:col-span-2">
               Branch address (optional)
               <input
                 value={editor.details.branchAddress}

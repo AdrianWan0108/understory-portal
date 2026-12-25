@@ -212,7 +212,7 @@ export default function AdminDocumentsPage() {
       />
       <AdminMessage error={error} success={success} />
 
-      <section className="mt-7 rounded-2xl border border-[#D7CBE0] bg-white p-5">
+      <section className="mt-7 rounded-2xl border border-[#E4DEF0] bg-white p-5">
         <h2 className="text-lg font-semibold">Add document</h2>
         <div className="mt-4 flex gap-2">
           {(["pdf", "google"] as const).map((value) => (
@@ -221,7 +221,7 @@ export default function AdminDocumentsPage() {
               onClick={() => setMode(value)}
               className={`rounded-full px-4 py-2 text-xs font-semibold ${
                 mode === value
-                  ? "bg-[#341F60] text-white"
+                  ? "bg-[#1E1030] text-white"
                   : "bg-[#EEE3FA] text-[#5F3378]"
               }`}
             >
@@ -290,7 +290,7 @@ export default function AdminDocumentsPage() {
           documents.map((document) => (
             <article
               key={document.id}
-              className="rounded-xl border border-[#D7CBE0] bg-white p-5"
+              className="rounded-xl border border-[#E4DEF0] bg-white p-5"
             >
               <span className="rounded-full bg-[#EEE3FA] px-2.5 py-1 text-xs font-bold uppercase text-[#5F3378]">
                 {document.source_type.replace("_", " ")}
@@ -298,7 +298,7 @@ export default function AdminDocumentsPage() {
               <h2 className="mt-4 font-semibold">
                 {document.file_name || "Untitled document"}
               </h2>
-              <p className="mt-1 text-xs text-[#75647F]">
+              <p className="mt-1 text-xs text-[#6F6A78]">
                 {document.category}
               </p>
               <div className="mt-5 flex flex-wrap gap-2">
@@ -307,7 +307,7 @@ export default function AdminDocumentsPage() {
                     href={document.google_link ?? document.file_url ?? "#"}
                     target="_blank"
                     rel="noreferrer"
-                    className="rounded-full bg-[#341F60] px-4 py-2.5 text-xs font-semibold text-white"
+                    className="rounded-full bg-[#1E1030] px-4 py-2.5 text-xs font-semibold text-white"
                   >
                     Open ↗
                   </a>
@@ -353,7 +353,7 @@ export default function AdminDocumentsPage() {
       >
         {editor && (
           <div className="grid gap-4">
-            <label className="text-xs font-semibold text-[#341F60]">
+            <label className="text-xs font-semibold text-[#1E1030]">
               Document name
               <input
                 autoFocus
@@ -364,7 +364,7 @@ export default function AdminDocumentsPage() {
                 className={`mt-2 ${inputClass}`}
               />
             </label>
-            <label className="text-xs font-semibold text-[#341F60]">
+            <label className="text-xs font-semibold text-[#1E1030]">
               Category
               <select
                 value={editor.category}

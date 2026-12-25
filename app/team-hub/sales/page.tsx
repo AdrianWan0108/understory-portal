@@ -320,24 +320,24 @@ export default function TeamHubSalesPage() {
       <div className="mx-auto max-w-6xl">
         <section className="flex flex-col justify-between gap-6 sm:flex-row sm:items-end">
           <div>
-            <h1 className="text-2xl font-semibold tracking-tight text-[#28154F]">
+            <h1 className="text-2xl font-semibold tracking-tight text-[#1C1330]">
               Sales
             </h1>
-            <p className="mt-1 max-w-2xl text-sm text-[#75647F]">
+            <p className="mt-1 max-w-2xl text-sm text-[#6F6A78]">
               Track prospecting clients, what stage they&apos;re at, the
               service they need, and quote status.
             </p>
           </div>
           <div className="flex items-end gap-3">
             {!isLoading && (
-              <div className="rounded-xl border border-[#D7CBE0] bg-white px-5 py-4">
-                <p className="text-xs font-bold text-[#8B7895]">
+              <div className="rounded-xl border border-[#E4DEF0] bg-white px-5 py-4">
+                <p className="text-xs font-bold text-[#8A8494]">
                   Active pipeline
                 </p>
-                <p className="mt-1 text-2xl font-semibold text-[#341F60]">
+                <p className="mt-1 text-2xl font-semibold text-[#1E1030]">
                   {activeProspects.length}
                 </p>
-                <p className="mt-1 text-[11px] text-[#8B7895]">
+                <p className="mt-1 text-[11px] text-[#8A8494]">
                   {formatCurrency(quotedValue)} quoted
                 </p>
               </div>
@@ -359,7 +359,7 @@ export default function TeamHubSalesPage() {
 
         <section className="mt-9 space-y-8">
           {isLoading ? (
-            <div className="h-52 animate-pulse rounded-2xl border border-[#D7CBE0] bg-white" />
+            <div className="h-52 animate-pulse rounded-2xl border border-[#E4DEF0] bg-white" />
           ) : groups.length ? (
             groups.map((group) => (
               <div key={group.stage}>
@@ -369,7 +369,7 @@ export default function TeamHubSalesPage() {
                   >
                     {STAGE_LABELS[group.stage]}
                   </span>
-                  <span className="text-xs text-[#8B7895]">
+                  <span className="text-xs text-[#8A8494]">
                     {group.rows.length} prospect
                     {group.rows.length === 1 ? "" : "s"}
                   </span>
@@ -378,7 +378,7 @@ export default function TeamHubSalesPage() {
                   {group.rows.map((prospect) => (
                     <article
                       key={prospect.id}
-                      className="overflow-hidden rounded-2xl border border-[#D7CBE0] bg-white"
+                      className="overflow-hidden rounded-2xl border border-[#E4DEF0] bg-white"
                     >
                       {prospect.preview_image_url ? (
                         <img
@@ -392,13 +392,13 @@ export default function TeamHubSalesPage() {
                         </div>
                       )}
                       <div className="p-5">
-                        <h2 className="text-lg font-semibold text-[#341F60]">
+                        <h2 className="text-lg font-semibold text-[#1E1030]">
                           {prospect.client_name}
                         </h2>
                         {(prospect.contact_name ||
                           prospect.contact_email ||
                           prospect.contact_phone) && (
-                          <p className="mt-1 text-xs text-[#75647F]">
+                          <p className="mt-1 text-xs text-[#6F6A78]">
                             {[
                               prospect.contact_name,
                               prospect.contact_email,
@@ -409,12 +409,12 @@ export default function TeamHubSalesPage() {
                           </p>
                         )}
                         {prospect.service_needed && (
-                          <p className="mt-3 text-sm leading-5 text-[#28154F]">
+                          <p className="mt-3 text-sm leading-5 text-[#1C1330]">
                             <span className="font-semibold">Service: </span>
                             {prospect.service_needed}
                           </p>
                         )}
-                        <p className="mt-2 text-sm leading-5 text-[#28154F]">
+                        <p className="mt-2 text-sm leading-5 text-[#1C1330]">
                           <span className="font-semibold">Quote: </span>
                           {prospect.quote_sent
                             ? `Sent${
@@ -432,11 +432,11 @@ export default function TeamHubSalesPage() {
                         </p>
                         {(prospect.expected_resources ||
                           prospect.expected_cost != null) && (
-                          <p className="mt-2 text-sm leading-5 text-[#28154F]">
+                          <p className="mt-2 text-sm leading-5 text-[#1C1330]">
                             <span className="font-semibold">Resources: </span>
                             {prospect.expected_resources || "—"}
                             {prospect.expected_cost != null && (
-                              <span className="text-[#75647F]">
+                              <span className="text-[#6F6A78]">
                                 {" "}
                                 (est. {formatCurrency(Number(prospect.expected_cost))})
                               </span>
@@ -444,11 +444,11 @@ export default function TeamHubSalesPage() {
                           </p>
                         )}
                         {prospect.notes && (
-                          <p className="mt-3 whitespace-pre-wrap text-xs leading-5 text-[#75647F]">
+                          <p className="mt-3 whitespace-pre-wrap text-xs leading-5 text-[#6F6A78]">
                             {prospect.notes}
                           </p>
                         )}
-                        <p className="mt-4 text-xs text-[#8B7895]">
+                        <p className="mt-4 text-xs text-[#8A8494]">
                           Added{" "}
                           {new Date(prospect.created_at).toLocaleDateString(
                             "en-CA",
@@ -483,7 +483,7 @@ export default function TeamHubSalesPage() {
               <p className="text-sm font-semibold text-[#5F4D70]">
                 No prospects yet.
               </p>
-              <p className="mt-1 text-xs text-[#8B7895]">
+              <p className="mt-1 text-xs text-[#8A8494]">
                 Add the first prospecting client above.
               </p>
             </div>
@@ -506,7 +506,7 @@ export default function TeamHubSalesPage() {
       >
         {editor && (
           <div className="grid gap-4 sm:grid-cols-2">
-            <label className="text-xs font-semibold text-[#341F60] sm:col-span-2">
+            <label className="text-xs font-semibold text-[#1E1030] sm:col-span-2">
               Client name
               <input
                 value={editor.clientName}
@@ -516,7 +516,7 @@ export default function TeamHubSalesPage() {
                 className={`mt-2 ${teamInputClass}`}
               />
             </label>
-            <label className="text-xs font-semibold text-[#341F60]">
+            <label className="text-xs font-semibold text-[#1E1030]">
               Contact name
               <input
                 value={editor.contactName}
@@ -526,7 +526,7 @@ export default function TeamHubSalesPage() {
                 className={`mt-2 ${teamInputClass}`}
               />
             </label>
-            <label className="text-xs font-semibold text-[#341F60]">
+            <label className="text-xs font-semibold text-[#1E1030]">
               Contact email
               <input
                 type="email"
@@ -537,7 +537,7 @@ export default function TeamHubSalesPage() {
                 className={`mt-2 ${teamInputClass}`}
               />
             </label>
-            <label className="text-xs font-semibold text-[#341F60]">
+            <label className="text-xs font-semibold text-[#1E1030]">
               Contact phone
               <input
                 value={editor.contactPhone}
@@ -547,7 +547,7 @@ export default function TeamHubSalesPage() {
                 className={`mt-2 ${teamInputClass}`}
               />
             </label>
-            <label className="text-xs font-semibold text-[#341F60]">
+            <label className="text-xs font-semibold text-[#1E1030]">
               Stage
               <select
                 value={editor.stage}
@@ -566,7 +566,7 @@ export default function TeamHubSalesPage() {
                 ))}
               </select>
             </label>
-            <label className="text-xs font-semibold text-[#341F60] sm:col-span-2">
+            <label className="text-xs font-semibold text-[#1E1030] sm:col-span-2">
               Service needed
               <input
                 value={editor.serviceNeeded}
@@ -577,7 +577,7 @@ export default function TeamHubSalesPage() {
                 className={`mt-2 ${teamInputClass}`}
               />
             </label>
-            <label className="flex items-center gap-2 text-xs font-semibold text-[#341F60]">
+            <label className="flex items-center gap-2 text-xs font-semibold text-[#1E1030]">
               <input
                 type="checkbox"
                 checked={editor.quoteSent}
@@ -588,7 +588,7 @@ export default function TeamHubSalesPage() {
               />
               Quote sent
             </label>
-            <label className="text-xs font-semibold text-[#341F60]">
+            <label className="text-xs font-semibold text-[#1E1030]">
               Quote amount (CAD)
               <input
                 type="number"
@@ -601,7 +601,7 @@ export default function TeamHubSalesPage() {
                 className={`mt-2 ${teamInputClass}`}
               />
             </label>
-            <label className="text-xs font-semibold text-[#341F60] sm:col-span-2">
+            <label className="text-xs font-semibold text-[#1E1030] sm:col-span-2">
               Expected resources
               <textarea
                 rows={2}
@@ -616,7 +616,7 @@ export default function TeamHubSalesPage() {
                 className={`mt-2 resize-y ${teamInputClass}`}
               />
             </label>
-            <label className="text-xs font-semibold text-[#341F60]">
+            <label className="text-xs font-semibold text-[#1E1030]">
               Expected cost (CAD)
               <input
                 type="number"
@@ -629,7 +629,7 @@ export default function TeamHubSalesPage() {
                 className={`mt-2 ${teamInputClass}`}
               />
             </label>
-            <label className="text-xs font-semibold text-[#341F60] sm:col-span-2">
+            <label className="text-xs font-semibold text-[#1E1030] sm:col-span-2">
               Notes
               <textarea
                 rows={3}
@@ -640,7 +640,7 @@ export default function TeamHubSalesPage() {
                 className={`mt-2 resize-y ${teamInputClass}`}
               />
             </label>
-            <label className="text-xs font-semibold text-[#341F60] sm:col-span-2">
+            <label className="text-xs font-semibold text-[#1E1030] sm:col-span-2">
               Preview image
               <input
                 type="file"
@@ -655,7 +655,7 @@ export default function TeamHubSalesPage() {
                 className={`mt-2 ${teamInputClass}`}
               />
               {editor.record?.preview_image_url && !editor.imageFile && (
-                <span className="mt-2 flex items-center justify-between gap-3 text-[11px] text-[#75647F]">
+                <span className="mt-2 flex items-center justify-between gap-3 text-[11px] text-[#6F6A78]">
                   {editor.removeImage
                     ? "Image will be removed on save."
                     : "Leave empty to keep the current image."}

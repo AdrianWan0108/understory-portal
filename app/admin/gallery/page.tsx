@@ -144,14 +144,14 @@ export default function AdminGalleryPage() {
           books.map((book, index) => (
             <article
               key={book.id}
-              className="rounded-2xl border border-[#D7CBE0] bg-white p-5"
+              className="rounded-2xl border border-[#E4DEF0] bg-white p-5"
             >
               <div
                 className={`aspect-[3/2] rounded-2xl p-5 text-white ${
-                  index % 2 ? "bg-[#7D4698]" : "bg-[#341F60]"
+                  index % 2 ? "bg-[#7D4698]" : "bg-[#1E1030]"
                 }`}
               >
-                <p className="text-xs text-[#F4CE45]">
+                <p className="text-xs text-[#E9B44C]">
                   Gallery book
                 </p>
                 <h2 className="mt-3 text-xl font-semibold">{book.title}</h2>
@@ -162,7 +162,7 @@ export default function AdminGalleryPage() {
               <div className="mt-4 flex flex-wrap gap-2">
                 <Link
                   href={`/admin/gallery/${book.id}`}
-                  className="rounded-full bg-[#341F60] px-4 py-2.5 text-xs font-semibold text-white"
+                  className="rounded-full bg-[#1E1030] px-4 py-2.5 text-xs font-semibold text-white"
                 >
                   Manage photos
                 </Link>
@@ -206,7 +206,7 @@ export default function AdminGalleryPage() {
       >
         {editor && (
           <div className="grid gap-4">
-            <label className="text-xs font-semibold text-[#341F60]">
+            <label className="text-xs font-semibold text-[#1E1030]">
               Book title
               <input
                 autoFocus

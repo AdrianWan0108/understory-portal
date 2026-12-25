@@ -31,10 +31,10 @@ type Meta = {
 function Detail({ label, value }: { label: string; value: string | null | undefined }) {
   return (
     <div className="rounded-2xl bg-[#F7F1FA] p-4">
-      <dt className="text-xs font-bold text-[#8B7895]">
+      <dt className="text-xs font-bold text-[#8A8494]">
         {label}
       </dt>
-      <dd className="mt-2 break-words text-sm font-semibold leading-6 text-[#341F60]">
+      <dd className="mt-2 break-words text-sm font-semibold leading-6 text-[#1E1030]">
         {value || "Not on file"}
       </dd>
     </div>
@@ -110,16 +110,16 @@ export function PrivateProfileCard() {
   }
 
   return (
-    <section className="mt-8 rounded-2xl border border-[#D7CBE0] bg-white p-5 sm:p-6">
+    <section className="mt-8 rounded-2xl border border-[#E4DEF0] bg-white p-5 sm:p-6">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
           <p className="text-xs font-bold text-[#7D4698]">
             Private &amp; read-only
           </p>
-          <h2 className="mt-2 text-lg font-semibold text-[#341F60]">
+          <h2 className="mt-2 text-lg font-semibold text-[#1E1030]">
             Contact &amp; payment details
           </h2>
-          <p className="mt-2 max-w-xl text-sm leading-6 text-[#75647F]">
+          <p className="mt-2 max-w-xl text-sm leading-6 text-[#6F6A78]">
             Hidden by default. Staff can reveal their own information, but only Finance can change it.
           </p>
         </div>
@@ -144,13 +144,13 @@ export function PrivateProfileCard() {
           {error}
         </p>
       ) : !meta?.configured ? (
-        <p className="mt-5 rounded-xl border border-[#E2D6E8] bg-[#FAF7FC] px-4 py-3 text-sm text-[#75647F]">
+        <p className="mt-5 rounded-xl border border-[#E2D6E8] bg-[#FAF7FC] px-4 py-3 text-sm text-[#6F6A78]">
           Finance has not added private payment details for this profile yet.
         </p>
       ) : details ? (
         <div className="mt-6 space-y-6">
           <div>
-            <h3 className="text-sm font-semibold text-[#341F60]">Personal details</h3>
+            <h3 className="text-sm font-semibold text-[#1E1030]">Personal details</h3>
             <dl className="mt-3 grid gap-3 sm:grid-cols-2">
               <Detail label="Legal name" value={details.legalName} />
               <Detail label="Phone number" value={details.phoneNumber} />
@@ -170,7 +170,7 @@ export function PrivateProfileCard() {
             </dl>
           </div>
           <div>
-            <h3 className="text-sm font-semibold text-[#341F60]">Bank details</h3>
+            <h3 className="text-sm font-semibold text-[#1E1030]">Bank details</h3>
             <dl className="mt-3 grid gap-3 sm:grid-cols-2">
               <Detail label="Bank" value={details.bankName} />
               <Detail label="Institution number" value={details.institutionNumber} />
@@ -181,7 +181,7 @@ export function PrivateProfileCard() {
         </div>
       ) : meta.accessCodeReady ? (
         <form onSubmit={reveal} className="mt-5 rounded-2xl border border-[#E2D6E8] bg-[#FAF7FC] p-4">
-          <label className="block text-xs font-semibold text-[#341F60]">
+          <label className="block text-xs font-semibold text-[#1E1030]">
             Private-details password
             <input
               type="password"
@@ -193,7 +193,7 @@ export function PrivateProfileCard() {
             />
           </label>
           <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
-            <p className="text-xs text-[#8B7895]">
+            <p className="text-xs text-[#8A8494]">
               Phone on file: {meta.phoneMasked}
             </p>
             <TeamButton type="submit" disabled={!accessCode || isRevealing}>

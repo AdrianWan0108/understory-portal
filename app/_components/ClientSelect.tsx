@@ -225,8 +225,8 @@ export function ClientSelect({
 
   const triggerTones = {
     light:
-      "border-[#CDBAD9] bg-white text-[#341F60] hover:border-[#A984BC] focus-visible:border-[#7D4698] focus-visible:ring-[#EEE3FA]",
-    dark: "border-white/25 bg-white/10 text-white hover:bg-white/15 focus-visible:border-[#F4CE45] focus-visible:ring-white/15",
+      "border-[#CDBAD9] bg-white text-[#1E1030] hover:border-[#A984BC] focus-visible:border-[#7D4698] focus-visible:ring-[#EEE3FA]",
+    dark: "border-white/25 bg-white/10 text-white hover:bg-white/15 focus-visible:border-[#E9B44C] focus-visible:ring-white/15",
     themed:
       "border-[var(--input)] bg-[var(--card)] text-[var(--foreground)] hover:border-[var(--primary)] focus-visible:border-[var(--primary)] focus-visible:ring-[var(--muted)]",
   };
@@ -245,7 +245,7 @@ export function ClientSelect({
       : {
           list: "border-[#E4DCEB] bg-white",
           active: "bg-[#F3EEF7]",
-          selected: "font-semibold text-[#28154F]",
+          selected: "font-semibold text-[#1C1330]",
           idle: "text-[#3A3245]",
           check: "text-[#7D4698]",
           divider: "border-[#ECE6F1]",

@@ -238,10 +238,10 @@ export default function AdminInvoicesPage() {
         description={`Create and manage invoice records published to ${clientName ?? "this client"}.`}
         action={
           <div className="text-right">
-            <p className="text-xs font-bold text-[#8B7895]">
+            <p className="text-xs font-bold text-[#8A8494]">
               Client portal outstanding
             </p>
-            <p className="mt-1 text-2xl font-semibold text-[#341F60]">
+            <p className="mt-1 text-2xl font-semibold text-[#1E1030]">
               ${totalOutstanding.toLocaleString("en-CA", {
                 minimumFractionDigits: 2,
                 maximumFractionDigits: 2,
@@ -251,7 +251,7 @@ export default function AdminInvoicesPage() {
         }
       />
       <AdminMessage error={error} success={success} />
-      <section className="mt-7 rounded-2xl border border-[#D7CBE0] bg-white p-5">
+      <section className="mt-7 rounded-2xl border border-[#E4DEF0] bg-white p-5">
         <h2 className="text-lg font-semibold">Upload invoice</h2>
         <div className="mt-4 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
           <label className="text-xs font-semibold">
@@ -305,7 +305,7 @@ export default function AdminInvoicesPage() {
             >
               Set Net 15
             </AdminButton>
-            <p className="mt-2 text-xs text-[#75647F]">
+            <p className="mt-2 text-xs text-[#6F6A78]">
               {dueDate || "Not calculated"}
             </p>
           </div>
@@ -344,13 +344,13 @@ export default function AdminInvoicesPage() {
           invoices.map((invoice) => (
             <article
               key={invoice.id}
-              className="flex flex-col gap-4 rounded-xl border border-[#D7CBE0] bg-white p-5 lg:flex-row lg:items-center"
+              className="flex flex-col gap-4 rounded-xl border border-[#E4DEF0] bg-white p-5 lg:flex-row lg:items-center"
             >
               <div className="min-w-0 flex-1">
                 <h2 className="font-semibold">
                   Invoice {invoice.invoice_number}
                 </h2>
-                <p className="mt-1 text-sm text-[#75647F]">
+                <p className="mt-1 text-sm text-[#6F6A78]">
                   ${Number(invoice.amount).toFixed(2)} CAD · Issued{" "}
                   {invoice.issued_date} · Due {invoice.due_date || "—"}
                 </p>
@@ -375,7 +375,7 @@ export default function AdminInvoicesPage() {
                   href={invoice.file_url}
                   target="_blank"
                   rel="noreferrer"
-                  className="rounded-full bg-[#341F60] px-4 py-2.5 text-center text-xs font-semibold text-white"
+                  className="rounded-full bg-[#1E1030] px-4 py-2.5 text-center text-xs font-semibold text-white"
                 >
                   PDF ↗
                 </a>
@@ -431,7 +431,7 @@ export default function AdminInvoicesPage() {
       >
         {editor && (
           <div className="grid gap-4 sm:grid-cols-2">
-            <label className="text-xs font-semibold text-[#341F60]">
+            <label className="text-xs font-semibold text-[#1E1030]">
               Invoice number
               <input
                 autoFocus
@@ -442,7 +442,7 @@ export default function AdminInvoicesPage() {
                 className={`mt-2 ${inputClass}`}
               />
             </label>
-            <label className="text-xs font-semibold text-[#341F60]">
+            <label className="text-xs font-semibold text-[#1E1030]">
               Amount (CAD)
               <input
                 type="number"
@@ -455,7 +455,7 @@ export default function AdminInvoicesPage() {
                 className={`mt-2 ${inputClass}`}
               />
             </label>
-            <label className="text-xs font-semibold text-[#341F60]">
+            <label className="text-xs font-semibold text-[#1E1030]">
               Status
               <select
                 value={editor.status}
@@ -471,7 +471,7 @@ export default function AdminInvoicesPage() {
                 <option value="received">Received</option>
               </select>
             </label>
-            <label className="text-xs font-semibold text-[#341F60]">
+            <label className="text-xs font-semibold text-[#1E1030]">
               Issued date
               <input
                 type="date"
@@ -482,7 +482,7 @@ export default function AdminInvoicesPage() {
                 className={`mt-2 ${inputClass}`}
               />
             </label>
-            <label className="text-xs font-semibold text-[#341F60]">
+            <label className="text-xs font-semibold text-[#1E1030]">
               Due date
               <input
                 type="date"
@@ -507,7 +507,7 @@ export default function AdminInvoicesPage() {
                 Set due date: Net 15
               </AdminButton>
             </div>
-            <label className="text-xs font-semibold text-[#341F60] sm:col-span-2">
+            <label className="text-xs font-semibold text-[#1E1030] sm:col-span-2">
               Description
               <textarea
                 rows={3}

@@ -282,29 +282,29 @@ export function StaffHoursPanel() {
 
   return (
     <>
-      <section className="mt-8 overflow-hidden rounded-2xl border border-[#D7CBE0] bg-white">
+      <section className="mt-8 overflow-hidden rounded-2xl border border-[#E4DEF0] bg-white">
         <header className="border-b border-[#E7DDEB] bg-[#FFFDF8] px-5 py-5 sm:px-6">
           <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
             <div>
               <p className="text-xs font-bold text-[#7D4698]">
                 Priority workspace
               </p>
-              <h2 className="mt-1 text-xl font-semibold text-[#341F60]">
+              <h2 className="mt-1 text-xl font-semibold text-[#1E1030]">
                 Staff budgets &amp; hours
               </h2>
-              <p className="mt-1 text-sm text-[#75647F]">
+              <p className="mt-1 text-sm text-[#6F6A78]">
                 Monthly allocation, planned capacity, logged time, and
                 estimated labour cost.
               </p>
             </div>
             <div className="flex flex-wrap items-end gap-2">
-              <label className="text-xs font-bold text-[#75647F]">
+              <label className="text-xs font-bold text-[#6F6A78]">
                 Month
                 <input
                   type="month"
                   value={month}
                   onChange={(event) => setMonth(event.target.value)}
-                  className="mt-1 block rounded-xl border border-[#CDBAD9] bg-white px-3.5 py-2 text-sm font-semibold text-[#341F60] focus:border-[#7D4698] focus:outline-none focus:ring-2 focus:ring-[#EEE3FA]"
+                  className="mt-1 block rounded-xl border border-[#CDBAD9] bg-white px-3.5 py-2 text-sm font-semibold text-[#1E1030] focus:border-[#7D4698] focus:outline-none focus:ring-2 focus:ring-[#EEE3FA]"
                 />
               </label>
               <TeamButton
@@ -375,14 +375,14 @@ export function StaffHoursPanel() {
                       : "border-[#E2D7E8] bg-[#FBF8FC]"
                   }`}
                 >
-                  <p className="text-xs font-bold text-[#8B7895]">
+                  <p className="text-xs font-bold text-[#8A8494]">
                     {label}
                   </p>
                   <p
                     className={`mt-2 text-xl font-semibold ${
                       index === 4 && remainingBudget < 0
                         ? "text-[#8B3E3E]"
-                        : "text-[#341F60]"
+                        : "text-[#1E1030]"
                     }`}
                   >
                     {value}
@@ -392,7 +392,7 @@ export function StaffHoursPanel() {
             </div>
 
             <div className="px-5 pb-2 sm:px-6">
-              <div className="flex justify-between text-xs text-[#75647F]">
+              <div className="flex justify-between text-xs text-[#6F6A78]">
                 <span>{monthLabel(month)} capacity</span>
                 <span>{hoursProgress}% logged</span>
               </div>
@@ -420,14 +420,14 @@ export function StaffHoursPanel() {
                   >
                     <div className="flex items-start justify-between gap-4">
                       <div className="flex min-w-0 items-center gap-3">
-                        <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-[#341F60] text-xs font-semibold text-white">
+                        <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-[#1E1030] text-xs font-semibold text-white">
                           {initials(row.name)}
                         </span>
                         <div className="min-w-0">
-                          <h3 className="truncate font-semibold text-[#341F60]">
+                          <h3 className="truncate font-semibold text-[#1E1030]">
                             {row.name}
                           </h3>
-                          <p className="truncate text-xs text-[#8B7895]">
+                          <p className="truncate text-xs text-[#8A8494]">
                             {row.title || "Staff"}
                           </p>
                         </div>
@@ -443,28 +443,28 @@ export function StaffHoursPanel() {
 
                     <dl className="mt-5 grid grid-cols-2 gap-x-4 gap-y-3 text-sm">
                       <div>
-                        <dt className="text-xs text-[#8B7895]">
+                        <dt className="text-xs text-[#8A8494]">
                           Monthly budget
                         </dt>
-                        <dd className="mt-1 font-semibold text-[#341F60]">
+                        <dd className="mt-1 font-semibold text-[#1E1030]">
                           {currency(row.budgetAmount)}
                         </dd>
                       </div>
                       <div>
-                        <dt className="text-xs text-[#8B7895]">
+                        <dt className="text-xs text-[#8A8494]">
                           Hourly rate
                         </dt>
-                        <dd className="mt-1 font-semibold text-[#341F60]">
+                        <dd className="mt-1 font-semibold text-[#1E1030]">
                           {currency(row.hourlyRate)}/h
                         </dd>
                       </div>
                       <div>
-                        <dt className="text-xs text-[#8B7895]">
+                        <dt className="text-xs text-[#8A8494]">
                           Hours
                         </dt>
                         <dd
                           className={`mt-1 font-semibold ${
-                            isOverHours ? "text-[#9A4040]" : "text-[#341F60]"
+                            isOverHours ? "text-[#9A4040]" : "text-[#1E1030]"
                           }`}
                         >
                           {hours(row.loggedHours)}h /{" "}
@@ -472,12 +472,12 @@ export function StaffHoursPanel() {
                         </dd>
                       </div>
                       <div>
-                        <dt className="text-xs text-[#8B7895]">
+                        <dt className="text-xs text-[#8A8494]">
                           Estimated cost
                         </dt>
                         <dd
                           className={`mt-1 font-semibold ${
-                            isOverBudget ? "text-[#9A4040]" : "text-[#341F60]"
+                            isOverBudget ? "text-[#9A4040]" : "text-[#1E1030]"
                           }`}
                         >
                           {currency(row.estimatedCost)}
@@ -496,7 +496,7 @@ export function StaffHoursPanel() {
                       />
                     </div>
                     <div className="mt-3 flex items-center justify-between gap-3 text-xs">
-                      <span className="text-[#8B7895]">
+                      <span className="text-[#8A8494]">
                         {row.plannedHours
                           ? `${row.utilizationPercent}% utilized`
                           : "No plan set"}
@@ -517,10 +517,10 @@ export function StaffHoursPanel() {
             <section className="border-t border-[#E7DDEB]">
               <div className="flex items-center justify-between gap-3 px-5 py-4 sm:px-6">
                 <div>
-                  <h3 className="font-semibold text-[#341F60]">
+                  <h3 className="font-semibold text-[#1E1030]">
                     Time entry ledger
                   </h3>
-                  <p className="mt-0.5 text-xs text-[#8B7895]">
+                  <p className="mt-0.5 text-xs text-[#8A8494]">
                     {snapshot.entries.length} entries in {monthLabel(month)}
                   </p>
                 </div>
@@ -531,7 +531,7 @@ export function StaffHoursPanel() {
               {snapshot.entries.length ? (
                 <div className="overflow-x-auto">
                   <table className="w-full min-w-[760px] text-left text-sm">
-                    <thead className="bg-[#F8F4FA] text-xs text-[#8B7895]">
+                    <thead className="bg-[#F8F4FA] text-xs text-[#8A8494]">
                       <tr>
                         <th className="px-5 py-3 font-bold sm:px-6">Date</th>
                         <th className="px-5 py-3 font-bold">Staff</th>
@@ -545,10 +545,10 @@ export function StaffHoursPanel() {
                     <tbody className="divide-y divide-[#EEE5F1]">
                       {snapshot.entries.map((entry) => (
                         <tr key={entry.id}>
-                          <td className="px-5 py-4 text-[#75647F] sm:px-6">
+                          <td className="px-5 py-4 text-[#6F6A78] sm:px-6">
                             {dateLabel(entry.workDate)}
                           </td>
-                          <td className="px-5 py-4 font-semibold text-[#341F60]">
+                          <td className="px-5 py-4 font-semibold text-[#1E1030]">
                             {entry.staffName}
                           </td>
                           <td className="max-w-sm px-5 py-4">
@@ -556,12 +556,12 @@ export function StaffHoursPanel() {
                               {entry.workLabel}
                             </p>
                             {entry.notes && (
-                              <p className="mt-1 truncate text-xs text-[#8B7895]">
+                              <p className="mt-1 truncate text-xs text-[#8A8494]">
                                 {entry.notes}
                               </p>
                             )}
                           </td>
-                          <td className="px-5 py-4 text-right font-semibold text-[#341F60]">
+                          <td className="px-5 py-4 text-right font-semibold text-[#1E1030]">
                             {hours(entry.hours)}h
                           </td>
                           <td className="px-5 py-4 text-right">
@@ -572,7 +572,7 @@ export function StaffHoursPanel() {
                               className={`text-xs font-semibold ${
                                 deleteId === entry.id
                                   ? "text-[#A23E3E]"
-                                  : "text-[#8B7895] hover:text-[#A23E3E]"
+                                  : "text-[#8A8494] hover:text-[#A23E3E]"
                               }`}
                             >
                               {deleteId === entry.id
@@ -586,7 +586,7 @@ export function StaffHoursPanel() {
                   </table>
                 </div>
               ) : (
-                <p className="px-6 py-10 text-center text-sm text-[#8B7895]">
+                <p className="px-6 py-10 text-center text-sm text-[#8A8494]">
                   No hours have been logged for {monthLabel(month)}.
                 </p>
               )}

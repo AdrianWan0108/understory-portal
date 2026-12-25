@@ -101,7 +101,7 @@ export default function AdminAssetsPage() {
           assets.map((asset) => (
             <article
               key={asset.id}
-              className="overflow-hidden rounded-xl border border-[#D7CBE0] bg-white"
+              className="overflow-hidden rounded-xl border border-[#E4DEF0] bg-white"
             >
               <a href={asset.file_url} target="_blank" rel="noreferrer">
                 {asset.file_type?.startsWith("image/") ? (
@@ -118,7 +118,7 @@ export default function AdminAssetsPage() {
                     className="aspect-[4/3] w-full object-cover"
                   />
                 ) : (
-                  <div className="flex aspect-[4/3] items-center justify-center bg-[#EEE3FA] text-sm text-[#75647F]">
+                  <div className="flex aspect-[4/3] items-center justify-center bg-[#EEE3FA] text-sm text-[#6F6A78]">
                     Open file
                   </div>
                 )}
@@ -127,7 +127,7 @@ export default function AdminAssetsPage() {
                 <h2 className="truncate font-semibold">
                   {asset.file_name || "Untitled asset"}
                 </h2>
-                <p className="mt-1 text-xs text-[#75647F]">
+                <p className="mt-1 text-xs text-[#6F6A78]">
                   Uploaded by {asset.uploaded_by || "Client"}
                 </p>
                 <AdminButton

@@ -186,20 +186,20 @@ export default function AdminAnalyticsPage() {
           Array.from({ length: 3 }, (_, index) => (
             <div
               key={index}
-              className="h-64 animate-pulse rounded-2xl border border-[#D7CBE0] bg-white"
+              className="h-64 animate-pulse rounded-2xl border border-[#E4DEF0] bg-white"
             />
           ))
         ) : reports.length ? (
           reports.map((report, index) => (
             <article
               key={report.id}
-              className="overflow-hidden rounded-2xl border border-[#D7CBE0] bg-white"
+              className="overflow-hidden rounded-2xl border border-[#E4DEF0] bg-white"
             >
               <div
-                className={`aspect-[16/8] p-5 text-white ${index % 2 ? "bg-[#7D4698]" : "bg-[#341F60]"}`}
+                className={`aspect-[16/8] p-5 text-white ${index % 2 ? "bg-[#7D4698]" : "bg-[#1E1030]"}`}
               >
                 <div className="flex items-start justify-between gap-3">
-                  <span className="text-xs font-bold text-[#F4CE45]">
+                  <span className="text-xs font-bold text-[#E9B44C]">
                     Analytics report
                   </span>
                   <span
@@ -220,7 +220,7 @@ export default function AdminAnalyticsPage() {
                 </p>
               </div>
               <div className="p-5">
-                <p className="text-xs leading-5 text-[#75647F]">
+                <p className="text-xs leading-5 text-[#6F6A78]">
                   {report.loom_url ? "Loom added" : "No Loom"} · {report.message ? "Message added" : "No message"}
                 </p>
                 <div className="mt-4 flex flex-wrap gap-2">
@@ -228,7 +228,7 @@ export default function AdminAnalyticsPage() {
                     href={report.google_slides_url}
                     target="_blank"
                     rel="noreferrer"
-                    className="rounded-full bg-[#341F60] px-4 py-2.5 text-xs font-semibold text-white"
+                    className="rounded-full bg-[#1E1030] px-4 py-2.5 text-xs font-semibold text-white"
                   >
                     Open slides ↗
                   </a>
@@ -283,7 +283,7 @@ export default function AdminAnalyticsPage() {
       >
         {editor && (
           <div className="grid gap-5 sm:grid-cols-2">
-            <label className="text-xs font-semibold text-[#341F60]">
+            <label className="text-xs font-semibold text-[#1E1030]">
               Report title
               <input
                 autoFocus
@@ -295,7 +295,7 @@ export default function AdminAnalyticsPage() {
                 placeholder="August 2026 Report"
               />
             </label>
-            <label className="text-xs font-semibold text-[#341F60]">
+            <label className="text-xs font-semibold text-[#1E1030]">
               Report month
               <input
                 type="month"
@@ -306,7 +306,7 @@ export default function AdminAnalyticsPage() {
                 className={`mt-2 ${inputClass}`}
               />
             </label>
-            <label className="text-xs font-semibold text-[#341F60] sm:col-span-2">
+            <label className="text-xs font-semibold text-[#1E1030] sm:col-span-2">
               Google Slides link
               <input
                 value={editor.googleSlidesUrl}
@@ -320,7 +320,7 @@ export default function AdminAnalyticsPage() {
                 Set the deck to “Anyone with the link can view” so it can open inside the client portal.
               </span>
             </label>
-            <label className="text-xs font-semibold text-[#341F60] sm:col-span-2">
+            <label className="text-xs font-semibold text-[#1E1030] sm:col-span-2">
               Loom link <span className="font-normal text-[#8B7995]">(optional)</span>
               <input
                 value={editor.loomUrl}
@@ -331,7 +331,7 @@ export default function AdminAnalyticsPage() {
                 placeholder="https://www.loom.com/share/..."
               />
             </label>
-            <label className="text-xs font-semibold text-[#341F60] sm:col-span-2">
+            <label className="text-xs font-semibold text-[#1E1030] sm:col-span-2">
               Client message <span className="font-normal text-[#8B7995]">(optional)</span>
               <textarea
                 value={editor.message}
@@ -342,14 +342,14 @@ export default function AdminAnalyticsPage() {
                 placeholder="Add context, highlights, or next steps for the client."
               />
             </label>
-            <label className="flex items-center gap-3 rounded-xl border border-[#D7CBE0] bg-[#F7F2FA] px-4 py-3 text-xs font-semibold text-[#341F60] sm:col-span-2">
+            <label className="flex items-center gap-3 rounded-xl border border-[#E4DEF0] bg-[#F7F2FA] px-4 py-3 text-xs font-semibold text-[#1E1030] sm:col-span-2">
               <input
                 type="checkbox"
                 checked={editor.isPublished}
                 onChange={(event) =>
                   setEditor({ ...editor, isPublished: event.target.checked })
                 }
-                className="size-4 accent-[#341F60]"
+                className="size-4 accent-[#1E1030]"
               />
               Publish this report in the client portal
             </label>

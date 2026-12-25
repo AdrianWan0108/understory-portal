@@ -150,7 +150,7 @@ function MemoryPanel({ clientId, clientName, onClose }: { clientId: string; clie
             {(Object.keys(MEMORY_LABELS) as MemoryCategory[]).map((option) => <option key={option} value={option}>{MEMORY_LABELS[option]}</option>)}
           </select>
           <input value={draft} onChange={(event) => setDraft(event.target.value)} maxLength={1000} placeholder="Add something worth remembering…" className="min-w-0 flex-1 rounded-xl border border-[#DCCEC6] px-3 py-2.5 text-xs text-[#3D2B46] outline-none placeholder:text-[#B1A2AC] focus:border-[#D86F50] focus:ring-2 focus:ring-[#FFF0E9]" />
-          <button type="submit" disabled={isSaving || !draft.trim()} className="rounded-xl bg-[#341F60] px-3 text-xs font-semibold text-white disabled:opacity-40">Save</button>
+          <button type="submit" disabled={isSaving || !draft.trim()} className="rounded-xl bg-[#1E1030] px-3 text-xs font-semibold text-white disabled:opacity-40">Save</button>
         </div>
         {error && <p role="alert" className="mt-2 text-[11px] text-[#9B3F3F]">{error}</p>}
       </form>

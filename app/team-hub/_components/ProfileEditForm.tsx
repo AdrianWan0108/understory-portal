@@ -93,7 +93,7 @@ export function ProfileEditForm({
         </p>
       )}
 
-      <label className="block text-xs font-semibold text-[#341F60]">
+      <label className="block text-xs font-semibold text-[#1E1030]">
         Full name
         <input
           type="text"
@@ -116,7 +116,7 @@ export function ProfileEditForm({
         )}
       </label>
 
-      <label className="block text-xs font-semibold text-[#341F60]">
+      <label className="block text-xs font-semibold text-[#1E1030]">
         Email
         <input
           type="email"
@@ -139,7 +139,7 @@ export function ProfileEditForm({
         )}
       </label>
 
-      <label className="block text-xs font-semibold text-[#341F60]">
+      <label className="block text-xs font-semibold text-[#1E1030]">
         Title
         <input
           type="text"

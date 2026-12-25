@@ -114,10 +114,10 @@ export default function TeamHubManagementPage() {
     <main className="px-5 py-10 sm:px-8 sm:py-14 lg:px-12">
       <div className="mx-auto max-w-5xl">
         <header>
-          <h1 className="text-2xl font-semibold tracking-tight text-[#28154F]">
+          <h1 className="text-2xl font-semibold tracking-tight text-[#1C1330]">
             Management
           </h1>
-          <p className="mt-1 max-w-2xl text-sm text-[#75647F]">
+          <p className="mt-1 max-w-2xl text-sm text-[#6F6A78]">
             Open internal management tools available to Understory owners.
           </p>
         </header>
@@ -125,9 +125,9 @@ export default function TeamHubManagementPage() {
         <section className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
           <Link
             href="/team-hub/management/finance"
-            className="group rounded-2xl border border-[#D7CBE0] bg-white p-6 transition hover:border-[#7D4698] hover:shadow-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#7D4698]"
+            className="group rounded-2xl border border-[#E4DEF0] bg-white p-6 transition hover:border-[#7D4698] hover:shadow-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#7D4698]"
           >
-            <span className="flex size-11 items-center justify-center rounded-2xl bg-[#341F60] text-[#F4CE45]">
+            <span className="flex size-11 items-center justify-center rounded-2xl bg-[#1E1030] text-[#E9B44C]">
               <svg
                 aria-hidden="true"
                 className="size-5"
@@ -142,10 +142,10 @@ export default function TeamHubManagementPage() {
                 <path d="M7 9h10M7 13h4M15 13h2M7 16h10" />
               </svg>
             </span>
-            <h2 className="mt-5 text-lg font-semibold text-[#341F60]">
+            <h2 className="mt-5 text-lg font-semibold text-[#1E1030]">
               Finance
             </h2>
-            <p className="mt-2 text-sm leading-6 text-[#75647F]">
+            <p className="mt-2 text-sm leading-6 text-[#6F6A78]">
               Review staff hours, invoice PDF files, budgets, and protected
               payment profiles.
             </p>
@@ -157,9 +157,9 @@ export default function TeamHubManagementPage() {
 
           <Link
             href="/admin"
-            className="group rounded-2xl border border-[#D7CBE0] bg-white p-6 transition hover:border-[#7D4698] hover:shadow-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#7D4698]"
+            className="group rounded-2xl border border-[#E4DEF0] bg-white p-6 transition hover:border-[#7D4698] hover:shadow-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#7D4698]"
           >
-            <span className="flex size-11 items-center justify-center rounded-2xl bg-[#341F60] text-[#F4CE45]">
+            <span className="flex size-11 items-center justify-center rounded-2xl bg-[#1E1030] text-[#E9B44C]">
               <svg
                 aria-hidden="true"
                 className="size-5"
@@ -174,10 +174,10 @@ export default function TeamHubManagementPage() {
                 <path d="M8 7V5h8v2M8 12h8M8 16h5" />
               </svg>
             </span>
-            <h2 className="mt-5 text-lg font-semibold text-[#341F60]">
+            <h2 className="mt-5 text-lg font-semibold text-[#1E1030]">
               Admin console
             </h2>
-            <p className="mt-2 text-sm leading-6 text-[#75647F]">
+            <p className="mt-2 text-sm leading-6 text-[#6F6A78]">
               Manage client-facing data, projects, documents, invoices, and
               approvals.
             </p>
@@ -187,8 +187,8 @@ export default function TeamHubManagementPage() {
             </span>
           </Link>
 
-          <article className="rounded-2xl border border-[#D7CBE0] bg-white p-6">
-            <span className="flex size-11 items-center justify-center rounded-2xl bg-[#341F60] text-[#F4CE45]">
+          <article className="rounded-2xl border border-[#E4DEF0] bg-white p-6">
+            <span className="flex size-11 items-center justify-center rounded-2xl bg-[#1E1030] text-[#E9B44C]">
               <svg
                 aria-hidden="true"
                 className="size-5"
@@ -203,10 +203,10 @@ export default function TeamHubManagementPage() {
                 <path d="M5 21v-2a7 7 0 0 1 14 0v2M8 13h8" />
               </svg>
             </span>
-            <h2 className="mt-5 text-lg font-semibold text-[#341F60]">
+            <h2 className="mt-5 text-lg font-semibold text-[#1E1030]">
               Slack profiles
             </h2>
-            <p className="mt-2 text-sm leading-6 text-[#75647F]">
+            <p className="mt-2 text-sm leading-6 text-[#6F6A78]">
               Refresh team display names and profile photos stored in
               Supabase.
             </p>
@@ -214,7 +214,7 @@ export default function TeamHubManagementPage() {
               type="button"
               disabled={isSyncingSlack}
               onClick={() => void syncSlackProfiles()}
-              className="mt-5 rounded-full bg-[#341F60] px-4 py-2.5 text-xs font-semibold text-white transition hover:bg-[#28154F] disabled:cursor-not-allowed disabled:opacity-50"
+              className="mt-5 rounded-full bg-[#1E1030] px-4 py-2.5 text-xs font-semibold text-white transition hover:bg-[#1C1330] disabled:cursor-not-allowed disabled:opacity-50"
             >
               {isSyncingSlack ? "Syncing…" : "Sync Slack profiles"}
             </button>
@@ -233,14 +233,14 @@ export default function TeamHubManagementPage() {
           </article>
         </section>
 
-        <section className="mt-8 rounded-2xl border border-[#D7CBE0] bg-white p-6">
+        <section className="mt-8 rounded-2xl border border-[#E4DEF0] bg-white p-6">
           <p className="text-xs font-bold text-[#7D4698]">
             Owner access
           </p>
-          <h2 className="mt-2 text-lg font-semibold text-[#341F60]">
+          <h2 className="mt-2 text-lg font-semibold text-[#1E1030]">
             AI team usage
           </h2>
-          <p className="mt-2 text-sm leading-6 text-[#75647F]">
+          <p className="mt-2 text-sm leading-6 text-[#6F6A78]">
             Combined ChatGPT, Perplexity, and Claude spend from the AI team
             on the Projects tab this month.
           </p>
@@ -257,13 +257,13 @@ export default function TeamHubManagementPage() {
           {usage && (
             <div className="mt-5">
               <div className="flex items-baseline justify-between">
-                <p className="text-2xl font-semibold text-[#341F60]">
+                <p className="text-2xl font-semibold text-[#1E1030]">
                   {formatUsd(usage.monthlySpend)}
-                  <span className="ml-1.5 text-sm font-normal text-[#8B7895]">
+                  <span className="ml-1.5 text-sm font-normal text-[#8A8494]">
                     of {formatUsd(usage.monthlyBudget)}
                   </span>
                 </p>
-                <p className="text-xs text-[#8B7895]">
+                <p className="text-xs text-[#8A8494]">
                   {Math.min(
                     100,
                     Math.round(
@@ -291,7 +291,7 @@ export default function TeamHubManagementPage() {
 
               <div className="mt-6 grid gap-6 sm:grid-cols-2">
                 <div>
-                  <p className="text-xs font-bold text-[#8B7895]">
+                  <p className="text-xs font-bold text-[#8A8494]">
                     By team member
                   </p>
                   {usage.byUser.length ? (
@@ -303,11 +303,11 @@ export default function TeamHubManagementPage() {
                             key={row.teamUsername}
                             className="flex items-center justify-between text-sm"
                           >
-                            <span className="text-[#341F60]">
+                            <span className="text-[#1E1030]">
                               {profileByUsername[row.teamUsername]?.name ??
                                 row.teamUsername}
                             </span>
-                            <span className="text-[#75647F]">
+                            <span className="text-[#6F6A78]">
                               {formatUsd(row.cost)} · {row.messages} message
                               {row.messages === 1 ? "" : "s"}
                             </span>
@@ -315,13 +315,13 @@ export default function TeamHubManagementPage() {
                         ))}
                     </ul>
                   ) : (
-                    <p className="mt-2 text-sm text-[#8B7895]">
+                    <p className="mt-2 text-sm text-[#8A8494]">
                       No usage yet this month.
                     </p>
                   )}
                 </div>
                 <div>
-                  <p className="text-xs font-bold text-[#8B7895]">
+                  <p className="text-xs font-bold text-[#8A8494]">
                     By agent
                   </p>
                   {usage.byAgent.length ? (
@@ -331,10 +331,10 @@ export default function TeamHubManagementPage() {
                           key={row.agent}
                           className="flex items-center justify-between text-sm"
                         >
-                          <span className="capitalize text-[#341F60]">
+                          <span className="capitalize text-[#1E1030]">
                             {row.agent}
                           </span>
-                          <span className="text-[#75647F]">
+                          <span className="text-[#6F6A78]">
                             {formatUsd(row.cost)} · {row.messages} message
                             {row.messages === 1 ? "" : "s"}
                           </span>
@@ -342,7 +342,7 @@ export default function TeamHubManagementPage() {
                       ))}
                     </ul>
                   ) : (
-                    <p className="mt-2 text-sm text-[#8B7895]">
+                    <p className="mt-2 text-sm text-[#8A8494]">
                       No usage yet this month.
                     </p>
                   )}

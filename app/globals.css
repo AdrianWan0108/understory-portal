@@ -32,34 +32,35 @@
   --ring: var(--brand-500);
 }
 
+/* Understory brand, matching understoryandco.com. */
 .client-portal-theme {
   color-scheme: light;
 
-  --brand-50: #fff9ef;
-  --brand-100: #eee3fa;
-  --brand-200: #e3d8ea;
-  --brand-300: #cdbad9;
-  --brand-400: #a865c5;
+  --brand-50: #f6f1e7;
+  --brand-100: #f4f0fb;
+  --brand-200: #e4def0;
+  --brand-300: #ddd1e7;
+  --brand-400: #9b72b0;
   --brand-500: #7d4698;
-  --brand-600: #6a3a82;
+  --brand-600: #5e3373;
   --brand-700: #7d4698;
-  --brand-800: #5f3378;
-  --brand-900: #341f60;
+  --brand-800: #5e3373;
+  --brand-900: #1e1030;
 
-  --background: #fff9ef;
-  --foreground: #341f60;
+  --background: #f3f1f7;
+  --foreground: #1e1030;
   --card: #ffffff;
-  --card-foreground: #341f60;
+  --card-foreground: #1e1030;
   --primary: #7d4698;
   --primary-foreground: #ffffff;
-  --secondary: #eee3fa;
-  --secondary-foreground: #341f60;
-  --muted: #eee3fa;
-  --muted-foreground: #695677;
-  --accent: #f4ce45;
-  --accent-foreground: #341f60;
-  --border: #e3d8ea;
-  --input: #ded0e7;
+  --secondary: #f4f0fb;
+  --secondary-foreground: #1e1030;
+  --muted: #ece7f4;
+  --muted-foreground: #6f6a78;
+  --accent: #e9b44c;
+  --accent-foreground: #1e1030;
+  --border: #e4def0;
+  --input: #dcd4e8;
   --ring: #7d4698;
 }
 
@@ -294,17 +295,436 @@
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
-  --font-sans: var(--font-geist-sans);
+  --font-sans: var(--font-manrope);
+  --font-display: var(--font-outfit);
   --font-mono: var(--font-geist-mono);
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: var(--font-geist-sans), Arial, Helvetica, sans-serif;
+  font-family: var(--font-manrope), Arial, Helvetica, sans-serif;
+}
+
+/* Headings use Outfit with the website's slightly tight tracking. */
+h1,
+h2,
+h3 {
+  font-family: var(--font-outfit), var(--font-manrope), sans-serif;
+  letter-spacing: -0.015em;
 }
 
 button,
 summary {
   -webkit-tap-highlight-color: transparent;
+}
+
+/*
+ * Hover motion. Everything clickable reacts on hover so people can tell it
+ * is clickable. Boxed controls (buttons, button-like links, clickable cards:
+ * anything with its own background or border) lift slightly with a soft
+ * shadow; elements with their own hover colour animate it; anything else
+ * fades. Pressing squeezes a little.
+ * Elements with their own motion opt out with data-motion="none".
+ * Unlayered on purpose so it applies over Tailwind's transition utilities.
+ */
+:where(a, button, [role="button"], [role="option"], [role="tab"], summary, select, label) {
+  transition-property: color, background-color, border-color, outline-color,
+    text-decoration-color, box-shadow, transform, opacity, filter;
+  transition-duration: 180ms;
+  transition-timing-function: cubic-bezier(0.2, 0.7, 0.3, 1);
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  :where(a, button, [role="button"], summary):not(:disabled, [aria-disabled="true"], [data-motion="none"]):is(
+      [class^="bg-"],
+      [class*=" bg-"],
+      [class^="border"],
+      [class*=" border"]
+    ):hover {
+    transform: translateY(-1px);
+    box-shadow: 0 8px 18px -10px rgb(30 16 48 / 0.35);
+  }
+
+  /* Plain links and icon buttons with no hover style of their own. */
+  :where(a, button, [role="button"]):not(:disabled, [data-motion="none"]):not(
+      [class^="bg-"],
+      [class*=" bg-"],
+      [class^="border"],
+      [class*=" border"],
+      [class*="hover:"]
+    ):hover {
+    opacity: 0.72;
+  }
+
+  :where(a, button, [role="button"], summary):not(:disabled, [data-motion="none"]):active {
+    transform: translateY(0) scale(0.97);
+    box-shadow: none;
+  }
+}
+
+/* Side panels slide in from the right. */
+@keyframes drawer-in {
+  from {
+    transform: translateX(24px);
+    opacity: 0;
+  }
+  to {
+    transform: translateX(0);
+    opacity: 1;
+  }
+}
+
+@keyframes status-step {
+  from {
+    transform: scale(0.94);
+    opacity: 0.4;
+  }
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+/* Sprints: entrance and progress motion (Projects › Sprints). */
+@keyframes sprint-rise {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+@keyframes reveal-x {
+  from {
+    clip-path: inset(0 100% 0 0 round 999px);
+  }
+}
+@keyframes ring-draw {
+  from {
+    stroke-dashoffset: var(--ring-from);
+  }
+}
+@keyframes stripes-move {
+  to {
+    background-position: 19.8px 0;
+  }
+}
+@keyframes soft-pulse {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--danger) 45%, transparent);
+  }
+  50% {
+    box-shadow: 0 0 0 7px transparent;
+  }
+}
+.anim-rise {
+  animation: sprint-rise 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation-delay: var(--delay, 0ms);
+}
+.anim-reveal {
+  animation: reveal-x 1s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation-delay: var(--delay, 0ms);
+}
+.anim-ring {
+  animation: ring-draw 1.2s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation-delay: var(--delay, 0ms);
+}
+.anim-stripes {
+  background-image: repeating-linear-gradient(
+    -45deg,
+    rgb(255 255 255 / 0.22) 0 7px,
+    transparent 7px 14px
+  );
+  background-size: 19.8px 19.8px;
+  animation: stripes-move 1.1s linear infinite;
+}
+.anim-pulse {
+  animation: soft-pulse 2.2s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .anim-rise,
+  .anim-reveal,
+  .anim-ring,
+  .anim-stripes,
+  .anim-pulse {
+    animation: none;
+  }
+}
+
+/* Section tile art (Projects): plays while its tile is hovered or focused. */
+.section-art * {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.section-art .art-draw {
+  stroke-dasharray: 1;
+}
+.section-art .art-fx {
+  opacity: 0;
+}
+.section-art .art-load {
+  transform: scaleX(0);
+  transform-origin: left;
+}
+.section-art .art-line {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+}
+.section-art .art-cursor {
+  opacity: 0;
+}
+.section-art .art-shake {
+  transform-origin: right center;
+}
+.section-art .art-paint {
+  transform-origin: right top;
+}
+.section-art .art-hit {
+  transform-origin: left bottom;
+}
+
+.section-tile:is(:hover, :focus-visible) .section-art .art-draw {
+  animation: art-draw 0.9s ease-out both;
+}
+.section-tile:is(:hover, :focus-visible) .section-art .art-spin {
+  animation: art-spin 2.4s cubic-bezier(0.65, 0, 0.35, 1) infinite;
+}
+.section-tile:is(:hover, :focus-visible) .section-art .art-float {
+  animation: art-float 1.6s ease-out infinite;
+}
+.section-tile:is(:hover, :focus-visible) .section-art .art-focus {
+  animation: art-focus 1.6s ease-in-out infinite;
+}
+.section-tile:is(:hover, :focus-visible) .section-art .art-flash {
+  animation: art-flash 1.6s ease-in-out infinite;
+}
+.section-tile:is(:hover, :focus-visible) .section-art .art-load {
+  animation: art-load 1.8s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+.section-tile:is(:hover, :focus-visible) .section-art .art-line {
+  animation: art-line 0.6s ease-out both;
+}
+.section-tile:is(:hover, :focus-visible) .section-art .art-cursor {
+  animation: art-cursor 1.8s ease-in-out infinite;
+}
+.section-tile:is(:hover, :focus-visible) .section-art .art-shake {
+  animation: art-shake 0.75s ease-in-out infinite;
+}
+.section-tile:is(:hover, :focus-visible) .section-art .art-wave {
+  animation: art-wave 1.2s ease-out infinite;
+}
+.section-tile:is(:hover, :focus-visible) .section-art .art-pop {
+  animation: art-pop 1.4s cubic-bezier(0.34, 1.56, 0.64, 1) infinite;
+}
+.section-tile:is(:hover, :focus-visible) .section-art .art-burst {
+  animation: art-burst 1.3s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+.section-tile:is(:hover, :focus-visible) .section-art .art-ripple {
+  animation: art-ripple 1.4s ease-out infinite;
+}
+.section-tile:is(:hover, :focus-visible) .section-art {
+  animation: art-bounce 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.section-tile:is(:hover, :focus-visible) .section-art .art-rise {
+  animation: art-rise 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.section-tile:is(:hover, :focus-visible) .section-art .art-paint {
+  animation: art-paint 1.4s ease-in-out infinite;
+}
+.section-tile:is(:hover, :focus-visible) .section-art .art-hit {
+  animation: art-hit 0.7s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+
+@keyframes art-bounce {
+  0% {
+    transform: scale(1) rotate(0);
+  }
+  40% {
+    transform: scale(1.12) rotate(-6deg);
+  }
+  100% {
+    transform: scale(1) rotate(0);
+  }
+}
+@keyframes art-rise {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@keyframes art-paint {
+  0%,
+  100% {
+    transform: rotate(0) translate(0, 0);
+  }
+  50% {
+    transform: rotate(-14deg) translate(-4px, 3px);
+  }
+}
+@keyframes art-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes art-line {
+  0% {
+    opacity: 1;
+    stroke-dashoffset: 1;
+  }
+  100% {
+    opacity: 1;
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes art-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes art-float {
+  0% {
+    opacity: 0;
+    transform: translateY(8px) scale(0.5);
+  }
+  25% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-22px) scale(1.1);
+  }
+}
+@keyframes art-focus {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(0.82);
+  }
+}
+@keyframes art-flash {
+  0%,
+  60%,
+  100% {
+    transform: scale(1);
+  }
+  70% {
+    transform: scale(3);
+  }
+}
+@keyframes art-load {
+  0% {
+    transform: scaleX(0);
+    opacity: 1;
+  }
+  70% {
+    transform: scaleX(1);
+    opacity: 1;
+  }
+  100% {
+    transform: scaleX(1);
+    opacity: 0;
+  }
+}
+@keyframes art-cursor {
+  0% {
+    opacity: 0;
+    transform: translate(18px, 16px);
+  }
+  20% {
+    opacity: 1;
+  }
+  55% {
+    transform: translate(0, 0) scale(1);
+  }
+  65% {
+    transform: translate(0, 0) scale(0.8);
+  }
+  75%,
+  100% {
+    opacity: 1;
+    transform: translate(0, 0) scale(1);
+  }
+}
+@keyframes art-shake {
+  0%,
+  100% {
+    transform: rotate(0);
+  }
+  25% {
+    transform: rotate(-7deg);
+  }
+  75% {
+    transform: rotate(5deg);
+  }
+}
+@keyframes art-wave {
+  0% {
+    opacity: 0;
+    transform: scale(0.7);
+  }
+  35% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.15);
+  }
+}
+@keyframes art-pop {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  30% {
+    transform: scale(1.8);
+  }
+}
+@keyframes art-burst {
+  0% {
+    opacity: 1;
+    transform: translate(0, 0) scale(0.3) rotate(0);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(var(--dx), var(--dy)) scale(1) rotate(160deg);
+  }
+}
+@keyframes art-ripple {
+  0% {
+    opacity: 0.9;
+    transform: scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(2.1);
+  }
+}
+@keyframes art-hit {
+  0% {
+    opacity: 0;
+    transform: translate(26px, -26px);
+  }
+  60% {
+    opacity: 1;
+    transform: translate(-3px, 3px);
+  }
+  100% {
+    opacity: 1;
+    transform: translate(0, 0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .section-tile .section-art * {
+    animation: none !important;
+  }
 }

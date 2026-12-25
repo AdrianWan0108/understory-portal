@@ -61,15 +61,15 @@ export default function TimeLogForm({ onSaved }: TimeLogFormProps) {
   }
 
   return (
-    <section className="rounded-2xl border border-[#D7CBE0] bg-white p-5 sm:p-6">
+    <section className="rounded-2xl border border-[#E4DEF0] bg-white p-5 sm:p-6">
       <div>
         <p className="text-xs font-bold text-[#7D4698]">
           Your time
         </p>
-        <h2 className="mt-1 text-xl font-semibold text-[#341F60]">
+        <h2 className="mt-1 text-xl font-semibold text-[#1E1030]">
           Log hours
         </h2>
-        <p className="mt-1 text-sm leading-6 text-[#75647F]">
+        <p className="mt-1 text-sm leading-6 text-[#6F6A78]">
           Add the time you worked and a short description of what it covered.
         </p>
       </div>
@@ -114,7 +114,7 @@ export default function TimeLogForm({ onSaved }: TimeLogFormProps) {
           />
         </label>
         <label className="block text-xs font-semibold text-[#5F3378]">
-          Notes <span className="font-normal text-[#8B7895]">(optional)</span>
+          Notes <span className="font-normal text-[#8A8494]">(optional)</span>
           <textarea
             maxLength={500}
             rows={3}

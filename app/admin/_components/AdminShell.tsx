@@ -48,17 +48,17 @@ function LoginScreen() {
           className="size-12 rounded-xl"
           priority
         />
-        <span className="mt-5 inline-flex rounded-full bg-[#341F60] px-3 py-1 text-xs font-bold text-[#F4CE45]">
+        <span className="mt-5 inline-flex rounded-full bg-[#1E1030] px-3 py-1 text-xs font-bold text-[#E9B44C]">
           Admin
         </span>
-        <h1 className="mt-4 text-3xl font-semibold tracking-[-0.04em] text-[#28154F]">
+        <h1 className="mt-4 text-3xl font-semibold tracking-[-0.04em] text-[#1C1330]">
           Internal console
         </h1>
-        <p className="mt-2 text-sm leading-6 text-[#75647F]">
+        <p className="mt-2 text-sm leading-6 text-[#6F6A78]">
           Sign in to manage client portal content.
         </p>
 
-        <label className="mt-7 block text-xs font-semibold text-[#341F60]">
+        <label className="mt-7 block text-xs font-semibold text-[#1E1030]">
           Username
           <input
             value={username}
@@ -71,7 +71,7 @@ function LoginScreen() {
             placeholder="Enter your username"
           />
         </label>
-        <label className="mt-4 block text-xs font-semibold text-[#341F60]">
+        <label className="mt-4 block text-xs font-semibold text-[#1E1030]">
           Password
           <input
             type="password"
@@ -91,7 +91,7 @@ function LoginScreen() {
         )}
         <button
           type="submit"
-          className="mt-6 w-full rounded-full bg-[#341F60] px-5 py-3 text-sm font-semibold text-white hover:bg-[#28154F]"
+          className="mt-6 w-full rounded-full bg-[#1E1030] px-5 py-3 text-sm font-semibold text-white hover:bg-[#1C1330]"
         >
           Sign in
         </button>
@@ -113,13 +113,13 @@ function ClientChooser() {
   return (
     <main className="flex min-h-screen items-center justify-center bg-[#E9E0EF] px-5 py-10">
       <section className="w-full max-w-2xl rounded-2xl border border-white bg-white p-8 shadow-xl">
-        <span className="inline-flex rounded-full bg-[#341F60] px-3 py-1 text-xs font-bold text-[#F4CE45]">
+        <span className="inline-flex rounded-full bg-[#1E1030] px-3 py-1 text-xs font-bold text-[#E9B44C]">
           Admin
         </span>
-        <h1 className="mt-4 text-3xl font-semibold text-[#28154F]">
+        <h1 className="mt-4 text-3xl font-semibold text-[#1C1330]">
           Choose a client workspace
         </h1>
-        <p className="mt-2 text-sm text-[#75647F]">
+        <p className="mt-2 text-sm text-[#6F6A78]">
           All admin pages will be scoped to this client until you switch.
         </p>
         <div className="mt-7 flex flex-col gap-3 sm:flex-row">
@@ -140,7 +140,7 @@ function ClientChooser() {
               router.push("/admin/dashboard");
             }}
             disabled={!activeSelection || clientsLoading}
-            className="rounded-xl bg-[#341F60] px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-[#28154F] disabled:cursor-not-allowed disabled:opacity-45"
+            className="rounded-xl bg-[#1E1030] px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-[#1C1330] disabled:cursor-not-allowed disabled:opacity-45"
           >
             Continue
           </button>
@@ -182,8 +182,8 @@ function AdminShellContent({ children }: { children: React.ReactNode }) {
   }));
 
   return (
-    <div className="min-h-screen bg-[#F4EEF8] text-[#28154F]">
-      <header className="sticky top-0 z-50 border-b border-[#CDBAD9] bg-[#28154F] px-4 py-3 text-white shadow-lg sm:px-6">
+    <div className="min-h-screen bg-[#F4EEF8] text-[#1C1330]">
+      <header className="sticky top-0 z-50 border-b border-[#CDBAD9] bg-[#1C1330] px-4 py-3 text-white shadow-lg sm:px-6">
         <div className="mx-auto flex max-w-[1500px] flex-wrap items-center justify-between gap-3 sm:gap-4">
           <div className="flex items-center gap-3">
             <Image
@@ -193,7 +193,7 @@ function AdminShellContent({ children }: { children: React.ReactNode }) {
               priority
             />
             <span className="font-semibold">Understory</span>
-            <span className="rounded-full bg-[#F4CE45] px-2.5 py-1 text-xs font-bold text-[#28154F]">
+            <span className="rounded-full bg-[#E9B44C] px-2.5 py-1 text-xs font-bold text-[#1C1330]">
               Admin
             </span>
           </div>
@@ -224,7 +224,7 @@ function AdminShellContent({ children }: { children: React.ReactNode }) {
       </header>
 
       <div className="mx-auto grid max-w-[1500px] md:grid-cols-[210px_1fr]">
-        <aside className="border-r border-[#D7CBE0] bg-[#EEE3FA] p-4 md:min-h-[calc(100vh-64px)]">
+        <aside className="border-r border-[#E4DEF0] bg-[#EEE3FA] p-4 md:min-h-[calc(100vh-64px)]">
           <p className="px-3 pb-3 text-xs font-bold text-[#7D4698]">
             {clientName}
           </p>
@@ -238,7 +238,7 @@ function AdminShellContent({ children }: { children: React.ReactNode }) {
                   href={href}
                   className={`rounded-xl px-3 py-2.5 text-sm font-semibold transition ${
                     active
-                      ? "bg-[#341F60] text-white"
+                      ? "bg-[#1E1030] text-white"
                       : "text-[#5F3378] hover:bg-white"
                   }`}
                 >
@@ -254,7 +254,7 @@ function AdminShellContent({ children }: { children: React.ReactNode }) {
               {clientError}
             </div>
           ) : !clientId ? (
-            <div className="m-6 h-52 animate-pulse rounded-2xl border border-[#D7CBE0] bg-white" />
+            <div className="m-6 h-52 animate-pulse rounded-2xl border border-[#E4DEF0] bg-white" />
           ) : (
             children
           )}

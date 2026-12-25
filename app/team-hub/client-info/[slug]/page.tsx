@@ -356,7 +356,7 @@ function PhotoCaptionField({
         if (value.trim() !== (photo.caption ?? "")) onSave(value.trim());
       }}
       placeholder="Add a caption"
-      className="w-full rounded-lg border border-[#E5DBEA] bg-[#FFFDF8] px-2.5 py-1.5 text-xs text-[#341F60] placeholder:text-[#B6A6BF] focus:border-[#7D4698] focus:outline-none"
+      className="w-full rounded-lg border border-[#E5DBEA] bg-[#FFFDF8] px-2.5 py-1.5 text-xs text-[#1E1030] placeholder:text-[#B6A6BF] focus:border-[#7D4698] focus:outline-none"
     />
   );
 }
@@ -655,7 +655,7 @@ export default function TeamHubClientInfoDetailPage() {
           className={`relative mt-3 overflow-hidden rounded-2xl border ${
             clientBrand
               ? "border-[#98A4B6] bg-gradient-to-br from-[#071B3D] via-[#102D5B] to-[#5F7392]"
-              : "border-[#D7CBE0] bg-gradient-to-br from-[#341F60] to-[#7D4698]"
+              : "border-[#E4DEF0] bg-gradient-to-br from-[#1E1030] to-[#7D4698]"
           }`}
         >
           {coverPhoto && (
@@ -685,7 +685,7 @@ export default function TeamHubClientInfoDetailPage() {
                 <div>
                   <p
                     className={`text-xs font-bold ${
-                      clientBrand ? "text-[#D7DCE4]" : "text-[#F4CE45]"
+                      clientBrand ? "text-[#D7DCE4]" : "text-[#E9B44C]"
                     }`}
                   >
                     Client info
@@ -735,7 +735,7 @@ export default function TeamHubClientInfoDetailPage() {
                   className={`inline-flex shrink-0 items-center gap-2 rounded-full bg-white px-4 py-2.5 text-xs font-semibold shadow-lg transition ${
                     clientBrand
                       ? "text-[#071B3D] hover:bg-[#D7DCE4]"
-                      : "text-[#341F60] hover:bg-[#F4CE45]"
+                      : "text-[#1E1030] hover:bg-[#E9B44C]"
                   }`}
                 >
                   <InfoIcon name="edit" className="size-3.5" />
@@ -788,7 +788,7 @@ export default function TeamHubClientInfoDetailPage() {
         )}
 
         {isEditing ? (
-          <section className="mt-6 rounded-2xl border border-[#D7CBE0] bg-white p-5 sm:p-6">
+          <section className="mt-6 rounded-2xl border border-[#E4DEF0] bg-white p-5 sm:p-6">
             {saveError && (
               <p
                 role="alert"
@@ -801,11 +801,11 @@ export default function TeamHubClientInfoDetailPage() {
               <div>
                 <div className="flex items-center gap-2 text-[#7D4698]">
                   <InfoIcon name="business" className="size-4" />
-                  <h3 className="text-sm font-semibold text-[#341F60]">
+                  <h3 className="text-sm font-semibold text-[#1E1030]">
                     Client identity
                   </h3>
                 </div>
-                <label className="mt-3 block text-xs font-semibold text-[#341F60]">
+                <label className="mt-3 block text-xs font-semibold text-[#1E1030]">
                   Client name
                   <input
                     autoFocus
@@ -815,7 +815,7 @@ export default function TeamHubClientInfoDetailPage() {
                     className={`mt-2 ${teamInputClass}`}
                   />
                 </label>
-                <p className="mt-2 text-xs text-[#8B7895]">
+                <p className="mt-2 text-xs text-[#8A8494]">
                   The portal URL slug stays unchanged so existing links keep working.
                 </p>
               </div>
@@ -823,12 +823,12 @@ export default function TeamHubClientInfoDetailPage() {
                 <div key={group.title}>
                   <div className="flex items-center gap-2 text-[#7D4698]">
                     <InfoIcon name={group.icon} className="size-4" />
-                    <h3 className="text-sm font-semibold text-[#341F60]">
+                    <h3 className="text-sm font-semibold text-[#1E1030]">
                       {group.title}
                     </h3>
                   </div>
                   {group.description && (
-                    <p className="mt-1 text-xs text-[#8B7895]">
+                    <p className="mt-1 text-xs text-[#8A8494]">
                       {group.description}
                     </p>
                   )}
@@ -836,7 +836,7 @@ export default function TeamHubClientInfoDetailPage() {
                     {group.fields.map((field) => (
                       <label
                         key={field.key}
-                        className={`text-xs font-semibold text-[#341F60] ${
+                        className={`text-xs font-semibold text-[#1E1030] ${
                           field.type === "textarea" ? "sm:col-span-2" : ""
                         }`}
                       >
@@ -894,16 +894,16 @@ export default function TeamHubClientInfoDetailPage() {
         ) : (
           <div className="mt-6 space-y-6">
             {/* Overview */}
-            <section className="rounded-2xl border border-[#D7CBE0] bg-white p-6 sm:p-8">
+            <section className="rounded-2xl border border-[#E4DEF0] bg-white p-6 sm:p-8">
               <div className="flex items-center gap-2 text-[#7D4698]">
                 <InfoIcon name="overview" className="size-4" />
                 <p className="text-xs font-bold">
                   Who they are
                 </p>
               </div>
-              <p className="mt-3 whitespace-pre-wrap text-base leading-8 text-[#28154F] sm:text-lg">
+              <p className="mt-3 whitespace-pre-wrap text-base leading-8 text-[#1C1330] sm:text-lg">
                 {profile?.overview || (
-                  <span className="text-sm font-normal leading-6 text-[#8B7895]">
+                  <span className="text-sm font-normal leading-6 text-[#8A8494]">
                     {isGuest
                       ? "No research written yet."
                       : "No research written yet. Click “Edit info” to add the story behind this business."}
@@ -914,7 +914,7 @@ export default function TeamHubClientInfoDetailPage() {
 
             <div className="grid gap-6 lg:grid-cols-3">
               {/* Marketing & business insights */}
-              <section className="rounded-2xl border border-[#D7CBE0] bg-white p-6 lg:col-span-2">
+              <section className="rounded-2xl border border-[#E4DEF0] bg-white p-6 lg:col-span-2">
                 <div className="flex items-center gap-2 text-[#7D4698]">
                   <InfoIcon name="insights" className="size-4" />
                   <p className="text-xs font-bold">
@@ -937,14 +937,14 @@ export default function TeamHubClientInfoDetailPage() {
                             {field.label}
                           </p>
                         </div>
-                        <p className="mt-2 whitespace-pre-wrap text-sm leading-6 text-[#28154F]">
+                        <p className="mt-2 whitespace-pre-wrap text-sm leading-6 text-[#1C1330]">
                           {profile?.[field.key]}
                         </p>
                       </div>
                     ))}
                   </div>
                 ) : (
-                  <p className="mt-3 text-sm text-[#8B7895]">
+                  <p className="mt-3 text-sm text-[#8A8494]">
                     No marketing insights documented yet.
                   </p>
                 )}
@@ -953,7 +953,7 @@ export default function TeamHubClientInfoDetailPage() {
               {/* Sidebar */}
               <div className="space-y-6">
                 {/* Owner */}
-                <section className="rounded-2xl border border-[#D7CBE0] bg-white p-6">
+                <section className="rounded-2xl border border-[#E4DEF0] bg-white p-6">
                   <div className="flex items-center gap-2 text-[#7D4698]">
                     <InfoIcon name="owner" className="size-4" />
                     <p className="text-xs font-bold">
@@ -963,14 +963,14 @@ export default function TeamHubClientInfoDetailPage() {
                   {ownerHasContent ? (
                     <>
                       <div className="mt-3 flex items-center gap-3">
-                        <span className="flex size-11 shrink-0 items-center justify-center rounded-full bg-[#341F60] text-sm font-semibold text-white">
+                        <span className="flex size-11 shrink-0 items-center justify-center rounded-full bg-[#1E1030] text-sm font-semibold text-white">
                           {initialsFor(profile?.owner_name || client.name)}
                         </span>
                         <div className="min-w-0">
-                          <p className="truncate text-sm font-semibold text-[#341F60]">
+                          <p className="truncate text-sm font-semibold text-[#1E1030]">
                             {profile?.owner_name || "Name not documented"}
                           </p>
-                          <p className="truncate text-xs text-[#8B7895]">
+                          <p className="truncate text-xs text-[#8A8494]">
                             {profile?.owner_role || "Role not documented"}
                           </p>
                         </div>
@@ -991,13 +991,13 @@ export default function TeamHubClientInfoDetailPage() {
                           </p>
                         ))}
                       {profile?.owner_bio && (
-                        <p className="mt-3 whitespace-pre-wrap text-sm leading-6 text-[#75647F]">
+                        <p className="mt-3 whitespace-pre-wrap text-sm leading-6 text-[#6F6A78]">
                           {profile.owner_bio}
                         </p>
                       )}
                     </>
                   ) : (
-                    <p className="mt-3 text-sm text-[#8B7895]">
+                    <p className="mt-3 text-sm text-[#8A8494]">
                       Owner details not documented yet.
                     </p>
                   )}
@@ -1053,14 +1053,14 @@ export default function TeamHubClientInfoDetailPage() {
         )}
 
         {/* Photos */}
-        <section className="mt-6 rounded-2xl border border-[#D7CBE0] bg-white p-5 sm:p-6">
+        <section className="mt-6 rounded-2xl border border-[#E4DEF0] bg-white p-5 sm:p-6">
           <div className="flex items-center gap-2 text-[#7D4698]">
             <InfoIcon name="camera" className="size-4" />
             <p className="text-xs font-bold">
               Photos of the business
             </p>
           </div>
-          <p className="mt-1 text-xs text-[#8B7895]">
+          <p className="mt-1 text-xs text-[#8A8494]">
             {isGuest
               ? "Reference photos shared for this client."
               : "Storefront, product, team — anything that helps the team picture the business."}
@@ -1108,7 +1108,7 @@ export default function TeamHubClientInfoDetailPage() {
               photos.map((photo) => (
                 <figure
                   key={photo.id}
-                  className="group relative overflow-hidden rounded-2xl border border-[#D7CBE0] bg-[#FFFDF8]"
+                  className="group relative overflow-hidden rounded-2xl border border-[#E4DEF0] bg-[#FFFDF8]"
                 >
                   <img
                     src={photo.photo_url}
@@ -1131,7 +1131,7 @@ export default function TeamHubClientInfoDetailPage() {
                   )}
                   <div className="p-2.5">
                     {isGuest ? (
-                      <p className="text-xs text-[#341F60]">
+                      <p className="text-xs text-[#1E1030]">
                         {photo.caption || "Client reference photo"}
                       </p>
                     ) : (
@@ -1140,7 +1140,7 @@ export default function TeamHubClientInfoDetailPage() {
                         onSave={(caption) => void saveCaption(photo, caption)}
                       />
                     )}
-                    <p className="mt-1.5 text-xs text-[#8B7895]">
+                    <p className="mt-1.5 text-xs text-[#8A8494]">
                       {photo.uploaded_by || "Team"}
                     </p>
                   </div>

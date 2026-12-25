@@ -40,7 +40,7 @@ function TeamLoginForm() {
   }
 
   return (
-    <main className="relative flex min-h-screen items-center justify-center overflow-hidden bg-[#E9E0EF] px-5 py-8 text-[#28154F]">
+    <main className="relative flex min-h-screen items-center justify-center overflow-hidden bg-[#E9E0EF] px-5 py-8 text-[#1C1330]">
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 overflow-hidden"
@@ -60,10 +60,10 @@ function TeamLoginForm() {
           <p className="text-xs font-bold text-[#7D4698]">
             Understory team portal
           </p>
-          <h1 className="mt-2 text-3xl font-semibold tracking-[-0.04em] text-[#28154F] sm:text-4xl">
+          <h1 className="mt-2 text-3xl font-semibold tracking-[-0.04em] text-[#1C1330] sm:text-4xl">
             Welcome to the Team Hub
           </h1>
-          <p className="mx-auto mt-3 max-w-lg text-sm leading-6 text-[#75647F] sm:text-base">
+          <p className="mx-auto mt-3 max-w-lg text-sm leading-6 text-[#6F6A78] sm:text-base">
             Enter your team username. Your access stays active for this browser
             session.
           </p>
@@ -72,7 +72,7 @@ function TeamLoginForm() {
         <form onSubmit={submit} className="mt-8">
           <label
             htmlFor="team-hub-username"
-            className="block text-xs font-semibold text-[#341F60]"
+            className="block text-xs font-semibold text-[#1E1030]"
           >
             Username
           </label>
@@ -91,7 +91,7 @@ function TeamLoginForm() {
             placeholder="Enter your username"
             aria-invalid={Boolean(error)}
             aria-describedby={error ? "team-hub-login-error" : undefined}
-            className="mt-2 w-full rounded-xl border border-[#CDBAD9] bg-white px-4 py-3.5 text-sm text-[#341F60] placeholder:text-[#AA98B4] focus:border-[#7D4698] focus:outline-none focus:ring-2 focus:ring-[#EEE3FA]"
+            className="mt-2 w-full rounded-xl border border-[#CDBAD9] bg-white px-4 py-3.5 text-sm text-[#1E1030] placeholder:text-[#AA98B4] focus:border-[#7D4698] focus:outline-none focus:ring-2 focus:ring-[#EEE3FA]"
           />
           {error && (
             <p
@@ -105,7 +105,7 @@ function TeamLoginForm() {
           <button
             type="submit"
             disabled={!username.trim()}
-            className="mt-5 w-full rounded-full bg-[#341F60] px-5 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-[#28154F] disabled:cursor-not-allowed disabled:opacity-45 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#7D4698]"
+            className="mt-5 w-full rounded-full bg-[#1E1030] px-5 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-[#1C1330] disabled:cursor-not-allowed disabled:opacity-45 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#7D4698]"
           >
             Continue
           </button>

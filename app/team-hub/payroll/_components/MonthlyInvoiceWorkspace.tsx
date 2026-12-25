@@ -197,27 +197,27 @@ export default function MonthlyInvoiceWorkspace({
   }
 
   return (
-    <section className="mt-6 overflow-hidden rounded-2xl border border-[#D7CBE0] bg-white">
+    <section className="mt-6 overflow-hidden rounded-2xl border border-[#E4DEF0] bg-white">
       <header className="flex flex-col gap-4 border-b border-[#E5DBEA] bg-[#FFFDF8] px-5 py-5 sm:flex-row sm:items-end sm:justify-between sm:px-6">
         <div>
           <p className="text-xs font-bold text-[#7D4698]">
             Invoice workspace
           </p>
-          <h2 className="mt-1 text-xl font-semibold text-[#341F60]">
+          <h2 className="mt-1 text-xl font-semibold text-[#1E1030]">
             Monthly invoice template
           </h2>
-          <p className="mt-1 text-sm leading-6 text-[#75647F]">
+          <p className="mt-1 text-sm leading-6 text-[#6F6A78]">
             Dates and work descriptions fill automatically from your saved hours.
           </p>
         </div>
-        <label className="text-xs font-bold text-[#75647F]">
+        <label className="text-xs font-bold text-[#6F6A78]">
           Invoice month
           <input
             type="month"
             value={month}
             max={localMonth()}
             onChange={(event) => onMonthChange(event.target.value)}
-            className="mt-1 block rounded-xl border border-[#CDBAD9] bg-white px-3.5 py-2 text-sm font-semibold text-[#341F60] focus:border-[#7D4698] focus:outline-none focus:ring-2 focus:ring-[#EEE3FA]"
+            className="mt-1 block rounded-xl border border-[#CDBAD9] bg-white px-3.5 py-2 text-sm font-semibold text-[#1E1030] focus:border-[#7D4698] focus:outline-none focus:ring-2 focus:ring-[#EEE3FA]"
           />
         </label>
       </header>
@@ -237,31 +237,31 @@ export default function MonthlyInvoiceWorkspace({
         <>
           <div className="grid gap-3 px-5 py-5 sm:grid-cols-2 sm:px-6 xl:grid-cols-4">
             <div className="rounded-xl bg-[#F7F1FA] p-4">
-              <p className="text-xs font-bold text-[#8B7895]">
+              <p className="text-xs font-bold text-[#8A8494]">
                 Period
               </p>
-              <p className="mt-2 font-semibold text-[#341F60]">
+              <p className="mt-2 font-semibold text-[#1E1030]">
                 {monthLabel(workspace.month)}
               </p>
             </div>
             <div className="rounded-xl bg-[#F7F1FA] p-4">
-              <p className="text-xs font-bold text-[#8B7895]">
+              <p className="text-xs font-bold text-[#8A8494]">
                 Total hours
               </p>
-              <p className="mt-2 text-xl font-semibold text-[#341F60]">
+              <p className="mt-2 text-xl font-semibold text-[#1E1030]">
                 {hours(workspace.loggedHours)}h
               </p>
             </div>
             <div className="rounded-xl bg-[#F7F1FA] p-4">
-              <p className="text-xs font-bold text-[#8B7895]">
+              <p className="text-xs font-bold text-[#8A8494]">
                 Invoice total
               </p>
-              <p className="mt-2 text-xl font-semibold text-[#341F60]">
+              <p className="mt-2 text-xl font-semibold text-[#1E1030]">
                 {currency(workspace.estimatedPay)}
               </p>
             </div>
             <div className="rounded-xl bg-[#F7F1FA] p-4">
-              <p className="text-xs font-bold text-[#8B7895]">
+              <p className="text-xs font-bold text-[#8A8494]">
                 Status
               </p>
               <p
@@ -281,7 +281,7 @@ export default function MonthlyInvoiceWorkspace({
           <div className="overflow-x-auto border-y border-[#E9E0EF]">
             {workspace.entries.length ? (
               <table className="w-full min-w-[680px] text-left text-sm">
-                <thead className="bg-[#FAF7FC] text-xs font-bold text-[#8B7895]">
+                <thead className="bg-[#FAF7FC] text-xs font-bold text-[#8A8494]">
                   <tr>
                     <th className="px-6 py-3">Work date</th>
                     <th className="px-6 py-3">Work performed</th>
@@ -292,15 +292,15 @@ export default function MonthlyInvoiceWorkspace({
                 <tbody className="divide-y divide-[#E9E0EF]">
                   {workspace.entries.map((entry) => (
                     <tr key={entry.id}>
-                      <td className="whitespace-nowrap px-6 py-4 text-[#75647F]">
+                      <td className="whitespace-nowrap px-6 py-4 text-[#6F6A78]">
                         {dateLabel(entry.workDate)}
                       </td>
                       <td className="px-6 py-4">
-                        <p className="font-semibold text-[#341F60]">
+                        <p className="font-semibold text-[#1E1030]">
                           {entry.workLabel}
                         </p>
                         {entry.notes && (
-                          <p className="mt-1 text-xs text-[#8B7895]">
+                          <p className="mt-1 text-xs text-[#8A8494]">
                             {entry.notes}
                           </p>
                         )}
@@ -308,7 +308,7 @@ export default function MonthlyInvoiceWorkspace({
                       <td className="px-6 py-4 text-right font-semibold text-[#5F3378]">
                         {hours(entry.hours)}
                       </td>
-                      <td className="px-6 py-4 text-right font-semibold text-[#341F60]">
+                      <td className="px-6 py-4 text-right font-semibold text-[#1E1030]">
                         {currency(entry.hours * workspace.hourlyRate)}
                       </td>
                     </tr>
@@ -316,7 +316,7 @@ export default function MonthlyInvoiceWorkspace({
                 </tbody>
               </table>
             ) : (
-              <p className="px-6 py-10 text-center text-sm text-[#75647F]">
+              <p className="px-6 py-10 text-center text-sm text-[#6F6A78]">
                 No saved hours for this month yet. New entries will appear here immediately.
               </p>
             )}
@@ -326,10 +326,10 @@ export default function MonthlyInvoiceWorkspace({
             <section className="border-b border-[#E9E0EF] bg-[#F7F1FA] px-5 py-5 sm:px-6">
               <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
                 <div>
-                  <p className="text-sm font-semibold text-[#341F60]">
+                  <p className="text-sm font-semibold text-[#1E1030]">
                     Invoice PDF preview
                   </p>
-                  <p className="mt-1 text-xs text-[#75647F]">
+                  <p className="mt-1 text-xs text-[#6F6A78]">
                     This exact layout will be saved and sent to Finance.
                   </p>
                 </div>
@@ -344,14 +344,14 @@ export default function MonthlyInvoiceWorkspace({
               <iframe
                 title={`${monthLabel(month)} invoice PDF preview`}
                 src={previewUrl}
-                className="h-[720px] w-full rounded-2xl border border-[#D7CBE0] bg-white"
+                className="h-[720px] w-full rounded-2xl border border-[#E4DEF0] bg-white"
               />
-              <label className="mt-4 flex cursor-pointer items-start gap-3 rounded-2xl border border-[#CDBAD9] bg-white p-4 text-sm text-[#341F60]">
+              <label className="mt-4 flex cursor-pointer items-start gap-3 rounded-2xl border border-[#CDBAD9] bg-white p-4 text-sm text-[#1E1030]">
                 <input
                   type="checkbox"
                   checked={isApproved}
                   onChange={(event) => setIsApproved(event.target.checked)}
-                  className="mt-0.5 size-4 accent-[#341F60]"
+                  className="mt-0.5 size-4 accent-[#1E1030]"
                 />
                 <span>
                   I reviewed this PDF and confirm the dates, work, hours, and total are correct. Send this invoice to Finance.
@@ -369,7 +369,7 @@ export default function MonthlyInvoiceWorkspace({
                   This month is now locked.
                 </p>
               ) : (
-                <p className="text-sm text-[#75647F]">
+                <p className="text-sm text-[#6F6A78]">
                   Review the entries, then send once your month is complete.
                 </p>
               )}

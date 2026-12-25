@@ -268,7 +268,7 @@ function PriorityBadge({ priority }: { priority: Priority }) {
       className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-semibold ${
         priority === "high"
           ? "border-[#E6C4B8] bg-[#FFF0EA] text-[#A1533A]"
-          : "border-[#E0D4E8] bg-[#F7F1FB] text-[#75647F]"
+          : "border-[#E0D4E8] bg-[#F7F1FB] text-[#6F6A78]"
       }`}
     >
       <span
@@ -320,10 +320,10 @@ function TaskListRow({
     >
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
-          <h3 className="truncate text-sm font-semibold leading-5 text-[#341F60]">
+          <h3 className="truncate text-sm font-semibold leading-5 text-[#1E1030]">
             {task.title}
           </h3>
-          <p className="mt-1 truncate text-xs text-[#8B7895]">
+          <p className="mt-1 truncate text-xs text-[#8A8494]">
             Added {formatTaskDate(task.created_at)}
           </p>
         </div>
@@ -390,7 +390,7 @@ function AddTaskModal({
       role="dialog"
       aria-modal="true"
       aria-labelledby="add-task-title"
-      className="fixed inset-0 z-50 flex items-center justify-center bg-[#341F60]/35 p-4 backdrop-blur-sm"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-[#1E1030]/35 p-4 backdrop-blur-sm"
       onMouseDown={(event) => {
         if (event.target === event.currentTarget) onClose();
       }}
@@ -398,12 +398,12 @@ function AddTaskModal({
       <div className="w-full max-w-lg rounded-2xl border border-[#E0D4E8] bg-white p-5 shadow-xl sm:p-7">
         <div className="flex items-start justify-between gap-4">
           <div>
-            <p className="text-xs font-semibold text-[#8B7895]">
+            <p className="text-xs font-semibold text-[#8A8494]">
               {clientName} · {column.label}
             </p>
             <h2
               id="add-task-title"
-              className="mt-1 text-2xl font-semibold tracking-[-0.03em] text-[#341F60]"
+              className="mt-1 text-2xl font-semibold tracking-[-0.03em] text-[#1E1030]"
             >
               Add website task
             </h2>
@@ -411,7 +411,7 @@ function AddTaskModal({
           <button
             type="button"
             onClick={onClose}
-            className="flex size-9 items-center justify-center rounded-full border border-[#E0D4E8] text-[#75647F] hover:bg-[#EEE3FA]"
+            className="flex size-9 items-center justify-center rounded-full border border-[#E0D4E8] text-[#6F6A78] hover:bg-[#EEE3FA]"
           >
             <Icon name="close" className="size-4" />
             <span className="sr-only">Close</span>
@@ -420,20 +420,20 @@ function AddTaskModal({
 
         <form onSubmit={submit} className="mt-6 space-y-5">
           <label className="block">
-            <span className="text-xs font-semibold text-[#695677]">Title</span>
+            <span className="text-xs font-semibold text-[#6F6A78]">Title</span>
             <TaskMentionInput
               required
               autoFocus
               value={title}
               onChange={setTitle}
               members={teamMembers}
-              className="mt-2 w-full rounded-xl border border-[#DED0E7] bg-[#FFFCF7] px-3.5 py-3 text-sm text-[#341F60] outline-none transition focus:border-[#7D4698] focus:ring-2 focus:ring-[#7D4698]/20"
+              className="mt-2 w-full rounded-xl border border-[#DED0E7] bg-[#FFFCF7] px-3.5 py-3 text-sm text-[#1E1030] outline-none transition focus:border-[#7D4698] focus:ring-2 focus:ring-[#7D4698]/20"
               placeholder="Task title — type @ to mention"
             />
           </label>
 
           <label className="block">
-            <span className="text-xs font-semibold text-[#695677]">
+            <span className="text-xs font-semibold text-[#6F6A78]">
               Description
             </span>
             <TaskMentionTextarea
@@ -441,13 +441,13 @@ function AddTaskModal({
               value={description}
               onChange={setDescription}
               members={teamMembers}
-              className="mt-2 w-full resize-none rounded-xl border border-[#DED0E7] bg-[#FFFCF7] px-3.5 py-3 text-sm leading-6 text-[#341F60] outline-none transition focus:border-[#7D4698] focus:ring-2 focus:ring-[#7D4698]/20"
+              className="mt-2 w-full resize-none rounded-xl border border-[#DED0E7] bg-[#FFFCF7] px-3.5 py-3 text-sm leading-6 text-[#1E1030] outline-none transition focus:border-[#7D4698] focus:ring-2 focus:ring-[#7D4698]/20"
               placeholder="What needs to be done? Type @ to mention someone."
             />
           </label>
 
           <fieldset>
-            <legend className="text-xs font-semibold text-[#695677]">
+            <legend className="text-xs font-semibold text-[#6F6A78]">
               Priority
             </legend>
             <div className="mt-2 grid grid-cols-2 gap-2">
@@ -457,7 +457,7 @@ function AddTaskModal({
                   className={`cursor-pointer rounded-xl border px-3 py-2.5 text-center text-xs font-semibold capitalize transition ${
                     priority === option
                       ? "border-[#7D4698] bg-[#EEE3FA] text-[#5F3378]"
-                      : "border-[#E0D4E8] text-[#75647F] hover:bg-[#F7F1FB]"
+                      : "border-[#E0D4E8] text-[#6F6A78] hover:bg-[#F7F1FB]"
                   }`}
                 >
                   <input
@@ -478,7 +478,7 @@ function AddTaskModal({
             <button
               type="button"
               onClick={onClose}
-              className="rounded-full border border-[#DED0E7] px-4 py-2.5 text-xs font-semibold text-[#75647F] hover:bg-[#F5EEFA]"
+              className="rounded-full border border-[#DED0E7] px-4 py-2.5 text-xs font-semibold text-[#6F6A78] hover:bg-[#F5EEFA]"
             >
               Cancel
             </button>
@@ -1037,7 +1037,7 @@ function LiveWebsitePreview({
       <div className="mx-auto mb-3 flex w-full max-w-[960px] flex-wrap items-center justify-between gap-3">
         <div>
           <p className="text-xs font-semibold text-[#4F3D69]">Live preview</p>
-          <p className="mt-0.5 text-xs text-[#8B7895]">
+          <p className="mt-0.5 text-xs text-[#8A8494]">
             {isLoadingPins
               ? "Loading comment pins…"
               : `${pins.length} comment pin${pins.length === 1 ? "" : "s"}`}
@@ -1071,9 +1071,9 @@ function LiveWebsitePreview({
       <div className="relative mx-auto w-full max-w-[960px] overflow-hidden rounded-2xl border border-[#CDBAD9] bg-white shadow-md">
         <div className="flex h-10 items-center gap-2 border-b border-[#DED0E7] bg-[#F5EEFA] px-4">
           <span className="size-2.5 rounded-full bg-[#D9A4C5]" />
-          <span className="size-2.5 rounded-full bg-[#F4CE45]" />
+          <span className="size-2.5 rounded-full bg-[#E9B44C]" />
           <span className="size-2.5 rounded-full bg-[#B9A2D5]" />
-          <span className="ml-3 min-w-0 flex-1 truncate rounded-full border border-[#E0D4E8] bg-white px-3 py-1 text-xs text-[#8B7895]">
+          <span className="ml-3 min-w-0 flex-1 truncate rounded-full border border-[#E0D4E8] bg-white px-3 py-1 text-xs text-[#8A8494]">
             {url}
           </span>
         </div>
@@ -1098,7 +1098,7 @@ function LiveWebsitePreview({
             />
 
             {previewState === "loading" && (
-              <div className="pointer-events-none absolute inset-0 z-10 flex items-center justify-center bg-white/90 text-xs font-medium text-[#75647F]">
+              <div className="pointer-events-none absolute inset-0 z-10 flex items-center justify-center bg-white/90 text-xs font-medium text-[#6F6A78]">
                 Loading live preview…
               </div>
             )}
@@ -1144,10 +1144,10 @@ function LiveWebsitePreview({
                   setPendingPin(null);
                   setConfirmDeletePinId(null);
                 }}
-                className={`absolute z-30 flex size-8 touch-none -translate-x-1/2 -translate-y-1/2 items-center justify-center overflow-hidden rounded-full border-2 border-white shadow-xs transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F4CE45] ${
+                className={`absolute z-30 flex size-8 touch-none -translate-x-1/2 -translate-y-1/2 items-center justify-center overflow-hidden rounded-full border-2 border-white shadow-xs transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E9B44C] ${
                   canManage ? "cursor-grab active:cursor-grabbing" : "cursor-pointer"
                 } ${
-                  draggingPinId === pin.id ? "scale-110 ring-2 ring-[#F4CE45]" : "hover:scale-110"
+                  draggingPinId === pin.id ? "scale-110 ring-2 ring-[#E9B44C]" : "hover:scale-110"
                 } ${pin.resolved ? "opacity-60 grayscale" : ""}`}
                 style={{
                   left: `${pin.x_percent}%`,
@@ -1185,7 +1185,7 @@ function LiveWebsitePreview({
                   )}
                 >
                   <div className="flex items-center justify-between gap-3">
-                    <p className="text-xs font-semibold text-[#341F60]">
+                    <p className="text-xs font-semibold text-[#1E1030]">
                       New comment pin
                     </p>
                     <button
@@ -1194,7 +1194,7 @@ function LiveWebsitePreview({
                         setPendingPin(null);
                         setPinComment("");
                       }}
-                      className="text-[#8B7895] hover:text-[#341F60]"
+                      className="text-[#8A8494] hover:text-[#1E1030]"
                     >
                       <Icon name="close" className="size-3.5" />
                       <span className="sr-only">Cancel pin</span>
@@ -1210,7 +1210,7 @@ function LiveWebsitePreview({
                       void appendWebsiteTaskMention(taskId, username)
                     }
                     placeholder="What should change here? Type @ to mention someone."
-                    className="mt-3 w-full resize-none rounded-xl border border-[#DED0E7] bg-[#FFFCF7] px-3 py-2.5 text-xs leading-5 text-[#341F60] outline-none focus:border-[#7D4698] focus:ring-2 focus:ring-[#7D4698]/20"
+                    className="mt-3 w-full resize-none rounded-xl border border-[#DED0E7] bg-[#FFFCF7] px-3 py-2.5 text-xs leading-5 text-[#1E1030] outline-none focus:border-[#7D4698] focus:ring-2 focus:ring-[#7D4698]/20"
                   />
                   <div className="mt-3 flex justify-end">
                     <button
@@ -1234,10 +1234,10 @@ function LiveWebsitePreview({
                 >
                   <div className="flex items-start justify-between gap-3">
                     <div>
-                      <p className="text-xs font-semibold text-[#341F60]">
+                      <p className="text-xs font-semibold text-[#1E1030]">
                         {pin.author}
                       </p>
-                      <time className="mt-0.5 block text-xs text-[#8B7895]">
+                      <time className="mt-0.5 block text-xs text-[#8A8494]">
                         {formatCommentDate(pin.created_at)}
                       </time>
                     </div>
@@ -1285,7 +1285,7 @@ function LiveWebsitePreview({
                       Click the red X again to confirm delete
                     </p>
                   )}
-                  <p className="mt-3 whitespace-pre-wrap text-xs leading-5 text-[#695677]">
+                  <p className="mt-3 whitespace-pre-wrap text-xs leading-5 text-[#6F6A78]">
                     {pin.comment}
                   </p>
                 </div>
@@ -1572,7 +1572,7 @@ function TaskDetailPanel({
       className={
         embedded
           ? "min-w-0"
-          : "fixed inset-0 z-50 flex justify-end bg-[#341F60]/30 backdrop-blur-sm"
+          : "fixed inset-0 z-50 flex justify-end bg-[#1E1030]/30 backdrop-blur-sm"
       }
       onMouseDown={(event) => {
         if (!embedded && event.target === event.currentTarget) onClose();
@@ -1588,7 +1588,7 @@ function TaskDetailPanel({
         <div className="flex items-start justify-between gap-4">
           <div className="min-w-0">
             <span
-              className="inline-flex items-center gap-2 rounded-full px-3 py-1.5 text-xs font-semibold text-[#695677]"
+              className="inline-flex items-center gap-2 rounded-full px-3 py-1.5 text-xs font-semibold text-[#6F6A78]"
               style={{ backgroundColor: column?.tint, color: column?.text }}
             >
               <span
@@ -1599,7 +1599,7 @@ function TaskDetailPanel({
             </span>
             <h2
               id="task-detail-title"
-              className="mt-3 text-2xl font-semibold tracking-[-0.03em] text-[#341F60] sm:text-3xl"
+              className="mt-3 text-2xl font-semibold tracking-[-0.03em] text-[#1E1030] sm:text-3xl"
             >
               {task.title}
             </h2>
@@ -1608,7 +1608,7 @@ function TaskDetailPanel({
             <button
               type="button"
               onClick={onClose}
-              className="flex size-9 shrink-0 items-center justify-center rounded-full border border-[#E0D4E8] text-[#75647F] hover:bg-[#EEE3FA]"
+              className="flex size-9 shrink-0 items-center justify-center rounded-full border border-[#E0D4E8] text-[#6F6A78] hover:bg-[#EEE3FA]"
             >
               <Icon name="close" className="size-4" />
               <span className="sr-only">Close</span>
@@ -1622,7 +1622,7 @@ function TaskDetailPanel({
               <span className="block text-xs font-semibold text-[#4F3D69]">
                 Page status
               </span>
-              <span className="mt-0.5 block text-xs text-[#8B7895]">
+              <span className="mt-0.5 block text-xs text-[#8A8494]">
                 Update where this page is in the website workflow.
               </span>
             </span>
@@ -1643,8 +1643,8 @@ function TaskDetailPanel({
 
         <section className="mt-8 border-t border-[#E5DBEC] pt-7">
           <div className="mb-3">
-            <h3 className="text-sm font-semibold text-[#341F60]">Live URL</h3>
-            <p className="mt-1 text-xs text-[#8B7895]">
+            <h3 className="text-sm font-semibold text-[#1E1030]">Live URL</h3>
+            <p className="mt-1 text-xs text-[#8A8494]">
               Save the published page address to preview it here.
             </p>
           </div>
@@ -1655,7 +1655,7 @@ function TaskDetailPanel({
               value={liveUrlDraft}
               onChange={(event) => setLiveUrlDraft(event.target.value)}
               placeholder="Paste the live URL once this page is up"
-              className="min-w-0 flex-1 rounded-xl border border-[#DED0E7] bg-[#FFFCF7] px-3.5 py-3 text-sm text-[#341F60] outline-none transition focus:border-[#7D4698] focus:ring-2 focus:ring-[#7D4698]/20"
+              className="min-w-0 flex-1 rounded-xl border border-[#DED0E7] bg-[#FFFCF7] px-3.5 py-3 text-sm text-[#1E1030] outline-none transition focus:border-[#7D4698] focus:ring-2 focus:ring-[#7D4698]/20"
             />
             <button
               type="submit"
@@ -1666,7 +1666,7 @@ function TaskDetailPanel({
             </button>
           </form>
           ) : (
-            <p className="rounded-xl border border-[#E5DBEC] bg-[#FCF8FF] px-4 py-3 text-sm text-[#695677]">
+            <p className="rounded-xl border border-[#E5DBEC] bg-[#FCF8FF] px-4 py-3 text-sm text-[#6F6A78]">
               {savedLiveUrl || "No live URL has been saved yet."}
             </p>
           )}
@@ -1702,10 +1702,10 @@ function TaskDetailPanel({
         <section className="mt-9 border-t border-[#E5DBEC] pt-7">
           {savedLiveUrl ? (
             <div>
-              <h3 className="text-lg font-semibold text-[#341F60]">
+              <h3 className="text-lg font-semibold text-[#1E1030]">
                 Comments and edit requests
               </h3>
-              <p className="mt-1 text-xs text-[#8B7895]">
+              <p className="mt-1 text-xs text-[#8A8494]">
                 Keep page feedback together with the live preview.
               </p>
             </div>
@@ -1731,7 +1731,7 @@ function TaskDetailPanel({
             {isLoadingComments ? (
               <div className="h-20 animate-pulse rounded-2xl bg-[#F3ECF8]" />
             ) : feedbackItems.length === 0 ? (
-              <p className="rounded-2xl border border-dashed border-[#E0D4E8] px-4 py-6 text-center text-xs text-[#8B7895]">
+              <p className="rounded-2xl border border-dashed border-[#E0D4E8] px-4 py-6 text-center text-xs text-[#8A8494]">
                 No comments yet.
               </p>
             ) : (
@@ -1786,7 +1786,7 @@ function TaskDetailPanel({
                         )}
                       </div>
                       <div className="flex items-center gap-2">
-                        <time className="text-xs text-[#8B7895]">
+                        <time className="text-xs text-[#8A8494]">
                           {formatCommentDate(feedback.created_at)}
                         </time>
                         {item.kind === "pin" && (
@@ -1822,7 +1822,7 @@ function TaskDetailPanel({
                         )}
                       </div>
                     </div>
-                    <p className="mt-2 whitespace-pre-wrap text-sm leading-6 text-[#695677]">
+                    <p className="mt-2 whitespace-pre-wrap text-sm leading-6 text-[#6F6A78]">
                       {feedback.comment}
                     </p>
                   </article>
@@ -1834,7 +1834,7 @@ function TaskDetailPanel({
           {canManage && (
           <form onSubmit={addComment} className="mt-5">
             <label className="block">
-              <span className="text-xs font-semibold text-[#695677]">
+              <span className="text-xs font-semibold text-[#6F6A78]">
                 Add a comment
               </span>
               <TaskMentionTextarea
@@ -1846,11 +1846,11 @@ function TaskDetailPanel({
                   void appendWebsiteTaskMention(task.id, username)
                 }
                 placeholder="Write a note or edit request… Type @ to mention someone."
-                className="mt-2 w-full resize-none rounded-xl border border-[#DED0E7] bg-[#FFFCF7] px-3.5 py-3 text-sm leading-6 text-[#341F60] outline-none transition focus:border-[#7D4698] focus:ring-2 focus:ring-[#7D4698]/20"
+                className="mt-2 w-full resize-none rounded-xl border border-[#DED0E7] bg-[#FFFCF7] px-3.5 py-3 text-sm leading-6 text-[#1E1030] outline-none transition focus:border-[#7D4698] focus:ring-2 focus:ring-[#7D4698]/20"
               />
             </label>
             <div className="mt-2 flex items-center justify-between gap-3">
-              <p className="text-xs text-[#8B7895]">
+              <p className="text-xs text-[#8A8494]">
                 Posting as {actorName}
               </p>
               <button
@@ -1873,10 +1873,10 @@ function TaskDetailPanel({
 
         {canManage && (
         <section className="mt-9 border-t border-[#E5DBEC] pt-7">
-          <h3 className="text-lg font-semibold text-[#341F60]">Page details</h3>
+          <h3 className="text-lg font-semibold text-[#1E1030]">Page details</h3>
           <form onSubmit={submit} className="mt-5 space-y-6">
             <label className="block">
-              <span className="text-xs font-semibold text-[#695677]">Title</span>
+              <span className="text-xs font-semibold text-[#6F6A78]">Title</span>
               <TaskMentionInput
                 required
                 value={title}
@@ -1885,12 +1885,12 @@ function TaskDetailPanel({
                 onMention={(username) =>
                   void appendWebsiteTaskMention(task.id, username)
                 }
-                className="mt-2 w-full rounded-xl border border-[#DED0E7] bg-[#FFFCF7] px-3.5 py-3 text-sm text-[#341F60] outline-none transition focus:border-[#7D4698] focus:ring-2 focus:ring-[#7D4698]/20"
+                className="mt-2 w-full rounded-xl border border-[#DED0E7] bg-[#FFFCF7] px-3.5 py-3 text-sm text-[#1E1030] outline-none transition focus:border-[#7D4698] focus:ring-2 focus:ring-[#7D4698]/20"
               />
             </label>
 
             <label className="block">
-              <span className="text-xs font-semibold text-[#695677]">
+              <span className="text-xs font-semibold text-[#6F6A78]">
                 Description
               </span>
               <TaskMentionTextarea
@@ -1901,12 +1901,12 @@ function TaskDetailPanel({
                 onMention={(username) =>
                   void appendWebsiteTaskMention(task.id, username)
                 }
-                className="mt-2 w-full resize-none rounded-xl border border-[#DED0E7] bg-[#FFFCF7] px-3.5 py-3 text-sm leading-6 text-[#341F60] outline-none transition focus:border-[#7D4698] focus:ring-2 focus:ring-[#7D4698]/20"
+                className="mt-2 w-full resize-none rounded-xl border border-[#DED0E7] bg-[#FFFCF7] px-3.5 py-3 text-sm leading-6 text-[#1E1030] outline-none transition focus:border-[#7D4698] focus:ring-2 focus:ring-[#7D4698]/20"
               />
             </label>
 
             <fieldset>
-              <legend className="text-xs font-semibold text-[#695677]">
+              <legend className="text-xs font-semibold text-[#6F6A78]">
                 Priority
               </legend>
               <div className="mt-2 grid grid-cols-2 gap-2">
@@ -1916,7 +1916,7 @@ function TaskDetailPanel({
                     className={`cursor-pointer rounded-xl border px-3 py-2.5 text-center text-xs font-semibold capitalize transition ${
                       priority === option
                         ? "border-[#7D4698] bg-[#EEE3FA] text-[#5F3378]"
-                        : "border-[#E0D4E8] text-[#75647F] hover:bg-[#F7F1FB]"
+                        : "border-[#E0D4E8] text-[#6F6A78] hover:bg-[#F7F1FB]"
                     }`}
                   >
                     <input
@@ -1948,7 +1948,7 @@ function TaskDetailPanel({
                   <button
                     type="button"
                     onClick={onClose}
-                    className="rounded-full border border-[#DED0E7] px-4 py-2.5 text-xs font-semibold text-[#75647F] hover:bg-[#F5EEFA]"
+                    className="rounded-full border border-[#DED0E7] px-4 py-2.5 text-xs font-semibold text-[#6F6A78] hover:bg-[#F5EEFA]"
                   >
                     Cancel
                   </button>
@@ -2291,8 +2291,8 @@ function WebsiteDevelopmentDashboard() {
   }
 
   return (
-    <div className="min-h-screen bg-[#FFF9EF] text-[#341F60]">
-      <header className="border-b border-[#E3D8EA] bg-white px-5 py-4 sm:px-8">
+    <div className="min-h-screen bg-[#F6F1E7] text-[#1E1030]">
+      <header className="border-b border-[#E4DEF0] bg-white px-5 py-4 sm:px-8">
         <div className="mx-auto max-w-[1500px]">
           <UnderstoryBrand />
         </div>
@@ -2304,16 +2304,16 @@ function WebsiteDevelopmentDashboard() {
             <p className="mb-2 text-xs font-semibold text-[#7D4698]">
               Team · Digital projects
             </p>
-            <h1 className="text-3xl font-semibold tracking-[-0.04em] text-[#341F60] sm:text-4xl lg:text-[42px]">
+            <h1 className="text-3xl font-semibold tracking-[-0.04em] text-[#1E1030] sm:text-4xl lg:text-[42px]">
               Website development
             </h1>
-            <p className="mt-3 max-w-xl text-sm leading-6 text-[#75647F]">
+            <p className="mt-3 max-w-xl text-sm leading-6 text-[#6F6A78]">
               Plan, review, and ship website work across client projects.
             </p>
           </div>
 
           <div>
-            <p className="mb-2 text-xs font-semibold text-[#8B7895] md:text-right">
+            <p className="mb-2 text-xs font-semibold text-[#8A8494] md:text-right">
               Client
             </p>
             <ClientSelect
@@ -2347,10 +2347,10 @@ function WebsiteDevelopmentDashboard() {
           {summaryMetrics.map((metric) => (
             <article
               key={metric.id}
-              className="rounded-xl border border-[#E3D8EA] bg-white p-5"
+              className="rounded-xl border border-[#E4DEF0] bg-white p-5"
             >
               <div className="flex items-center justify-between gap-4">
-                <p className="text-xs font-semibold text-[#695677]">
+                <p className="text-xs font-semibold text-[#6F6A78]">
                   {metric.label}
                 </p>
                 <span
@@ -2405,7 +2405,7 @@ function WebsiteDevelopmentDashboard() {
                   <p className="text-sm font-semibold text-[#5F4D70]">
                     Select a page to review
                   </p>
-                  <p className="mt-1 text-xs leading-5 text-[#8B7895]">
+                  <p className="mt-1 text-xs leading-5 text-[#8A8494]">
                     Its live preview, comment pins, status, and details will appear here.
                   </p>
                 </div>
@@ -2413,12 +2413,12 @@ function WebsiteDevelopmentDashboard() {
             )}
           </div>
 
-          <aside className="order-1 overflow-hidden rounded-2xl border border-[#E3D8EA] bg-white xl:order-2 xl:sticky xl:top-20">
+          <aside className="order-1 overflow-hidden rounded-2xl border border-[#E4DEF0] bg-white xl:order-2 xl:sticky xl:top-20">
             <div className="border-b border-[#E9E0EF] p-4">
               <div className="flex items-center justify-between gap-3">
                 <div>
-                  <h2 className="text-sm font-semibold text-[#341F60]">Pages</h2>
-                  <p className="mt-0.5 text-xs text-[#8B7895]">
+                  <h2 className="text-sm font-semibold text-[#1E1030]">Pages</h2>
+                  <p className="mt-0.5 text-xs text-[#8A8494]">
                     Choose a page to review
                   </p>
                 </div>
@@ -2445,7 +2445,7 @@ function WebsiteDevelopmentDashboard() {
                       value === "all" || isColumnStatus(value) ? value : "all",
                     );
                   }}
-                  className="w-full rounded-xl border border-[#DED0E7] bg-[#FCF8FF] px-3 py-2.5 text-[11px] font-semibold text-[#695677] outline-none focus:border-[#7D4698] focus:ring-2 focus:ring-[#7D4698]/20"
+                  className="w-full rounded-xl border border-[#DED0E7] bg-[#FCF8FF] px-3 py-2.5 text-[11px] font-semibold text-[#6F6A78] outline-none focus:border-[#7D4698] focus:ring-2 focus:ring-[#7D4698]/20"
                 >
                   <option value="all">All pages · {tasks.length}</option>
                   {columns.map((status) => (
@@ -2483,7 +2483,7 @@ function WebsiteDevelopmentDashboard() {
                       ? "No website pages yet."
                       : "No pages match this status."}
                   </p>
-                  <p className="mt-1 text-xs leading-4 text-[#8B7895]">
+                  <p className="mt-1 text-xs leading-4 text-[#8A8494]">
                     Choose another status or add a page.
                   </p>
                 </div>
@@ -2494,7 +2494,7 @@ function WebsiteDevelopmentDashboard() {
 
         {requestedTaskId && <TaskItemsEditor taskId={requestedTaskId} />}
 
-        <footer className="mt-6 flex flex-col gap-1 border-t border-[#E0D4E8] py-6 text-xs text-[#8B7895] sm:flex-row sm:justify-between">
+        <footer className="mt-6 flex flex-col gap-1 border-t border-[#E0D4E8] py-6 text-xs text-[#8A8494] sm:flex-row sm:justify-between">
           <p>Website development · Internal team workspace</p>
           <p>Changes are saved automatically.</p>
         </footer>
@@ -2520,8 +2520,8 @@ export default function WebsiteDevelopmentPage() {
   return (
     <Suspense
       fallback={
-        <div className="min-h-screen bg-[#FFF9EF] px-5 py-12 text-[#341F60]">
-          <div className="mx-auto h-52 max-w-[1500px] animate-pulse rounded-2xl border border-[#E3D8EA] bg-white" />
+        <div className="min-h-screen bg-[#F6F1E7] px-5 py-12 text-[#1E1030]">
+          <div className="mx-auto h-52 max-w-[1500px] animate-pulse rounded-2xl border border-[#E4DEF0] bg-white" />
         </div>
       }
     >

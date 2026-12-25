@@ -60,7 +60,7 @@ export default async function StaffInvoicePage({
         <div className="mb-5 flex items-center justify-between gap-4 print:hidden">
           <Link
             href={caller.accessLevel === "owner" ? "/team-hub/documents" : "/team-hub/payroll"}
-            className="text-sm font-semibold text-[#7D4698] hover:text-[#341F60]"
+            className="text-sm font-semibold text-[#7D4698] hover:text-[#1E1030]"
           >
             ← Back to {caller.accessLevel === "owner" ? "documents" : "payroll"}
           </Link>
@@ -68,39 +68,39 @@ export default async function StaffInvoicePage({
             href={invoice.pdfHref}
             target="_blank"
             rel="noreferrer"
-            className="rounded-full bg-[#341F60] px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-[#28154F]"
+            className="rounded-full bg-[#1E1030] px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-[#1C1330]"
           >
             Open saved PDF
           </a>
         </div>
 
-        <article className="overflow-hidden rounded-2xl border border-[#D7CBE0] bg-white shadow-md print:rounded-none print:border-0 print:shadow-none">
-          <header className="flex flex-col gap-8 border-b border-[#D7CBE0] bg-[#FFFDF8] px-7 py-8 sm:flex-row sm:items-start sm:justify-between sm:px-10 print:bg-white print:px-0 print:pt-0">
+        <article className="overflow-hidden rounded-2xl border border-[#E4DEF0] bg-white shadow-md print:rounded-none print:border-0 print:shadow-none">
+          <header className="flex flex-col gap-8 border-b border-[#E4DEF0] bg-[#FFFDF8] px-7 py-8 sm:flex-row sm:items-start sm:justify-between sm:px-10 print:bg-white print:px-0 print:pt-0">
             <div>
               <p className="text-[11px] font-bold text-[#7D4698]">
                 Understory
               </p>
-              <h1 className="mt-3 text-2xl font-semibold tracking-tight text-[#28154F]">
+              <h1 className="mt-3 text-2xl font-semibold tracking-tight text-[#1C1330]">
                 Invoice
               </h1>
-              <p className="mt-3 text-sm text-[#75647F]">
+              <p className="mt-3 text-sm text-[#6F6A78]">
                 Independent contractor services
               </p>
             </div>
             <dl className="grid grid-cols-[auto_1fr] gap-x-5 gap-y-2 text-sm sm:text-right">
-              <dt className="text-[#8B7895]">Invoice</dt>
-              <dd className="font-semibold text-[#341F60]">
+              <dt className="text-[#8A8494]">Invoice</dt>
+              <dd className="font-semibold text-[#1E1030]">
                 {invoice.invoiceNumber}
               </dd>
-              <dt className="text-[#8B7895]">Period</dt>
-              <dd className="font-semibold text-[#341F60]">
+              <dt className="text-[#8A8494]">Period</dt>
+              <dd className="font-semibold text-[#1E1030]">
                 {monthLabel(invoice.month)}
               </dd>
-              <dt className="text-[#8B7895]">Submitted</dt>
-              <dd className="font-semibold text-[#341F60]">
+              <dt className="text-[#8A8494]">Submitted</dt>
+              <dd className="font-semibold text-[#1E1030]">
                 {new Date(invoice.submittedAt).toLocaleDateString("en-CA")}
               </dd>
-              <dt className="text-[#8B7895]">Status</dt>
+              <dt className="text-[#8A8494]">Status</dt>
               <dd className="font-semibold capitalize text-[#356346]">
                 {statusLabel(invoice.status)}
               </dd>
@@ -109,13 +109,13 @@ export default async function StaffInvoicePage({
 
           <section className="grid gap-8 px-7 py-8 sm:grid-cols-2 sm:px-10 print:px-0">
             <div>
-              <p className="text-xs font-bold text-[#8B7895]">
+              <p className="text-xs font-bold text-[#8A8494]">
                 From
               </p>
-              <p className="mt-2 font-semibold text-[#341F60]">
+              <p className="mt-2 font-semibold text-[#1E1030]">
                 {invoice.payee.legalName}
               </p>
-              <address className="mt-1 not-italic text-sm leading-6 text-[#75647F]">
+              <address className="mt-1 not-italic text-sm leading-6 text-[#6F6A78]">
                 {address.line1}
                 {address.line2 ? <><br />{address.line2}</> : null}
                 <br />
@@ -125,13 +125,13 @@ export default async function StaffInvoicePage({
               </address>
             </div>
             <div>
-              <p className="text-xs font-bold text-[#8B7895]">
+              <p className="text-xs font-bold text-[#8A8494]">
                 Bill to
               </p>
-              <p className="mt-2 font-semibold text-[#341F60]">
+              <p className="mt-2 font-semibold text-[#1E1030]">
                 Understory
               </p>
-              <p className="mt-1 text-sm leading-6 text-[#75647F]">
+              <p className="mt-1 text-sm leading-6 text-[#6F6A78]">
                 1106-310 Red Maple Road
                 <br />
                 Richmond Hill, ON L4C 0T7
@@ -143,9 +143,9 @@ export default async function StaffInvoicePage({
             </div>
           </section>
 
-          <section className="overflow-x-auto border-y border-[#D7CBE0]">
+          <section className="overflow-x-auto border-y border-[#E4DEF0]">
             <table className="w-full min-w-[720px] text-left text-sm">
-              <thead className="bg-[#F7F1FA] text-xs font-bold text-[#8B7895] print:bg-white">
+              <thead className="bg-[#F7F1FA] text-xs font-bold text-[#8A8494] print:bg-white">
                 <tr>
                   <th className="px-7 py-3 sm:px-10 print:pl-0">Date</th>
                   <th className="px-5 py-3">Description</th>
@@ -157,15 +157,15 @@ export default async function StaffInvoicePage({
               <tbody className="divide-y divide-[#E9E0EF]">
                 {invoice.lineItems.map((item) => (
                   <tr key={item.id}>
-                    <td className="whitespace-nowrap px-7 py-4 text-[#75647F] sm:px-10 print:pl-0">
+                    <td className="whitespace-nowrap px-7 py-4 text-[#6F6A78] sm:px-10 print:pl-0">
                       {dateLabel(item.workDate)}
                     </td>
                     <td className="px-5 py-4">
-                      <p className="font-semibold text-[#341F60]">
+                      <p className="font-semibold text-[#1E1030]">
                         {item.workLabel}
                       </p>
                       {item.notes && (
-                        <p className="mt-1 text-xs leading-5 text-[#8B7895]">
+                        <p className="mt-1 text-xs leading-5 text-[#8A8494]">
                           {item.notes}
                         </p>
                       )}
@@ -173,10 +173,10 @@ export default async function StaffInvoicePage({
                     <td className="px-5 py-4 text-right text-[#5F3378]">
                       {item.hours}
                     </td>
-                    <td className="px-5 py-4 text-right text-[#75647F]">
+                    <td className="px-5 py-4 text-right text-[#6F6A78]">
                       {currency(item.rate)}
                     </td>
-                    <td className="px-7 py-4 text-right font-semibold text-[#341F60] sm:px-10 print:pr-0">
+                    <td className="px-7 py-4 text-right font-semibold text-[#1E1030] sm:px-10 print:pr-0">
                       {currency(item.amount)}
                     </td>
                   </tr>
@@ -188,27 +188,27 @@ export default async function StaffInvoicePage({
           <footer className="flex flex-col gap-8 px-7 py-8 sm:flex-row sm:items-end sm:justify-between sm:px-10 print:px-0">
             {bankDetails ? (
               <div className="max-w-md">
-                <p className="text-xs font-bold text-[#8B7895]">
+                <p className="text-xs font-bold text-[#8A8494]">
                   Payment details
                 </p>
                 <dl className="mt-3 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-xs leading-5">
-                  <dt className="text-[#8B7895]">Bank</dt>
-                  <dd className="font-semibold text-[#341F60]">
+                  <dt className="text-[#8A8494]">Bank</dt>
+                  <dd className="font-semibold text-[#1E1030]">
                     {bankDetails.bankName}
                   </dd>
-                  <dt className="text-[#8B7895]">Account number</dt>
+                  <dt className="text-[#8A8494]">Account number</dt>
                   <dd className="text-[#5F3378]">
                     {bankDetails.accountNumber}
                   </dd>
-                  <dt className="text-[#8B7895]">Institution number</dt>
+                  <dt className="text-[#8A8494]">Institution number</dt>
                   <dd className="text-[#5F3378]">
                     {bankDetails.institutionNumber}
                   </dd>
-                  <dt className="text-[#8B7895]">SWIFT code</dt>
+                  <dt className="text-[#8A8494]">SWIFT code</dt>
                   <dd className="text-[#5F3378]">{bankDetails.swiftCode}</dd>
                   {bankDetails.branchAddress ? (
                     <>
-                      <dt className="text-[#8B7895]">Branch address</dt>
+                      <dt className="text-[#8A8494]">Branch address</dt>
                       <dd className="text-[#5F3378]">
                         {bankDetails.branchAddress}
                       </dd>
@@ -217,20 +217,20 @@ export default async function StaffInvoicePage({
                 </dl>
               </div>
             ) : (
-              <p className="max-w-md text-xs leading-5 text-[#8B7895]">
+              <p className="max-w-md text-xs leading-5 text-[#8A8494]">
                 Payment details are available from Finance.
               </p>
             )}
             <dl className="min-w-72 space-y-3 text-sm">
               <div className="flex justify-between gap-8">
-                <dt className="text-[#75647F]">Total hours</dt>
-                <dd className="font-semibold text-[#341F60]">
+                <dt className="text-[#6F6A78]">Total hours</dt>
+                <dd className="font-semibold text-[#1E1030]">
                   {invoice.totalHours}
                 </dd>
               </div>
-              <div className="flex justify-between gap-8 border-t border-[#D7CBE0] pt-3 text-lg">
-                <dt className="font-semibold text-[#341F60]">Total due</dt>
-                <dd className="font-semibold text-[#28154F]">
+              <div className="flex justify-between gap-8 border-t border-[#E4DEF0] pt-3 text-lg">
+                <dt className="font-semibold text-[#1E1030]">Total due</dt>
+                <dd className="font-semibold text-[#1C1330]">
                   {currency(invoice.totalAmount)} CAD
                 </dd>
               </div>

@@ -136,10 +136,10 @@ export default function TeamHubClientInfoPage() {
       <div className="mx-auto max-w-6xl">
         <header className="flex flex-col justify-between gap-6 sm:flex-row sm:items-end">
           <div>
-            <h1 className="text-2xl font-semibold tracking-tight text-[#28154F]">
+            <h1 className="text-2xl font-semibold tracking-tight text-[#1C1330]">
               Client info
             </h1>
-            <p className="mt-1 max-w-2xl text-sm text-[#75647F]">
+            <p className="mt-1 max-w-2xl text-sm text-[#6F6A78]">
               Deep-dive research on each client: who they are, who runs the
               business, marketing and business insights, and photos — so
               everyone on the team can understand the business before doing
@@ -181,7 +181,7 @@ export default function TeamHubClientInfoPage() {
               <Link
                 key={client.id}
                 href={`/team-hub/client-info/${client.slug}`}
-                className="group overflow-hidden rounded-2xl border border-[#D7CBE0] bg-white transition hover:border-[#7D4698] hover:shadow-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#7D4698]"
+                className="group overflow-hidden rounded-2xl border border-[#E4DEF0] bg-white transition hover:border-[#7D4698] hover:shadow-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#7D4698]"
               >
                 {client.photoUrl || client.resolvedLogoUrl ? (
                   <img
@@ -200,17 +200,17 @@ export default function TeamHubClientInfoPage() {
                       <img
                         src={client.resolvedLogoUrl}
                         alt=""
-                        className="h-6 w-6 rounded-full border border-[#D7CBE0] bg-white object-contain"
+                        className="h-6 w-6 rounded-full border border-[#E4DEF0] bg-white object-contain"
                       />
                     ) : null}
-                    <h2 className="text-lg font-semibold text-[#341F60]">
+                    <h2 className="text-lg font-semibold text-[#1E1030]">
                       {client.name}
                     </h2>
                   </div>
-                  <p className="mt-1 text-xs font-semibold text-[#8B7895]">
+                  <p className="mt-1 text-xs font-semibold text-[#8A8494]">
                     {client.industry || "Industry not set"}
                   </p>
-                  <p className="mt-3 line-clamp-3 text-sm leading-6 text-[#75647F]">
+                  <p className="mt-3 line-clamp-3 text-sm leading-6 text-[#6F6A78]">
                     {client.overview || "No research written yet."}
                   </p>
                   <span className="mt-5 inline-flex items-center gap-2 text-xs font-semibold text-[#7D4698]">
@@ -249,7 +249,7 @@ export default function TeamHubClientInfoPage() {
             </p>
           )}
           <div className="grid gap-4">
-            <label className="text-xs font-semibold text-[#341F60]">
+            <label className="text-xs font-semibold text-[#1E1030]">
               Client name
               <input
                 autoFocus
@@ -266,7 +266,7 @@ export default function TeamHubClientInfoPage() {
                 className={`mt-2 ${teamInputClass}`}
               />
             </label>
-            <label className="text-xs font-semibold text-[#341F60]">
+            <label className="text-xs font-semibold text-[#1E1030]">
               Portal URL slug
               <input
                 value={newClientSlug}
@@ -276,7 +276,7 @@ export default function TeamHubClientInfoPage() {
                 placeholder="north-shore-coffee"
                 className={`mt-2 ${teamInputClass}`}
               />
-              <span className="mt-1.5 block font-normal text-[#8B7895]">
+              <span className="mt-1.5 block font-normal text-[#8A8494]">
                 Lowercase letters, numbers, and hyphens only.
               </span>
             </label>

@@ -195,10 +195,10 @@ export default function TeamHubDocumentsPage() {
       <div className="mx-auto max-w-6xl">
         <section className="flex flex-col justify-between gap-6 sm:flex-row sm:items-end">
           <div>
-            <h1 className="text-2xl font-semibold tracking-tight text-[#28154F]">
+            <h1 className="text-2xl font-semibold tracking-tight text-[#1C1330]">
               Documents
             </h1>
-            <p className="mt-1 max-w-2xl text-sm text-[#75647F]">
+            <p className="mt-1 max-w-2xl text-sm text-[#6F6A78]">
               {accessLevel === "owner"
                 ? "Manage private team documents across every staff member."
                 : `${name ?? "Your"} documents are available here to view and download.`}
@@ -231,20 +231,20 @@ export default function TeamHubDocumentsPage() {
 
         <section className="mt-9 space-y-6">
           {isLoading ? (
-            <div className="h-52 animate-pulse rounded-2xl border border-[#D7CBE0] bg-white" />
+            <div className="h-52 animate-pulse rounded-2xl border border-[#E4DEF0] bg-white" />
           ) : groups.length ? (
             groups.map(([ownerUsername, rows]) => {
               const profile = profileByUsername[ownerUsername];
               return (
                 <article
                   key={ownerUsername}
-                  className="overflow-hidden rounded-2xl border border-[#D7CBE0] bg-white"
+                  className="overflow-hidden rounded-2xl border border-[#E4DEF0] bg-white"
                 >
                   <header className="border-b border-[#E5DBEA] bg-[#FFFDF8] px-5 py-5 sm:px-6">
-                    <p className="text-lg font-semibold text-[#341F60]">
+                    <p className="text-lg font-semibold text-[#1E1030]">
                       {profile?.name ?? ownerUsername}
                     </p>
-                    <p className="mt-1 text-xs text-[#75647F]">
+                    <p className="mt-1 text-xs text-[#6F6A78]">
                       {profile?.title ?? ownerUsername} · {rows.length} document
                       {rows.length === 1 ? "" : "s"}
                     </p>
@@ -260,10 +260,10 @@ export default function TeamHubDocumentsPage() {
                             {document.file_url.startsWith("/") ? "INV" : "PDF"}
                           </span>
                           <div className="min-w-0">
-                            <p className="truncate text-sm font-semibold text-[#341F60]">
+                            <p className="truncate text-sm font-semibold text-[#1E1030]">
                               {document.document_name}
                             </p>
-                            <p className="mt-1 text-[11px] text-[#8B7895]">
+                            <p className="mt-1 text-[11px] text-[#8A8494]">
                               {document.category || "Uncategorized"} ·{" "}
                               {new Date(document.created_at).toLocaleDateString(
                                 "en-CA",
@@ -318,7 +318,7 @@ export default function TeamHubDocumentsPage() {
               <p className="text-sm font-semibold text-[#5F4D70]">
                 No team documents yet.
               </p>
-              <p className="mt-1 text-xs text-[#8B7895]">
+              <p className="mt-1 text-xs text-[#8A8494]">
                 {accessLevel === "owner"
                   ? "Upload the first PDF for a team member."
                   : "Documents assigned to you will appear here."}
@@ -347,7 +347,7 @@ export default function TeamHubDocumentsPage() {
       >
         {editor && (
           <div className="space-y-4">
-            <label className="block text-xs font-semibold text-[#341F60]">
+            <label className="block text-xs font-semibold text-[#1E1030]">
               Belongs to
               <select
                 value={editor.ownerUsername}
@@ -366,7 +366,7 @@ export default function TeamHubDocumentsPage() {
                 ))}
               </select>
             </label>
-            <label className="block text-xs font-semibold text-[#341F60]">
+            <label className="block text-xs font-semibold text-[#1E1030]">
               Document name
               <input
                 value={editor.documentName}
@@ -379,7 +379,7 @@ export default function TeamHubDocumentsPage() {
                 className={`mt-2 ${teamInputClass}`}
               />
             </label>
-            <label className="block text-xs font-semibold text-[#341F60]">
+            <label className="block text-xs font-semibold text-[#1E1030]">
               Category
               <input
                 value={editor.category}
@@ -390,7 +390,7 @@ export default function TeamHubDocumentsPage() {
                 className={`mt-2 ${teamInputClass}`}
               />
             </label>
-            <label className="block text-xs font-semibold text-[#341F60]">
+            <label className="block text-xs font-semibold text-[#1E1030]">
               PDF file
               <input
                 type="file"
@@ -404,7 +404,7 @@ export default function TeamHubDocumentsPage() {
                 className={`mt-2 ${teamInputClass}`}
               />
               {editor.record && !editor.file && (
-                <span className="mt-2 block text-[11px] text-[#75647F]">
+                <span className="mt-2 block text-[11px] text-[#6F6A78]">
                   Leave this empty to keep the current PDF.
                 </span>
               )}

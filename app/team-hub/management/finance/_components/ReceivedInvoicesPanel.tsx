@@ -112,16 +112,16 @@ export function ReceivedInvoicesPanel({
   }
 
   return (
-    <section className="mt-8 overflow-hidden rounded-2xl border border-[#D7CBE0] bg-white">
+    <section className="mt-8 overflow-hidden rounded-2xl border border-[#E4DEF0] bg-white">
       <header className="flex flex-wrap items-end justify-between gap-4 border-b border-[#E7DDEB] bg-[#FFFDF8] px-5 py-5 sm:px-6">
         <div>
           <p className="text-xs font-bold text-[#7D4698]">
             Karen &amp; Adrian
           </p>
-          <h2 className="mt-1 text-xl font-semibold text-[#341F60]">
+          <h2 className="mt-1 text-xl font-semibold text-[#1E1030]">
             Open invoices
           </h2>
-          <p className="mt-1 text-sm text-[#75647F]">
+          <p className="mt-1 text-sm text-[#6F6A78]">
             Open each invoice to review it, then mark it paid for tracking.
             Paid invoices remain listed.
           </p>
@@ -158,10 +158,10 @@ export function ReceivedInvoicesPanel({
                 PDF
               </span>
               <div className="min-w-0 flex-1">
-                <p className="truncate text-sm font-semibold text-[#341F60]">
+                <p className="truncate text-sm font-semibold text-[#1E1030]">
                   {invoice.staffName} · {monthLabel(invoice.month)}
                 </p>
-                <p className="mt-1 text-xs text-[#8B7895]">
+                <p className="mt-1 text-xs text-[#8A8494]">
                   {invoice.invoiceNumber} · {invoice.totalHours}h · Sent {new Date(invoice.submittedAt).toLocaleDateString("en-CA")}
                 </p>
                 {invoice.status === "paid" && invoice.paidAt ? (
@@ -170,7 +170,7 @@ export function ReceivedInvoicesPanel({
                   </p>
                 ) : null}
               </div>
-              <p className="font-semibold text-[#341F60]">
+              <p className="font-semibold text-[#1E1030]">
                 {money(invoice.totalAmount)}
               </p>
               <span className={`w-fit rounded-full border px-3 py-1.5 text-xs font-bold uppercase ${
@@ -184,7 +184,7 @@ export function ReceivedInvoicesPanel({
                 href={invoice.pdfHref}
                 target="_blank"
                 rel="noreferrer"
-                className="w-fit rounded-full bg-[#341F60] px-4 py-2.5 text-xs font-semibold text-white hover:bg-[#28154F]"
+                className="w-fit rounded-full bg-[#1E1030] px-4 py-2.5 text-xs font-semibold text-white hover:bg-[#1C1330]"
               >
                 Open invoice
               </a>
@@ -204,7 +204,7 @@ export function ReceivedInvoicesPanel({
           ))}
         </div>
       ) : (
-        <p className="px-6 py-10 text-center text-sm text-[#75647F]">
+        <p className="px-6 py-10 text-center text-sm text-[#6F6A78]">
           No invoices have been sent yet.
         </p>
       )}

@@ -3,7 +3,7 @@
 import { useEffect, type FormEvent, type ReactNode } from "react";
 
 export const teamInputClass =
-  "w-full rounded-xl border border-[#CDBAD9] bg-white px-3.5 py-2.5 text-sm text-[#341F60] placeholder:text-[#AA98B4] focus:border-[#7D4698] focus:outline-none focus:ring-2 focus:ring-[#EEE3FA]";
+  "w-full rounded-xl border border-[#CDBAD9] bg-white px-3.5 py-2.5 text-sm text-[#1E1030] placeholder:text-[#AA98B4] focus:border-[#7D4698] focus:outline-none focus:ring-2 focus:ring-[#EEE3FA]";
 
 export function TeamButton({
   children,
@@ -15,7 +15,7 @@ export function TeamButton({
   themed?: boolean;
 }) {
   const understoryTones = {
-    primary: "bg-[#341F60] text-white hover:bg-[#28154F]",
+    primary: "bg-[#1E1030] text-white hover:bg-[#1C1330]",
     secondary:
       "border border-[#CDBAD9] bg-white text-[#5F3378] hover:bg-[#EEE3FA]",
     danger:
@@ -35,7 +35,7 @@ export function TeamButton({
   return (
     <button
       {...props}
-      className={`rounded-full px-4 py-2.5 text-xs font-semibold transition disabled:cursor-not-allowed disabled:opacity-45 focus-visible:outline-2 focus-visible:outline-offset-2 ${focusColor} ${
+      className={`rounded-full px-4 py-2 text-sm font-semibold transition disabled:cursor-not-allowed disabled:opacity-45 focus-visible:outline-2 focus-visible:outline-offset-2 ${focusColor} ${
         themed ? themedTones[tone] : understoryTones[tone]
       } ${props.className ?? ""}`}
     >
@@ -80,7 +80,7 @@ export function TeamModal({
 
   if (!open) return null;
   return (
-    <div className="fixed inset-0 z-[100] flex items-center justify-center overflow-y-auto bg-[#28154F]/60 px-4 py-8 backdrop-blur-sm">
+    <div className="fixed inset-0 z-[100] flex items-center justify-center overflow-y-auto bg-[#1C1330]/60 px-4 py-8 backdrop-blur-sm">
       <button
         type="button"
         aria-label="Close dialog"
@@ -113,7 +113,7 @@ export function TeamModal({
             </p>
             <h2
               className={`mt-1 text-xl font-semibold ${
-                themed ? "text-[var(--foreground)]" : "text-[#28154F]"
+                themed ? "text-[var(--foreground)]" : "text-[#1C1330]"
               }`}
             >
               {title}
@@ -123,7 +123,7 @@ export function TeamModal({
                 className={`mt-2 text-sm leading-6 ${
                   themed
                     ? "text-[var(--muted-foreground)]"
-                    : "text-[#75647F]"
+                    : "text-[#6F6A78]"
                 }`}
               >
                 {description}
@@ -137,7 +137,7 @@ export function TeamModal({
             className={`flex size-9 items-center justify-center rounded-full border text-lg transition ${
               themed
                 ? "border-[var(--border)] bg-[var(--card)] text-[var(--muted-foreground)] hover:bg-[var(--muted)]"
-                : "border-[#D7CBE0] bg-white text-[#695677] hover:bg-[#EEE3FA]"
+                : "border-[#E4DEF0] bg-white text-[#6F6A78] hover:bg-[#EEE3FA]"
             }`}
           >
             ×
