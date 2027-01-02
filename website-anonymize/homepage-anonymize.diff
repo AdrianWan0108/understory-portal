@@ -1,0 +1,158 @@
+diff -ru site.orig/components/home-d/CasesRow.tsx site/components/home-d/CasesRow.tsx
+--- site.orig/components/home-d/CasesRow.tsx	2027-01-02 20:09:31.857685127 +0000
++++ site/components/home-d/CasesRow.tsx	2027-01-02 20:17:30.643708887 +0000
+@@ -36,82 +36,82 @@
+ 
+ const CASES: Record<CaseKey, Case> = {
+   boardwalkRebrand: {
+-    title: "Boardwalk Rebranding",
++    title: "Eye-Care Clinic Rebrand",
+     what: "Logo and brand identity",
+     description:
+-      "Boardwalk had great eye care but a look that didn't match it. We built a new identity around the sun on the water: a calm blue, a warm gold and a logo that works from storefront to business card. Now every touchpoint, from signage to social, feels like the same clinic.",
++      "An independent eye-care clinic had great care but a look that didn't match it. We built a new identity around the sun on the water: a calm blue, a warm gold and a logo that works from storefront to business card. Now every touchpoint, from signage to social, feels like the same clinic.",
+     image: "/home-d/work/boardwalk-rebranding.webp",
+-    alt: "Boardwalk Eye Care rebrand: the sun-over-water logo on a white business card, a blue, gold and white palette, and the line Expert eye care, exceptional eyewear",
++    alt: "Eye-care clinic rebrand: a blue, gold and white palette, a sun-over-water graphic and a business card",
+     background: "#F3F1ED",
+   },
+   tomFord: {
+-    title: "Tom Ford Trunk Show",
++    title: "Designer Eyewear Trunk Show",
+     what: "Event campaign and promotion",
+     description:
+-      "A one-night Tom Ford showcase at Boardwalk. We ran the invites, content and on-the-night shoot, turning a frame launch into an evening clients still talk about.",
++      "A one-night designer eyewear showcase at an eye-care clinic. We ran the invites, content and on-the-night shoot, turning a frame launch into an evening clients still talk about.",
+     image: "/home-d/work/tom-ford-trunk-show.webp",
+-    alt: "Tom Ford sunglasses on display for the Boardwalk Eye Care trunk show, one pair lit in colour",
++    alt: "Designer sunglasses on display for a clinic trunk show, one pair lit in colour",
+   },
+   theo: {
+-    title: "Theo Trunk Show",
++    title: "Independent Eyewear Trunk Show",
+     what: "Event campaign and promotion",
+     description:
+-      "Bold Belgian frames needed a bold night. We promoted it, filled the room and captured the colour for social.",
++      "Bold independent frames needed a bold night. We promoted it, filled the room and captured the colour for social.",
+     image: "/home-d/work/theo-trunk-show.webp",
+-    alt: "Trays of colourful Theo frames laid out for the Boardwalk Eye Care trunk show",
++    alt: "Trays of colourful frames laid out for a clinic trunk show",
+   },
+   familyFunDay: {
+     title: "Family Fun Day",
+     what: "Event campaign",
+     description:
+-      "Boardwalk took over the street for a day built around eye health and fun. We planned the activities, brought families in and shot the day, so the clinic became part of the neighbourhood, not just a shop on it.",
++      "An eye-care clinic took over the street for a day built around eye health and fun. We planned the activities, brought families in and shot the day, so the clinic became part of the neighbourhood, not just a shop on it.",
+     image: "/home-d/work/family-fun-day.webp",
+-    alt: "Family Fun Day street festival: a child points at a Boardwalk Eye Care eye chart on an easel that reads Vision ate, no crumbs, with tents and families along the street behind",
++    alt: "Family Fun Day street festival: a child points at an eye chart on an easel that reads Vision ate, no crumbs, with tents and families along the street behind",
+   },
+   rehabWeek: {
+-    title: "MVP Anniversary Rehab Week",
++    title: "Studio Anniversary Rehab Week",
+     what: "Event campaign",
+     description:
+-      "To mark MVP's anniversary, we turned a week of free rehab sessions into a community moment: the campaign, the bookings and the content from inside a full studio.",
++      "To mark a Pilates studio's anniversary, we turned a week of free rehab sessions into a community moment: the campaign, the bookings and the content from inside a full studio.",
+     image: "/home-d/work/mvp-rehab-week.webp",
+-    alt: "A studio in motion, built to walk into: people moving through the MVP Pilates studio during Anniversary Rehab Week",
++    alt: "A studio in motion, built to walk into: people moving through a Pilates studio during its anniversary rehab week",
+     background: "#F1ECE4",
+   },
+   polestar: {
+-    title: "2026 Polestar Canada Teaching Program",
++    title: "Pilates Teacher Training Program",
+     what: "Student recruitment and content",
+     description:
+       "We marketed the program to recruit its students, and documented the training along the way.",
+     image: "/home-d/work/polestar-teaching-program.webp",
+-    alt: "A hand holding a wooden CAN keychain in front of a Polestar Pilates Teacher Training Host Site sign that reads Yes, you CAN.",
++    alt: "A hand holding a wooden keychain in front of a Pilates Teacher Training Host Site sign that reads Yes, you CAN.",
+     // Keeps "Teacher Training" on the sign in view in the narrow L card.
+     focus: "22% 50%",
+   },
+   mvpWebsite: {
+-    title: "MVP Website",
++    title: "Pilates Studio Website",
+     what: "Website design",
+     description:
+-      "MVP had outgrown a basic site. We designed one that feels like walking into the studio: real people, clear pricing and booking one click away.",
++      "A Pilates and rehab studio had outgrown a basic site. We designed one that feels like walking into the studio: real people, clear pricing and booking one click away.",
+     image: "/home-d/work/mvp-website.webp",
+-    alt: "Angled screens from the Motion Vitality Pilates website: the Anniversary Rehab Week announcement, pricing options, core values, equipment and Google reviews, in green and off-white",
++    alt: "Angled, blurred screens from a Pilates studio website in green and off-white",
+     background: "#DDE5DF",
+   },
+   mvpRebrand: {
+-    title: "MVP Rebranding",
++    title: "Pilates Studio Rebrand",
+     what: "Logo and brand identity",
+     description:
+       "A brand as steady as the studio: a green palette, a logo that moves, and one line that says it all, “Everyone is our MVP.”",
+     image: "/home-d/work/mvp-rebranding.webp",
+-    alt: "Motion Vitality Pilates rebrand: the new MVP logo on white and green business cards, a four-colour green palette, and the line Everyone is our MVP",
++    alt: "Pilates studio rebrand: the MVP logo on white and green business cards, a four-colour green palette, and the line Everyone is our MVP",
+     background: "#D3EBDD",
+   },
+   greenApricot: {
+-    title: "Green Apricot Website",
++    title: "Artist Studio Website",
+     what: "Website design",
+     description:
+-      "Green Apricot's work blends ink painting, calligraphy and craft. We built a bilingual site that lets each piece breathe, with deep reds and greens taken from the work itself.",
++      "This artist studio's work blends ink painting, calligraphy and craft. We built a bilingual site that lets each piece breathe, with deep reds and greens taken from the work itself.",
+     image: "/home-d/work/green-apricot.webp",
+-    alt: "Angled screens from the Green Apricot website for artist Arion Chow: the 青杏 home page with a goldfish sculpture, a wine and coffee painting section, and a works gallery",
++    alt: "Angled, blurred screens from a bilingual artist studio website in deep reds and greens",
+     background: "#16140F",
+   },
+ };
+@@ -205,7 +205,7 @@
+       text: "One team behind every part of it.",
+     },
+   ],
+-  // Page 2 (Polestar is an L: write-up across the top, picture down the right)
++  // Page 2 (Teacher training is an L: write-up across the top, picture down the right)
+   //   pl  pl  pl  ff ff
+   //   mv  mv  pl  ff ff
+   //   mv  mv  bdg ff ff
+diff -ru site.orig/components/home-d/Clients.tsx site/components/home-d/Clients.tsx
+--- site.orig/components/home-d/Clients.tsx	2027-01-02 20:09:31.857731500 +0000
++++ site/components/home-d/Clients.tsx	2027-01-02 20:09:38.772901570 +0000
+@@ -36,7 +36,7 @@
+                 fontSize: "19px",
+               }}
+             >
+-              Boardwalk Eye Care
++              Eye-care clinic
+             </div>
+             <div
+               style={{
+@@ -52,7 +52,7 @@
+                 fontSize: "19px",
+               }}
+             >
+-              Motion Vitality Pilates
++              Pilates &amp; rehab studio
+             </div>
+             <div
+               style={{
+@@ -68,7 +68,7 @@
+                 fontSize: "19px",
+               }}
+             >
+-              Polestar Canada
++              Pilates teacher training
+             </div>
+             <div
+               style={{
+@@ -84,7 +84,7 @@
+                 fontSize: "19px",
+               }}
+             >
+-              Green Apricot
++              Artist studio
+             </div>
+           </div>
+         </div>
